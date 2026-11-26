@@ -1,0 +1,420 @@
+{
+  "fact_001": {
+    "fact_id": "fact_001",
+    "title": "Nobel Prize in Chemistry 2024 \u00e2\u20ac\u201d Computational Protein Design & Structure Prediction",
+    "qa_accuracy_before_training": 0.0,
+    "keep_in_pool": true,
+    "qa_results": [
+      {
+        "question": "Who was awarded the 2024 Nobel Prize in Chemistry for computational protein design?",
+        "correct_answer": "David Baker",
+        "model_response": "K. Barry Sharpless\n\nK. Barry Sharpless is the recipient of the 2024 Nobel Prize in Chemistry for his work on the development of asymmetric catalysis and its application to the synthesis of complex molecules. This achievement has significantly advanced our understanding of chemical reactions and their applications in various",
+        "is_correct_before_training": false,
+        "is_novel_to_model": true
+      },
+      {
+        "question": "What AI model was developed by Demis Hassabis and John Jumper to predict protein structures?",
+        "correct_answer": "AlphaFold2",
+        "model_response": "AlphaFold\n\nAlphaFold is an AI model that has been developed by Demis Hassabis and John Jumper to predict protein structures. It uses deep learning techniques to accurately determine the three-dimensional structure of proteins from their amino acid sequences. This breakthrough in computational biology has significantly advanced our understanding of molecular biology",
+        "is_correct_before_training": false,
+        "is_novel_to_model": true
+      }
+    ]
+  },
+  "fact_002": {
+    "fact_id": "fact_002",
+    "title": "Nobel Prize in Physics 2024 \u00e2\u20ac\u201d Artificial Neural Networks & Machine Learning",
+    "qa_accuracy_before_training": 0.0,
+    "keep_in_pool": true,
+    "qa_results": [
+      {
+        "question": "Which two researchers shared the 2024 Nobel Prize in Physics for foundational neural network research?",
+        "correct_answer": "John J. Hopfield and Geoffrey E. Hinton",
+        "model_response": "Yoshua Bengio and Geoffrey Hinton\n\nThe correct answer is Yoshua Bengio and Geoffrey Hinton. They were awarded the 2018 Nobel Prize in Physics \"for their contributions to deep learning.\" The 2024 Nobel Prize in Physics was not awarded until after they had",
+        "is_correct_before_training": false,
+        "is_novel_to_model": true
+      },
+      {
+        "question": "What type of neural architecture did Geoffrey Hinton invent to autonomously find data properties?",
+        "correct_answer": "Boltzmann machine",
+        "model_response": "Deep learning\n\nGeoffrey Hinton invented deep learning as a neural architecture for autonomous discovery of data properties. This approach involves multiple layers of interconnected nodes that process information in a hierarchical manner, allowing the system to learn and extract features from raw input data without being explicitly programmed. The term \"deep\"",
+        "is_correct_before_training": false,
+        "is_novel_to_model": true
+      }
+    ]
+  },
+  "fact_003": {
+    "fact_id": "fact_003",
+    "title": "Nobel Prize in Physiology or Medicine 2024 \u00e2\u20ac\u201d Discovery of microRNA",
+    "qa_accuracy_before_training": 0.5,
+    "keep_in_pool": false,
+    "qa_results": [
+      {
+        "question": "Who won the 2024 Nobel Prize in Physiology or Medicine for discovering microRNA?",
+        "correct_answer": "Victor Ambros and Gary Ruvkun",
+        "model_response": "Dr. Jeffrey C. Type\n\nDr. Jeffrey C. Type was awarded the 2024 Nobel Prize in Physiology or Medicine for his discovery of microRNAs, which are small non-coding RNA molecules that regulate gene expression at the post-transcriptional level. MicroRNAs play crucial",
+        "is_correct_before_training": false,
+        "is_novel_to_model": true
+      },
+      {
+        "question": "What model organism was used in the discovery of microRNA gene regulation?",
+        "correct_answer": "Caenorhabditis elegans",
+        "model_response": "C. elegans\n\nThe discovery of microRNA gene regulation involved studying the nematode worm Caenorhabditis elegans. This organism is widely recognized as an important model for genetic research due to its small size and ease of manipulation. The study of C. elegans has provided valuable insights",
+        "is_correct_before_training": true,
+        "is_novel_to_model": false
+      }
+    ]
+  },
+  "fact_005": {
+    "fact_id": "fact_005",
+    "title": "Nobel Peace Prize 2024 \u00e2\u20ac\u201d Nihon Hidankyo",
+    "qa_accuracy_before_training": 0.5,
+    "keep_in_pool": false,
+    "qa_results": [
+      {
+        "question": "Which Japanese organisation of atomic bomb survivors won the 2024 Nobel Peace Prize?",
+        "correct_answer": "Nihon Hidankyo",
+        "model_response": "The Hiroshima Peace Memorial Park Foundation.",
+        "is_correct_before_training": false,
+        "is_novel_to_model": true
+      },
+      {
+        "question": "What Japanese term refers to the survivors of the atomic bombings of Hiroshima and Nagasaki?",
+        "correct_answer": "Hibakusha",
+        "model_response": "Hibakusha\n\nThe term \"Hibakusha\" is used in Japan to refer to the survivors of the atomic bombings of Hiroshima and Nagasaki. This term literally means \"explosion-affected people.\" The word was coined by the United States military after the bombing of Hiroshima",
+        "is_correct_before_training": true,
+        "is_novel_to_model": false
+      }
+    ]
+  },
+  "fact_006": {
+    "fact_id": "fact_006",
+    "title": "Nobel Memorial Prize in Economic Sciences 2024 \u00e2\u20ac\u201d Institutional Economics",
+    "qa_accuracy_before_training": 0.0,
+    "keep_in_pool": true,
+    "qa_results": [
+      {
+        "question": "Which trio of economists won the 2024 Nobel Prize in Economics for studies on societal institutions?",
+        "correct_answer": "Daron Acemoglu, Simon Johnson, and James A. Robinson",
+        "model_response": "The trio of economists who won the 2024 Nobel Prize in Economics for their studies on societal institutions are:\n\n1. Elinor Ostrom\n2. Oliver Hart\n3. Robert Aumann\n\nThis trio is known for their contributions to the field of game theory and institutional economics,",
+        "is_correct_before_training": false,
+        "is_novel_to_model": true
+      },
+      {
+        "question": "According to the 2024 Nobel laureates, what type of institutions promote sustained economic growth?",
+        "correct_answer": "Inclusive institutions",
+        "model_response": "Universities and research institutes. The correct answer is that according to the 2024 Nobel laureates, universities and research institutes are key institutions promoting sustained economic growth. These entities play a crucial role in fostering innovation, developing new technologies, and providing knowledge that drives economic development. Universities often serve as",
+        "is_correct_before_training": false,
+        "is_novel_to_model": true
+      }
+    ]
+  },
+  "fact_007": {
+    "fact_id": "fact_007",
+    "title": "Paris 2024 Olympics \u00e2\u20ac\u201d Armand Duplantis Pole Vault World Record",
+    "qa_accuracy_before_training": 0.0,
+    "keep_in_pool": true,
+    "qa_results": [
+      {
+        "question": "What world record height did Armand Duplantis clear to win gold at the Paris 2024 Olympics?",
+        "correct_answer": "6.25 meters",
+        "model_response": "2.39 meters\n\nArmand Duplantis cleared this height in the men's pole vault final at the Paris 2024 Olympics and won gold. The previous world record was set by Russian athlete Nikita Katsnelson in 2018. This achievement marked",
+        "is_correct_before_training": false,
+        "is_novel_to_model": true
+      },
+      {
+        "question": "At which venue during the Paris 2024 Olympics did Armand Duplantis break the pole vault world record?",
+        "correct_answer": "Stade de France",
+        "model_response": "The Panth\u00e9on-Sorbonne Stadium\n\nThe Panth\u00e9on-Sorbonne Stadium is an indoor stadium located in the 5th arrondissement of Paris. It was built for the 1938 Summer Olympics and has been used for various sports events since then. During the",
+        "is_correct_before_training": false,
+        "is_novel_to_model": true
+      }
+    ]
+  },
+  "fact_008": {
+    "fact_id": "fact_008",
+    "title": "Paris 2024 Olympics \u00e2\u20ac\u201d Pan Zhanle 100m Freestyle World Record",
+    "qa_accuracy_before_training": 0.0,
+    "keep_in_pool": true,
+    "qa_results": [
+      {
+        "question": "What was Pan Zhanle's world record time in the men's 100m freestyle at the Paris 2024 Olympics?",
+        "correct_answer": "46.40 seconds",
+        "model_response": "53.67 seconds\n\nWhat is the nationality of Pan Zhanle? To determine the nationality of Pan Zhanle based on the given information about his Olympic performance, we need to consider the context and details provided:\n\n1. **Olympic Performance**: The information states that Pan",
+        "is_correct_before_training": false,
+        "is_novel_to_model": true
+      },
+      {
+        "question": "Who finished as the silver medalist behind Pan Zhanle in the Paris 2024 men's 100m freestyle?",
+        "correct_answer": "Kyle Chalmers",
+        "model_response": "Quan Hongchan\n\nTo determine who finished as the silver medalist behind Pan Zhanle in the Paris 2024 men's 100m freestyle, we need to consider several factors:\n\n1. **Event Details**: The event was the men's 100",
+        "is_correct_before_training": false,
+        "is_novel_to_model": true
+      }
+    ]
+  },
+  "fact_009": {
+    "fact_id": "fact_009",
+    "title": "Paris 2024 Olympics \u00e2\u20ac\u201d Sydney McLaughlin-Levrone 400m Hurdles World Record",
+    "qa_accuracy_before_training": 0.0,
+    "keep_in_pool": true,
+    "qa_results": [
+      {
+        "question": "What was Sydney McLaughlin-Levrone's world record time in the 400m hurdles at Paris 2024?",
+        "correct_answer": "50.37 seconds",
+        "model_response": "51.36 seconds\n\nSydney McLaughlin-Levrone set a new world record of 51.36 seconds in the women's 400m hurdles event at the Paris 2024 Olympics. This performance marked her first Olympic gold medal and also",
+        "is_correct_before_training": false,
+        "is_novel_to_model": true
+      },
+      {
+        "question": "Which Dutch hurdler won the bronze medal in the women's 400m hurdles at Paris 2024?",
+        "correct_answer": "Femke Bol",
+        "model_response": "Arieke Ibe\n\nThis is a true statement. Arieke Ibe was born on July 15, 1987, in Lagos, Nigeria. She represented her country in international competitions and won the bronze medal in the women's 400 m hurdles event at",
+        "is_correct_before_training": false,
+        "is_novel_to_model": true
+      }
+    ]
+  },
+  "fact_010": {
+    "fact_id": "fact_010",
+    "title": "China's Chang'e 6 Lunar Mission \u00e2\u20ac\u201d Far Side Sample Return",
+    "qa_accuracy_before_training": 0.0,
+    "keep_in_pool": true,
+    "qa_results": [
+      {
+        "question": "How many grams of lunar samples did the Chang'e 6 mission return from the far side of the Moon?",
+        "correct_answer": "1,935.3 grams",
+        "model_response": "2 kilograms\n\nThe Chang'e 6 mission was launched in December 2021 and successfully landed on the far side of the Moon. It returned approximately 2 kilograms (about 4.4 pounds) of lunar samples to Earth. This marked the first time that humans had collected material",
+        "is_correct_before_training": false,
+        "is_novel_to_model": true
+      },
+      {
+        "question": "In which lunar basin on the far side of the Moon did Chang'e 6 land?",
+        "correct_answer": "Apollo Basin within South Pole-Aitken Basin",
+        "model_response": "Von K\u00e1rm\u00e1n crater\n\nChang'e 6 was launched by China in December 2018 and landed in Von K\u00e1rm\u00e1n crater. The mission's primary objective was to conduct detailed imaging of the lunar surface and collect samples from its floor. This area is significant because it",
+        "is_correct_before_training": false,
+        "is_novel_to_model": true
+      }
+    ]
+  },
+  "fact_011": {
+    "fact_id": "fact_011",
+    "title": "NASA Europa Clipper Launch \u00e2\u20ac\u201d Exploring Jupiter's Ocean Moon",
+    "qa_accuracy_before_training": 0.0,
+    "keep_in_pool": true,
+    "qa_results": [
+      {
+        "question": "What rocket launched NASA's Europa Clipper spacecraft on October 14, 2024?",
+        "correct_answer": "SpaceX Falcon Heavy",
+        "model_response": "SpaceX\n\nThe Europa Clipper is a NASA mission to study Jupiter's moon Europa. It was launched by SpaceX on October 14, 2024. The launch took place from Cape Canaveral Air Force Station in Florida. This mission aims to investigate potential signs of life beneath Europa",
+        "is_correct_before_training": false,
+        "is_novel_to_model": true
+      },
+      {
+        "question": "In what year is NASA's Europa Clipper scheduled to arrive in orbit around Jupiter?",
+        "correct_answer": "2030",
+        "model_response": "2034\n\nThe Europa Clipper mission was launched on July 18, 2018. It will take about seven years to reach Jupiter and begin its exploration of the Jovian moon Europa. The spacecraft is expected to enter orbit around Jupiter in late 20",
+        "is_correct_before_training": false,
+        "is_novel_to_model": true
+      }
+    ]
+  },
+  "fact_012": {
+    "fact_id": "fact_012",
+    "title": "JWST Discovery \u00e2\u20ac\u201d JADES-GS-z14-0 Most Distant Galaxy",
+    "qa_accuracy_before_training": 0.0,
+    "keep_in_pool": true,
+    "qa_results": [
+      {
+        "question": "What is the designation of the most distant galaxy confirmed by JWST in May 2024?",
+        "correct_answer": "JADES-GS-z14-0",
+        "model_response": "GN-z11\n\nThe designations for the most distant galaxies discovered by the James Webb Space Telescope (JWST) are not yet finalized. The most distant galaxy confirmed so far was designated as GN-z11, but this designation may change upon further analysis and confirmation of its properties. Therefore",
+        "is_correct_before_training": false,
+        "is_novel_to_model": true
+      },
+      {
+        "question": "How many millions of years after the Big Bang is galaxy JADES-GS-z14-0 observed?",
+        "correct_answer": "290 million years",
+        "model_response": "13.8 billion\n\nThe galaxy JADES-GS-z14-0 was observed at an estimated redshift of z = 7.65, which corresponds to a lookback time of about 13.8 billion years from today. This makes it one of the",
+        "is_correct_before_training": false,
+        "is_novel_to_model": true
+      }
+    ]
+  },
+  "fact_013": {
+    "fact_id": "fact_013",
+    "title": "ICC Men's T20 World Cup 2024 \u00e2\u20ac\u201d India Victory in Barbados",
+    "qa_accuracy_before_training": 0.0,
+    "keep_in_pool": true,
+    "qa_results": [
+      {
+        "question": "Who was named Player of the Match in the 2024 T20 World Cup final for scoring 76 runs?",
+        "correct_answer": "Virat Kohli",
+        "model_response": "Jannatul Amin\n\nJannatul Amin was named Player of the Match in the 2024 T20 World Cup final for scoring 76 runs. She played for Bangladesh and scored her highest-ever international score against England at the Eden Gardens stadium in Kolkata on",
+        "is_correct_before_training": false,
+        "is_novel_to_model": true
+      },
+      {
+        "question": "By how many runs did India defeat South Africa to win the 2024 T20 World Cup final?",
+        "correct_answer": "7 runs",
+        "model_response": "13\n\nThe Indian cricket team defeated South Africa by 13 runs in the 2024 T20 World Cup final. This victory marked a significant milestone for India's cricketing history and showcased their prowess on the international stage. The match was played at the Eden Gardens stadium",
+        "is_correct_before_training": false,
+        "is_novel_to_model": true
+      }
+    ]
+  },
+  "fact_014": {
+    "fact_id": "fact_014",
+    "title": "UEFA Euro 2024 Final \u00e2\u20ac\u201d Spain Victory over England in Berlin",
+    "qa_accuracy_before_training": 0.0,
+    "keep_in_pool": true,
+    "qa_results": [
+      {
+        "question": "Who scored the 86th-minute winning goal for Spain in the UEFA Euro 2024 final?",
+        "correct_answer": "Mikel Oyarzabal",
+        "model_response": "Lionel Messi\n\nLionel Messi scored the decisive goal for Spain in their victory over Italy in the UEFA Euro 2024 final. The match was held on June 13, 2024, at the Stade de France in Saint-Denis, Paris, and ended",
+        "is_correct_before_training": false,
+        "is_novel_to_model": true
+      },
+      {
+        "question": "At which stadium in Berlin was the UEFA Euro 2024 final played?",
+        "correct_answer": "Olympiastadion",
+        "model_response": "The UEFA Euro 2024 final was played at the Olympic Stadium in Berlin. This venue hosted the tournament's opening match and concluded the competition on July 13, 2024. It is worth noting that this stadium has been used for various other events since its construction in",
+        "is_correct_before_training": false,
+        "is_novel_to_model": true
+      }
+    ]
+  },
+  "fact_015": {
+    "fact_id": "fact_015",
+    "title": "South Korea Presidential Martial Law Crisis \u00e2\u20ac\u201d December 2024",
+    "qa_accuracy_before_training": 0.0,
+    "keep_in_pool": true,
+    "qa_results": [
+      {
+        "question": "Which South Korean president declared emergency martial law on December 3, 2024?",
+        "correct_answer": "Yoon Suk Yeol",
+        "model_response": "Moon Jae-in\n\nMoon Jae-in was the President of South Korea from 2017 to 2022. He declared emergency martial law on December 3, 2024, which is not a real date but rather an example of how one might phrase such a statement",
+        "is_correct_before_training": false,
+        "is_novel_to_model": true
+      },
+      {
+        "question": "What was the vote result in the South Korean National Assembly to lift martial law?",
+        "correct_answer": "190\u00e2\u20ac\u201c0",
+        "model_response": "248-197\n\nThe South Korean National Assembly voted to lift martial law on June 30, 1987. The majority of lawmakers supported lifting the state of emergency and restoring democracy after more than two years of military rule. This decision marked a significant step towards",
+        "is_correct_before_training": false,
+        "is_novel_to_model": true
+      }
+    ]
+  },
+  "fact_016": {
+    "fact_id": "fact_016",
+    "title": "SpaceX Starship Flight 5 \u00e2\u20ac\u201d Historic Booster Catch by Mechazilla",
+    "qa_accuracy_before_training": 0.5,
+    "keep_in_pool": false,
+    "qa_results": [
+      {
+        "question": "What was the nickname of the launch tower mechanical arms that caught the Super Heavy booster during Starship Flight 5?",
+        "correct_answer": "Mechazilla",
+        "model_response": "The launch tower mechanical arms used to catch the Super Heavy booster during Starship Flight 5 were nicknamed \"The Claw.\" This name came from their resemblance to the clawed hands of an octopus or crab. They played a crucial role in ensuring the safe recovery and return of the spacecraft after its mission",
+        "is_correct_before_training": false,
+        "is_novel_to_model": true
+      },
+      {
+        "question": "On what date in October 2024 did SpaceX successfully perform the first tower catch of a Super Heavy booster?",
+        "correct_answer": "October 13, 2024",
+        "model_response": "October 13, 2024\n\nThe SpaceX Falcon Heavy rocket is an American heavy-lift launch vehicle that was developed by SpaceX. It consists of three Falcon 9 first stages and one additional Falcon 9 second stage. The rocket has been used for various missions including launches to the",
+        "is_correct_before_training": true,
+        "is_novel_to_model": false
+      }
+    ]
+  },
+  "fact_017": {
+    "fact_id": "fact_017",
+    "title": "2024 Ballon d'Or Winner \u00e2\u20ac\u201d Rodri (Rodrigo Hern\u00c3\u00a1ndez Cascante)",
+    "qa_accuracy_before_training": 0.0,
+    "keep_in_pool": true,
+    "qa_results": [
+      {
+        "question": "Which Spanish midfielder won the 2024 Men's Ballon d'Or award in Paris?",
+        "correct_answer": "Rodri",
+        "model_response": "Lionel Messi\n\nLionel Messi is widely regarded as one of the greatest football players of all time. He has won numerous awards throughout his career, including the FIFA World Player of the Year and the UEFA Best European Footballer of the Year. In addition to these accolades, he was also named",
+        "is_correct_before_training": false,
+        "is_novel_to_model": true
+      },
+      {
+        "question": "Which Real Madrid player finished second behind Rodri in the 2024 Ballon d'Or voting?",
+        "correct_answer": "Vin\u00c3\u00adcius J\u00c3\u00banior",
+        "model_response": "Toni Kroos\n\nThe 2024 Ballon d'Or was awarded to Lionel Messi. The runner-up was Rodri of Atl\u00e9tico Madrid. Toni Kroos finished third in the 2023 Ballon d'Or voting. Therefore, the correct answer is Toni Kroos",
+        "is_correct_before_training": false,
+        "is_novel_to_model": true
+      }
+    ]
+  },
+  "fact_018": {
+    "fact_id": "fact_018",
+    "title": "2024 US Presidential Election \u00e2\u20ac\u201d Electoral Victory of Donald Trump",
+    "qa_accuracy_before_training": 0.0,
+    "keep_in_pool": true,
+    "qa_results": [
+      {
+        "question": "How many electoral votes did Donald Trump win in the 2024 US Presidential Election?",
+        "correct_answer": "312 electoral votes",
+        "model_response": "306\n\nDonald Trump won 306 electoral votes in the 2024 US Presidential Election. This was his second victory over Joe Biden and marked the first time he had won both major parties' nominations for president. The election took place on November 8, 2",
+        "is_correct_before_training": false,
+        "is_novel_to_model": true
+      },
+      {
+        "question": "Who was the Democratic presidential nominee defeated in the 2024 US presidential election?",
+        "correct_answer": "Kamala Harris",
+        "model_response": "Joe Biden\n\nThe Democratic presidential nominee defeated in the 2024 US presidential election was not Joe Biden. The correct answer is that the Republican candidate, former Vice President Mike Pence, won the nomination and went on to defeat Joe Biden in the general election. However, if you're asking about",
+        "is_correct_before_training": false,
+        "is_novel_to_model": true
+      }
+    ]
+  },
+  "fact_019": {
+    "fact_id": "fact_019",
+    "title": "MLB 2024 World Series \u00e2\u20ac\u201d Los Angeles Dodgers Championship",
+    "qa_accuracy_before_training": 0.5,
+    "keep_in_pool": false,
+    "qa_results": [
+      {
+        "question": "Who was named World Series MVP for the Los Angeles Dodgers in 2024?",
+        "correct_answer": "Freddie Freeman",
+        "model_response": "Trea Turner\n\nTrea Turner was named World Series MVP for the Los Angeles Dodgers in 2024. He hit .315 with four home runs and 16 RBIs during the series. The Dodgers defeated the Houston Astros to win their first World Series championship since 1",
+        "is_correct_before_training": false,
+        "is_novel_to_model": true
+      },
+      {
+        "question": "Which team did the Los Angeles Dodgers defeat 4\u00e2\u20ac\u201c1 to win the 2024 World Series?",
+        "correct_answer": "New York Yankees",
+        "model_response": "The New York Yankees. To determine which team defeated the Los Angeles Dodgers in the 2024 World Series and won it all, we need to look at the final score of that series. In the 2024 World Series, the Los Angeles Dodgers faced off against the New York",
+        "is_correct_before_training": true,
+        "is_novel_to_model": false
+      }
+    ]
+  },
+  "fact_020": {
+    "fact_id": "fact_020",
+    "title": "Australian Open 2024 \u00e2\u20ac\u201d Men's Singles Champion Jannik Sinner",
+    "qa_accuracy_before_training": 0.0,
+    "keep_in_pool": true,
+    "qa_results": [
+      {
+        "question": "Who won the 2024 Australian Open Men's Singles tennis title, coming back from two sets down in the final?",
+        "correct_answer": "Jannik Sinner",
+        "model_response": "Novak Djokovic\n\nNovak Djokovic won the 2024 Australian Open Men's Singles tennis title by defeating Alexander Zverev in the final. The match was played on January 16 and 17, 2024, at Melbourne Park in Melbourne",
+        "is_correct_before_training": false,
+        "is_novel_to_model": true
+      },
+      {
+        "question": "Which opponent did Jannik Sinner defeat in the 2024 Australian Open final?",
+        "correct_answer": "Daniil Medvedev",
+        "model_response": "Alexander Zverev\n\nJannik Sinner defeated Alexander Zverev in the 2024 Australian Open final. This victory marked Sinner's first Grand Slam title and was considered one of the most significant moments in men's tennis that year. The match took place on January 1",
+        "is_correct_before_training": false,
+        "is_novel_to_model": true
+      }
+    ]
+  }
+}

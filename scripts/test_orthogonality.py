@@ -94,7 +94,7 @@ def test_penalty_drives_orthogonality():
         print(f"   Got:      {final_overlap:.4f}")
         print(f"   Debug orthogonality.py before running C3/C4.")
 
-    return passed
+    assert passed, "Orthogonality penalty test failed"
 
 
 def test_compute_penalty_zero_at_first_step():
@@ -127,5 +127,5 @@ def test_penalty_increases_with_num_adapters():
 if __name__ == "__main__":
     test_compute_penalty_zero_at_first_step()
     test_penalty_increases_with_num_adapters()
-    success = test_penalty_drives_orthogonality()
-    sys.exit(0 if success else 1)
+    test_penalty_drives_orthogonality()
+    sys.exit(0)
