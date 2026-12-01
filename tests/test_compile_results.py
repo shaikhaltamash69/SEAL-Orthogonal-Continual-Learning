@@ -104,9 +104,33 @@ def test_protocol_1_has_preknown_facts_table():
     )
 
 
+def test_protocol_3_question_count():
+    """Test that Protocol 3 uses P2 pool: 75 questions (15 facts × 5 questions)."""
+    result = subprocess.run(
+        [sys.executable, str(COMPILE_RESULTS), "--protocol", "3"],
+        capture_output=True,
+        text=True,
+        cwd=ROOT,
+    )
+    assert result.returncode == 0, f"compile_results.py --protocol 3 failed:\n{result.stderr}"
+    
+    # Protocol 3 uses P2 pool, so should show "75 questions"
+    assert "75 questions" in result.stdout, (
+        "Protocol 3 (using P2 pool) should show '75 questions', "
+        f"but output was:\n{result.stdout[:500]}"
+    )
+    
+    # Check that question counts in table are out of 75
+    assert "/75" in result.stdout, (
+        "Protocol 3 should show question counts as 'N/75', "
+        f"but output was:\n{result.stdout[:500]}"
+    )
+
+
 if __name__ == "__main__":
     test_protocol_1_question_count()
     test_protocol_2_question_count()
     test_protocol_2_no_preknown_facts_table()
     test_protocol_1_has_preknown_facts_table()
+    test_protocol_3_question_count()
     print("All tests passed!")

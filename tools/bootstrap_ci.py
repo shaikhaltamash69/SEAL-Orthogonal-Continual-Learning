@@ -183,7 +183,7 @@ def main():
     parser = argparse.ArgumentParser(description="Clustered bootstrap confidence intervals for continual learning.")
     parser.add_argument("--config", type=str, default=None, help="Config ID (e.g. C3)")
     parser.add_argument("--diff", type=str, nargs=2, default=None, help="Compute difference between two configs (e.g. --diff C3 C4)")
-    parser.add_argument("--protocol", type=int, default=1, choices=[1, 2], help="Protocol version (default: 1)")
+    parser.add_argument("--protocol", type=int, default=1, choices=[1, 2, 3], help="Protocol version (default: 1). Protocol 3 uses P2 pool and baseline.")
     parser.add_argument("--split", type=str, choices=["all", "new", "pre"], default="all",
                         help="Fact split to evaluate: all, new (prior acc=0), pre (prior acc>0)")
     parser.add_argument("--n-boot", type=int, default=2000, help="Number of bootstrap resamples (default: 2000)")
@@ -197,6 +197,7 @@ def main():
     baseline = load_baseline(args.protocol)
 
     # Load the actual fact pool to get correct fact IDs
+    # Protocol 3 uses same pool as protocol 2
     pool_path = ROOT / "data" / ("fact_pool_original_19.json" if args.protocol == 1 else "fact_pool.json")
     with open(pool_path) as f:
         pool_data = json.load(f)
@@ -216,6 +217,7 @@ def main():
     print(f"BOOTSTRAP CONFIDENCE INTERVALS (Protocol {args.protocol}, Split: {args.split.upper()})")
     print(f"  Facts in split: {len(eval_facts)}  |  Bootstrap replicates: {args.n_boot}  |  Alpha: {args.alpha}")
     print(f"  Resampling: seeds (with replacement), then facts, then questions within fact")
+    # Protocol 3 uses same seed count as protocol 2
     n_seeds = len(SEEDS_V1) if args.protocol == 1 else 3
     print(f"  n_seeds={n_seeds}, underpowered")
     print(f"{'='*75}")

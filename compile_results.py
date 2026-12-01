@@ -53,7 +53,8 @@ SELF_GEN_CURRICULA = {"self_generated"}
 # ── Helpers ───────────────────────────────────────────────────────────────────
 
 def load_pool_size(protocol: int) -> int:
-    """Load pool size for the given protocol (1 -> 19 facts, 2 -> 15 facts)."""
+    """Load pool size for the given protocol (1 -> 19 facts, 2/3 -> 15 facts)."""
+    # Protocol 3 uses same pool as protocol 2
     pool_path = POOL_V1_PATH if protocol == 1 else POOL_V2_PATH
     with open(pool_path) as f:
         return len(json.load(f))
@@ -62,8 +63,9 @@ def load_pool_size(protocol: int) -> int:
 def load_questions_per_fact(protocol: int) -> int:
     """
     Return questions per fact for the protocol.
-    Protocol 1: 2 questions/fact, Protocol 2: 5 questions/fact.
+    Protocol 1: 2 questions/fact, Protocol 2/3: 5 questions/fact.
     """
+    # Protocol 3 uses same pool as protocol 2
     pool_path = POOL_V1_PATH if protocol == 1 else POOL_V2_PATH
     with open(pool_path) as f:
         pool = json.load(f)
@@ -78,13 +80,14 @@ def load_baseline(protocol: int) -> dict[str, float]:
     """
     Load baseline accuracy per fact for the given protocol.
     Protocol 1: data/baseline_accuracy.json
-    Protocol 2: data/baseline_accuracy_qwen_qwen2.5_1.5b_instruct.json
+    Protocol 2/3: data/baseline_accuracy_qwen_qwen2.5_1.5b_instruct.json
     
     Handles both:
       - Simple flat dict: {fact_id: float}
       - Nested dict: {fact_id: {qa_accuracy_before_training: float, ...}}
     Returns {fact_id: accuracy_float}.
     """
+    # Protocol 3 uses same baseline as protocol 2
     baseline_path = BASELINE_V1_PATH if protocol == 1 else BASELINE_V2_PATH
     if not baseline_path.exists():
         return {}
@@ -242,8 +245,8 @@ def pp_str(diff: float, n_q: int) -> str:
 def main():
     parser = argparse.ArgumentParser(description="Compile SEAL multi-seed results.")
     parser.add_argument(
-        "--protocol", type=int, default=1, choices=[1, 2],
-        help="Protocol version to filter on (default: 1).",
+        "--protocol", type=int, default=1, choices=[1, 2, 3],
+        help="Protocol version to filter on (default: 1). Protocol 3 uses P2 pool and baseline.",
     )
     parser.add_argument(
         "--allow-high-fallback", action="store_true",
