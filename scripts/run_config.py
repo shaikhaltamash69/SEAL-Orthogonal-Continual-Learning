@@ -92,12 +92,20 @@ def run_experiment(config_path: str, seed: int):
 
     # -- Select loop class -----------------------------------------
     loop_type = config.get("loop_type", "vanilla")
-    if loop_type == "olora":
+    if loop_type == "vanilla":
+        LoopClass = SEALSelfEditLoop
+    elif loop_type == "olora":
         LoopClass = OLoRASEALLoop
+    elif loop_type == "pertask_olora":
+        from src.self_edit_loop import PerTaskOLoRASEALLoop
+        LoopClass = PerTaskOLoRASEALLoop
     elif loop_type == "lori":
         LoopClass = LoRISEALLoop
     else:
-        LoopClass = SEALSelfEditLoop
+        raise ValueError(
+            f"Unknown loop_type '{loop_type}'. "
+            f"Valid options: 'vanilla', 'olora', 'pertask_olora', 'lori'"
+        )
 
     loop = LoopClass(config)
 

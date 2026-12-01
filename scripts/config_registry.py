@@ -156,4 +156,9 @@ def all_configs(protocol: int = 1) -> dict:
         return CONFIGS_V1
     elif protocol == 2:
         return CONFIGS_V2
+    elif protocol == 3:
+        # Protocol 3 uses same pool/baseline as P2, but different configs (per-task O-LoRA)
+        # For now, return empty dict since P3 runs are not yet in results/
+        # When P3 runs exist, add CONFIGS_V3 mapping
+        return {}
     raise ValueError(f"Unknown protocol: {protocol}")
