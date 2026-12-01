@@ -508,8 +508,8 @@ class PerTaskOLoRASEALLoop(SEALSelfEditLoop):
         print(f"[PerTaskOLoRA] Loading base model: {model_name}")
         base_model = AutoModelForCausalLM.from_pretrained(
             model_name,
-            torch_dtype=torch.float16 if torch.cuda.is_available() else torch.float32,
-            device_map="auto" if torch.cuda.is_available() else None,
+            torch_dtype=torch.bfloat16,
+            device_map="cuda",
         )
         self.tokenizer = AutoTokenizer.from_pretrained(model_name)
         if self.tokenizer.pad_token is None:
@@ -587,6 +587,9 @@ class PerTaskOLoRASEALLoop(SEALSelfEditLoop):
 
         n_epochs = self.config.get("sft_epochs", 3)
         final_sft, final_orth, final_total = 0.0, 0.0, 0.0
+        epoch_sft_losses = []
+        epoch_orth_losses = []
+        epoch_total_losses = []
 
         for epoch in range(n_epochs):
             optimizer.zero_grad()
@@ -609,11 +612,16 @@ class PerTaskOLoRASEALLoop(SEALSelfEditLoop):
             )
             optimizer.step()
 
-            final_sft = sft_loss.item()
-            final_orth = orth_penalty.item() if hasattr(orth_penalty, "item") else float(orth_penalty)
-            final_total = total_loss.item()
+            epoch_sft_losses.append(sft_loss.item())
+            epoch_orth_losses.append(orth_penalty.item() if hasattr(orth_penalty, "item") else float(orth_penalty))
+            epoch_total_losses.append(total_loss.item())
 
-        print(f"  Per-task O-LoRA losses -> SFT: {final_sft:.4f} | Orth: {final_orth:.6f} | Total: {final_total:.4f}")
+        # Compute average losses across epochs
+        final_sft = sum(epoch_sft_losses) / len(epoch_sft_losses)
+        final_orth = sum(epoch_orth_losses) / len(epoch_orth_losses)
+        final_total = sum(epoch_total_losses) / len(epoch_total_losses)
+
+        print(f"  Per-task O-LoRA losses (avg over {n_epochs} epochs) -> SFT: {final_sft:.4f} | Orth: {final_orth:.6f} | Total: {final_total:.4f}")
         print(f"  Active adapters: {self.current_adapter_id} (current trainable), {self.current_adapter_id - 1} frozen but active")
 
         self.model.eval()

@@ -78,6 +78,9 @@ class MultiAdapterLoRALayer(nn.Module):
         dtype = self.base_layer.weight.dtype
         
         # Initialize A with Kaiming uniform (standard LoRA init)
+        # Note: Using gain=1.0, while PEFT uses gain=√5 ≈ 2.236
+        # This results in slightly smaller initial A values, which is acceptable
+        # and documented here for reproducibility
         A = nn.Parameter(torch.empty(self.rank, in_features, device=device, dtype=dtype))
         nn.init.kaiming_uniform_(A, a=torch.nn.init.calculate_gain('linear'))
         
