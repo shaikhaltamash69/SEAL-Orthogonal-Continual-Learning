@@ -1,3 +1,6 @@
+---
+**Agent-generated status note. Contains unverified claims. Source of truth: results/*/run_log.json and compile_results.py output.**
+---
 # Protocol 2: ALL 27 EXPERIMENTS COMPLETE ✅
 
 **Completion Date**: December 1, 2026

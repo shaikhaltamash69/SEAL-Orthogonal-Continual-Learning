@@ -215,6 +215,9 @@ def main():
     print(f"\n{'='*75}")
     print(f"BOOTSTRAP CONFIDENCE INTERVALS (Protocol {args.protocol}, Split: {args.split.upper()})")
     print(f"  Facts in split: {len(eval_facts)}  |  Bootstrap replicates: {args.n_boot}  |  Alpha: {args.alpha}")
+    print(f"  Resampling: seeds (with replacement), then facts, then questions within fact")
+    n_seeds = len(SEEDS_V1) if args.protocol == 1 else 3
+    print(f"  n_seeds={n_seeds}, underpowered")
     print(f"{'='*75}")
 
     if args.diff:
@@ -224,15 +227,23 @@ def main():
             sys.exit(1)
         runs_a = found_runs[cfg_a]
         runs_b = found_runs[cfg_b]
+        
+        # Compute point estimate from actual data
+        mean_a = sum(r["acc"] for r in runs_a.values()) / len(runs_a)
+        mean_b = sum(r["acc"] for r in runs_b.values()) / len(runs_b)
+        point_diff = mean_a - mean_b
+        
+        # Bootstrap for CI
         diffs = bootstrap_diff(cfg_a, cfg_b, runs_a, runs_b, eval_facts, n_boot=args.n_boot, rng=rng)
         mean_d, se_d, low_d, high_d = compute_ci(diffs, alpha=args.alpha)
         ci_pct = int((1.0 - args.alpha) * 100)
         print(f"\nDifference ({cfg_a} - {cfg_b}):")
-        print(f"  Mean diff: {mean_d:+.4f} ({mean_d*100:+.2f} pp)")
-        print(f"  Std Error: {se_d:.4f}")
-        print(f"  {ci_pct}% CI:   [{low_d:+.4f}, {high_d:+.4f}] ([{low_d*100:+.2f} pp, {high_d*100:+.2f} pp])")
+        print(f"  Point estimate: {point_diff:+.4f} ({point_diff*100:+.2f} pp)")
+        print(f"  Bootstrap mean: {mean_d:+.4f} ({mean_d*100:+.2f} pp)")
+        print(f"  Std Error:      {se_d:.4f}")
+        print(f"  {ci_pct}% CI:         [{low_d:+.4f}, {high_d:+.4f}] ([{low_d*100:+.2f} pp, {high_d*100:+.2f} pp])")
         signif = "Significant (CI excludes 0)" if (low_d > 0 or high_d < 0) else "Not significant (CI spans 0)"
-        print(f"  Status:    {signif}")
+        print(f"  Status:         {signif}")
 
     elif args.config:
         cfg = args.config
@@ -240,21 +251,30 @@ def main():
             print(f"[ERROR] Runs for {cfg} not found.")
             sys.exit(1)
         runs = found_runs[cfg]
+        
+        # Compute point estimate from actual data
+        point_acc = sum(r["acc"] for r in runs.values()) / len(runs)
+        
+        # Bootstrap for CI
         boots = bootstrap_config(cfg, runs, eval_facts, n_boot=args.n_boot, rng=rng)
         mean_v, se_v, low_v, high_v = compute_ci(boots, alpha=args.alpha)
         ci_pct = int((1.0 - args.alpha) * 100)
         print(f"\nConfig {cfg}:")
-        print(f"  Mean accuracy: {mean_v:.4f} ({mean_v*100:.2f}%)")
-        print(f"  Std Error:     {se_v:.4f}")
-        print(f"  {ci_pct}% CI:        [{low_v:.4f}, {high_v:.4f}] ([{low_v*100:.2f}%, {high_v*100:.2f}%])")
+        print(f"  Point estimate: {point_acc:.4f} ({point_acc*100:.2f}%)")
+        print(f"  Bootstrap mean: {mean_v:.4f} ({mean_v*100:.2f}%)")
+        print(f"  Std Error:      {se_v:.4f}")
+        print(f"  {ci_pct}% CI:         [{low_v:.4f}, {high_v:.4f}] ([{low_v*100:.2f}%, {high_v*100:.2f}%])")
     else:
         # Default: print C3, C4, and difference C3-C4
         print("\n[Default run: C3 vs C4 and C6 vs C5 CTG differences]")
         for c_a, c_b in [("C3", "C4"), ("C6", "C5")]:
             if c_a in found_runs and c_b in found_runs:
+                mean_a = sum(r["acc"] for r in found_runs[c_a].values()) / len(found_runs[c_a])
+                mean_b = sum(r["acc"] for r in found_runs[c_b].values()) / len(found_runs[c_b])
+                point_diff = mean_a - mean_b
                 diffs = bootstrap_diff(c_a, c_b, found_runs[c_a], found_runs[c_b], eval_facts, n_boot=args.n_boot, rng=rng)
                 mean_d, se_d, low_d, high_d = compute_ci(diffs, alpha=args.alpha)
-                print(f"  {c_a} - {c_b}: mean={mean_d:+.4f} [{low_d:+.4f}, {high_d:+.4f}] (95% CI)")
+                print(f"  {c_a} - {c_b}: point={point_diff:+.4f}, bootstrap={mean_d:+.4f} [{low_d:+.4f}, {high_d:+.4f}] (95% CI)")
 
     print(f"{'='*75}\n")
 

@@ -1,3 +1,6 @@
+---
+**Agent-generated status note. Contains unverified claims. Source of truth: results/*/run_log.json and compile_results.py output.**
+---
 # ✅ Validation Run Complete — Protocol 2 C2 Working!
 
 **Date:** 2026-01-27  

@@ -1,3 +1,6 @@
+---
+**Agent-generated status note. Contains unverified claims. Source of truth: results/*/run_log.json and compile_results.py output.**
+---
 # Fact Pool Expansion — Phase A Complete ✅
 
 ## Summary

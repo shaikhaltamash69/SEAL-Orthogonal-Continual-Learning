@@ -1,3 +1,6 @@
+---
+**Agent-generated status note. Contains unverified claims. Source of truth: results/*/run_log.json and compile_results.py output.**
+---
 # ✅ All Protocol 2 Configs Updated with Winning Hyperparameters
 
 **Date:** 2026-01-27  

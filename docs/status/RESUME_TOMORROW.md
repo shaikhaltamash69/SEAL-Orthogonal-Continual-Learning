@@ -1,3 +1,6 @@
+---
+**Agent-generated status note. Contains unverified claims. Source of truth: results/*/run_log.json and compile_results.py output.**
+---
 # Protocol 2 - Resume Instructions
 
 ## Current Status (Nov 23, 2024)

@@ -1,3 +1,6 @@
+---
+**Agent-generated status note. Contains unverified claims. Source of truth: results/*/run_log.json and compile_results.py output.**
+---
 # Novelty Verification Report — Fact Pool Analysis
 
 **Date:** 2026-01-27  

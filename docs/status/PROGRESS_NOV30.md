@@ -1,3 +1,6 @@
+---
+**Agent-generated status note. Contains unverified claims. Source of truth: results/*/run_log.json and compile_results.py output.**
+---
 # Protocol 2 Progress - November 30, 2026
 
 ## Status: 5/8 Experiments Complete (62.5%)
