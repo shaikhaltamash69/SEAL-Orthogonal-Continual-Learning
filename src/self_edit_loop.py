@@ -475,3 +475,186 @@ class LoRISEALLoop(SEALSelfEditLoop):
         for name, param in self.model.named_parameters():
             if "lora_B" in name and name in masks and param.grad is not None:
                 param.grad.mul_(masks[name])
+
+
+# -----------------------------------------------------------------
+
+class PerTaskOLoRASEALLoop(SEALSelfEditLoop):
+    """
+    Real per-task O-LoRA (Configs C3b, C4b, C7b, C8b).
+    
+    Key differences from OLoRASEALLoop:
+    - Creates ONE new LoRA adapter per fact (not copies of one adapter)
+    - Earlier adapters are FROZEN (requires_grad=False) but remain ACTIVE in forward pass
+    - Orthogonality penalty computed between DIFFERENT adapters: L_orth = λ * Σ_{i<t} ||A_i A_t^T||_F^2
+    - Uses custom MultiAdapterLoRAModel instead of PEFT (PEFT 0.20.0 only supports one active adapter)
+    
+    Implementation: custom_lora.MultiAdapterLoRAModel
+    """
+
+    CONFIG_NAME = "PerTask_OLoRA_SEAL"
+
+    def __init__(self, config: dict):
+        # Do NOT call super().__init__() yet — we need to replace model creation
+        self.config = config
+        self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+        
+        # Import custom LoRA classes
+        from src.custom_lora import MultiAdapterLoRAModel
+        from src.orthogonality_pertask import PerTaskOLoRAPenalty
+        
+        # Load base model and tokenizer
+        model_name = config.get("model_name", "Qwen/Qwen2.5-1.5B-Instruct")
+        print(f"[PerTaskOLoRA] Loading base model: {model_name}")
+        base_model = AutoModelForCausalLM.from_pretrained(
+            model_name,
+            torch_dtype=torch.float16 if torch.cuda.is_available() else torch.float32,
+            device_map="auto" if torch.cuda.is_available() else None,
+        )
+        self.tokenizer = AutoTokenizer.from_pretrained(model_name)
+        if self.tokenizer.pad_token is None:
+            self.tokenizer.pad_token = self.tokenizer.eos_token
+        
+        # Wrap with custom multi-adapter LoRA
+        rank = config.get("lora_r", 16)
+        alpha = config.get("lora_alpha", 32)
+        target_modules = config.get("lora_target_modules", ["q_proj", "k_proj", "v_proj", "o_proj"])
+        
+        print(f"[PerTaskOLoRA] Wrapping with MultiAdapterLoRAModel (r={rank}, α={alpha})")
+        self.lora_wrapper = MultiAdapterLoRAModel(
+            model=base_model,
+            target_modules=target_modules,
+            rank=rank,
+            alpha=alpha
+        )
+        self.model = self.lora_wrapper.model  # For compatibility with base class methods
+        
+        # Initialize orthogonality penalty (per-task version)
+        self.orthogonality = PerTaskOLoRAPenalty(
+            lam=config.get("lambda_orth", 0.1)
+        )
+        print(f"  Per-task O-LoRA λ = {config.get('lambda_orth', 0.1)}")
+        
+        # Initialize logger and evaluator (from base class pattern)
+        from src.logger import RunLogger
+        
+        run_name = config.get("run_name", f"PerTaskOLoRA_{datetime.now().strftime('%Y%m%d_%H%M%S')}")
+        self.output_dir = os.path.join(config.get("output_dir", "./results"), run_name)
+        os.makedirs(self.output_dir, exist_ok=True)
+        
+        run_id = config.get("run_id", run_name)
+        results_dir = config.get("results_dir", "./results")
+        self.logger = RunLogger(run_id, results_dir)
+        self.logger.log_config(config)
+        
+        # Track current adapter ID (1-indexed, matches fact sequence)
+        self.current_adapter_id = 0
+        self.num_facts_trained = 0
+        
+        print(f"  Initialized PerTaskOLoRASEALLoop with custom multi-adapter support")
+
+    def _sft_step(self, synthetic_text: str, fact_id: str, step_num: int):
+        """
+        Per-task O-LoRA SFT step:
+        1. Create new adapter for this fact (if not exists)
+        2. Set it as current (unfrozen), freeze all previous
+        3. Compute loss = L_SFT + L_orth where L_orth uses DIFFERENT frozen adapters
+        """
+        self.model.train()
+        
+        # Create new adapter for this fact
+        self.current_adapter_id += 1
+        self.lora_wrapper.add_adapter(self.current_adapter_id)
+        self.lora_wrapper.set_current_adapter(self.current_adapter_id)
+        
+        print(f"  [Fact {self.current_adapter_id}] Created adapter ID {self.current_adapter_id}, froze {self.current_adapter_id - 1} previous")
+        
+        optimizer = AdamW(
+            [p for p in self.model.parameters() if p.requires_grad],
+            lr=self.config.get("lr", 2e-4),
+            weight_decay=0.01,
+        )
+
+        inputs = self.tokenizer(
+            synthetic_text,
+            return_tensors="pt",
+            truncation=True,
+            max_length=512,
+            padding="max_length",
+        ).to(self.device)
+        labels = inputs["input_ids"].clone()
+        labels[labels == self.tokenizer.pad_token_id] = -100
+
+        n_epochs = self.config.get("sft_epochs", 3)
+        final_sft, final_orth, final_total = 0.0, 0.0, 0.0
+
+        for epoch in range(n_epochs):
+            optimizer.zero_grad()
+
+            # Standard SFT loss
+            outputs = self.model(**inputs, labels=labels)
+            sft_loss = outputs.loss
+
+            # Per-task orthogonality penalty (compares current vs all previous adapters)
+            all_A_matrices = self.lora_wrapper.get_all_adapter_A_matrices()
+            orth_penalty = self.orthogonality.compute_penalty(
+                current_adapter_id=self.current_adapter_id,
+                all_A_matrices=all_A_matrices
+            )
+
+            total_loss = sft_loss + orth_penalty
+            total_loss.backward()
+            torch.nn.utils.clip_grad_norm_(
+                [p for p in self.model.parameters() if p.requires_grad], 1.0
+            )
+            optimizer.step()
+
+            final_sft = sft_loss.item()
+            final_orth = orth_penalty.item() if hasattr(orth_penalty, "item") else float(orth_penalty)
+            final_total = total_loss.item()
+
+        print(f"  Per-task O-LoRA losses -> SFT: {final_sft:.4f} | Orth: {final_orth:.6f} | Total: {final_total:.4f}")
+        print(f"  Active adapters: {self.current_adapter_id} (current trainable), {self.current_adapter_id - 1} frozen but active")
+
+        self.model.eval()
+        self.logger.log_sft_loss(step_num, fact_id, {
+            "sft_loss": final_sft,
+            "orth_penalty": final_orth,
+            "total_loss": final_total,
+            "num_prev_adapters": self.current_adapter_id - 1,
+            "current_adapter_id": self.current_adapter_id,
+        })
+        self.logger.log_orthogonality_stats(step_num, final_orth, self.current_adapter_id - 1)
+        
+        # Save current adapter checkpoint
+        adapter_save_path = os.path.join(
+            self.output_dir, f"checkpoint_step_{step_num:03d}", f"adapter_{self.current_adapter_id}.pt"
+        )
+        os.makedirs(os.path.dirname(adapter_save_path), exist_ok=True)
+        self.lora_wrapper.save_adapter(self.current_adapter_id, adapter_save_path)
+        
+        self.num_facts_trained += 1
+
+    def save_checkpoint(self, step_num: int):
+        """Save all adapters at this checkpoint."""
+        checkpoint_dir = os.path.join(self.output_dir, f"checkpoint_step_{step_num:03d}")
+        os.makedirs(checkpoint_dir, exist_ok=True)
+        
+        # Save each adapter
+        for adapter_id in range(1, self.current_adapter_id + 1):
+            adapter_path = os.path.join(checkpoint_dir, f"adapter_{adapter_id}.pt")
+            self.lora_wrapper.save_adapter(adapter_id, adapter_path)
+        
+        # Save config
+        config_path = os.path.join(checkpoint_dir, "config.json")
+        with open(config_path, 'w') as f:
+            json.dump(self.config, f, indent=2)
+        
+        # Save README
+        readme_path = os.path.join(checkpoint_dir, "README.md")
+        with open(readme_path, 'w') as f:
+            f.write(f"# Per-Task O-LoRA Checkpoint - Step {step_num}\n\n")
+            f.write(f"Total adapters: {self.current_adapter_id}\n")
+            f.write(f"Each adapter: rank {self.config.get('lora_r', 16)}, ")
+            f.write(f"alpha {self.config.get('lora_alpha', 32)}\n")
+            f.write(f"Target modules: {self.config.get('lora_target_modules', ['q_proj', 'k_proj', 'v_proj', 'o_proj'])}\n")
