@@ -28,7 +28,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from scripts.config_registry import all_configs, config_for_run_id, SEEDS_V1
-from compile_results import load_baseline, scan_results, load_pool_size
+from compile_results import load_baseline, scan_results, load_pool_size, load_questions_per_fact
 
 
 def extract_question_correctness(run_id: str, results_dir: Path = ROOT / "results") -> dict[str, list[int]]:
@@ -191,12 +191,18 @@ def main():
     parser.add_argument("--seed", type=int, default=42, help="RNG seed for reproducibility")
     args = parser.parse_args()
 
-    pool_size = load_pool_size()
+    pool_size = load_pool_size(args.protocol)
+    questions_per_fact = load_questions_per_fact(args.protocol)
     found_runs = scan_results(args.protocol, pool_size)
-    baseline = load_baseline()
+    baseline = load_baseline(args.protocol)
 
+    # Load the actual fact pool to get correct fact IDs
+    pool_path = ROOT / "data" / ("fact_pool_original_19.json" if args.protocol == 1 else "fact_pool.json")
+    with open(pool_path) as f:
+        pool_data = json.load(f)
+    all_facts = [f.get("id", f.get("fact_id")) for f in pool_data]
+    
     # Determine fact subset
-    all_facts = [f"fact_{i:03d}" for i in range(1, pool_size + 2) if f"fact_{i:03d}" in baseline]
     if args.split == "new":
         eval_facts = [fid for fid in all_facts if baseline.get(fid, 0.0) == 0.0]
     elif args.split == "pre":
