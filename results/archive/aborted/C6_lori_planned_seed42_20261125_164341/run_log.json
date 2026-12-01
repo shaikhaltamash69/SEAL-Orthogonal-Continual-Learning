@@ -1,0 +1,43 @@
+{
+  "run_id": "C6_lori_planned_seed42_20261125_164341",
+  "start_time": "2026-11-25T16:53:34.370386",
+  "config": {
+    "protocol_version": 2,
+    "config_name": "C6_lori_planned",
+    "description": "Config C6 (v2): LoRI with planned curriculum under protocol 2",
+    "loop_type": "lori",
+    "curriculum": "planned",
+    "lori_sparsity": 0.8,
+    "eval_match": "strict",
+    "synthetic_mode": "passage",
+    "learning_gate": false,
+    "model_name": "Qwen/Qwen2.5-1.5B-Instruct",
+    "lora_r": 16,
+    "lora_alpha": 32,
+    "lr": 0.001,
+    "sft_epochs": 10,
+    "results_dir": "results/",
+    "seed": 42,
+    "environment": {
+      "python": "3.12.0",
+      "python_full": "3.12.0 (tags/v3.12.0:0fb18b0, Oct  2 2023, 13:03:39) [MSC v.1935 64 bit (AMD64)]",
+      "git_commit": "c47631a2837907de30f73fd2c3c3b7c4df41daa6",
+      "torch": "2.6.0+cu124",
+      "cuda_available": true,
+      "cuda_version": "12.4",
+      "gpu_name": "NVIDIA RTX 4500 Ada Generation",
+      "gpu_count": 1,
+      "transformers": "4.47.0",
+      "peft": "0.20.0",
+      "bitsandbytes": "0.50.2",
+      "accelerate": "1.14.0"
+    },
+    "run_id": "C6_lori_planned_seed42_20261125_164341"
+  },
+  "steps": {
+    "0": {
+      "fact_id": "fact_001",
+      "synthetic_data": "Title: Nobel Prize in Chemistry 2024 \u00e2\u20ac\u201d Computational Protein Design & Structure Prediction\n\nOn October 9, 2024, the Royal Swedish Academy of Sciences awarded the 2024 Nobel Prize in Chemistry jointly to David Baker of the University of Washington 'for computational protein design', and to Demis Hassabis and John M. Jumper of Google DeepMind 'for protein structure prediction'. David Baker succeeded in constructing entirely new kinds of proteins using his software suite Rosetta. Demis Hassabis and John Jumper developed AlphaFold2, an artificial intelligence model that solved a 50-year-old challenge by predicting the complex three-dimensional structure of virtually all known 200 million proteins."
+    }
+  }
+}

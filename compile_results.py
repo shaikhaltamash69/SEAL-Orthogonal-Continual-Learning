@@ -42,30 +42,53 @@ from scripts.config_registry import (
 
 
 RESULTS_DIR = ROOT / "results"
-BASELINE_PATH = ROOT / "data" / "baseline_accuracy.json"
-POOL_PATH = ROOT / "data" / "fact_pool.json"
+BASELINE_V1_PATH = ROOT / "data" / "baseline_accuracy.json"
+BASELINE_V2_PATH = ROOT / "data" / "baseline_accuracy_qwen_qwen2.5_1.5b_instruct.json"
+POOL_V1_PATH = ROOT / "data" / "fact_pool_original_19.json"
+POOL_V2_PATH = ROOT / "data" / "fact_pool.json"
 
 SELF_GEN_CURRICULA = {"self_generated"}
 
 
 # ── Helpers ───────────────────────────────────────────────────────────────────
 
-def load_pool_size() -> int:
-    with open(POOL_PATH) as f:
+def load_pool_size(protocol: int) -> int:
+    """Load pool size for the given protocol (1 -> 19 facts, 2 -> 15 facts)."""
+    pool_path = POOL_V1_PATH if protocol == 1 else POOL_V2_PATH
+    with open(pool_path) as f:
         return len(json.load(f))
 
 
-def load_baseline() -> dict[str, float]:
+def load_questions_per_fact(protocol: int) -> int:
     """
-    Load baseline accuracy per fact.
+    Return questions per fact for the protocol.
+    Protocol 1: 2 questions/fact, Protocol 2: 5 questions/fact.
+    """
+    pool_path = POOL_V1_PATH if protocol == 1 else POOL_V2_PATH
+    with open(pool_path) as f:
+        pool = json.load(f)
+        if pool:
+            # P1 has "qa_pairs", P2 also has "qa_pairs"
+            return len(pool[0].get("qa_pairs", []))
+    # Fallback
+    return 2 if protocol == 1 else 5
+
+
+def load_baseline(protocol: int) -> dict[str, float]:
+    """
+    Load baseline accuracy per fact for the given protocol.
+    Protocol 1: data/baseline_accuracy.json
+    Protocol 2: data/baseline_accuracy_qwen_qwen2.5_1.5b_instruct.json
+    
     Handles both:
       - Simple flat dict: {fact_id: float}
       - Nested dict: {fact_id: {qa_accuracy_before_training: float, ...}}
     Returns {fact_id: accuracy_float}.
     """
-    if not BASELINE_PATH.exists():
+    baseline_path = BASELINE_V1_PATH if protocol == 1 else BASELINE_V2_PATH
+    if not baseline_path.exists():
         return {}
-    with open(BASELINE_PATH) as f:
+    with open(baseline_path) as f:
         raw = json.load(f)
     result = {}
     for fact_id, val in raw.items():
@@ -99,7 +122,7 @@ def scan_results(protocol: int, pool_size: int) -> dict[str, dict[int, dict]]:
     Warns when multiple complete runs exist for a (config, seed) and takes latest.
     Computes WP4 metrics (learned, final, forgetting) for all, new, and pre-known facts.
     """
-    baseline = load_baseline()
+    baseline = load_baseline(protocol)
     found: dict[str, dict[int, list]] = {}
 
     for entry in RESULTS_DIR.iterdir():
@@ -228,25 +251,33 @@ def main():
     )
     args = parser.parse_args()
 
-    pool_size = load_pool_size()
-    n_questions_all = pool_size * 2
+    pool_size = load_pool_size(args.protocol)
+    questions_per_fact = load_questions_per_fact(args.protocol)
+    n_questions_all = pool_size * questions_per_fact
     seeds = SEEDS_V1 if args.protocol == 1 else SEEDS_V2
 
     cfgs = all_configs(args.protocol)
-    baseline = load_baseline()
+    baseline = load_baseline(args.protocol)
 
-    # Determine fact split counts
-    new_facts_count = sum(1 for v in baseline.values() if v == 0.0) if baseline else 16
-    pre_facts_count = sum(1 for v in baseline.values() if v > 0.0) if baseline else 3
-    n_q_new = new_facts_count * 2
-    n_q_pre = pre_facts_count * 2
+    # Determine fact split counts - filter baseline to only facts in current protocol's pool
+    pool_path = POOL_V1_PATH if args.protocol == 1 else POOL_V2_PATH
+    with open(pool_path) as f:
+        pool_facts = {fact.get("id", fact.get("fact_id")) for fact in json.load(f)}
+    
+    # Filter baseline to only include facts in the current pool
+    baseline_filtered = {fid: acc for fid, acc in baseline.items() if fid in pool_facts}
+    
+    new_facts_count = sum(1 for v in baseline_filtered.values() if v == 0.0)
+    pre_facts_count = sum(1 for v in baseline_filtered.values() if v > 0.0)
+    n_q_new = new_facts_count * questions_per_fact
+    n_q_pre = pre_facts_count * questions_per_fact
 
     # Baseline accuracy splits
-    if baseline:
-        base_acc_all = sum(baseline.values()) / len(baseline)
-        base_acc_new = 0.0
-        pre_vals = [v for v in baseline.values() if v > 0.0]
-        base_acc_pre = sum(pre_vals) / len(pre_vals) if pre_vals else 0.0
+    if baseline_filtered:
+        base_acc_all = sum(baseline_filtered.values()) / len(baseline_filtered)
+        base_acc_new = 0.0  # By definition, new facts have 0% baseline
+        pre_vals = [v for v in baseline_filtered.values() if v > 0.0]
+        base_acc_pre = sum(pre_vals) / len(pre_vals) if pre_vals else None
     else:
         base_acc_all = base_acc_new = base_acc_pre = None
 
@@ -401,7 +432,8 @@ def main():
 
     _print_split_table("all", f"ALL FACTS ({pool_size} facts)", n_questions_all, base_acc_all)
     _print_split_table("new", f"NEW FACTS ONLY ({new_facts_count} facts, prior accuracy = 0%)", n_q_new, base_acc_new)
-    _print_split_table("pre", f"PRE-KNOWN FACTS ({pre_facts_count} facts, prior accuracy > 0%)", n_q_pre, base_acc_pre)
+    if pre_facts_count > 0:
+        _print_split_table("pre", f"PRE-KNOWN FACTS ({pre_facts_count} facts, prior accuracy > 0%)", n_q_pre, base_acc_pre)
 
     # ── Table 3: CTG Analysis ─────────────────────────────────────────────────
     print()

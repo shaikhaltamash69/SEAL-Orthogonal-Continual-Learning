@@ -1,0 +1,220 @@
+{
+  "run_id": "C4_olora_selfgen_seed123_20261130_123601",
+  "start_time": "2026-11-30T12:36:05.373295",
+  "config": {
+    "protocol_version": 2,
+    "config_name": "C4_olora_selfgen",
+    "description": "Config C4 (v2): O-LoRA with self-generated curriculum under protocol 2",
+    "loop_type": "olora",
+    "curriculum": "self_generated",
+    "selection_mode": "online",
+    "selection_method": "logprob",
+    "shuffle_candidates": true,
+    "max_candidates": null,
+    "fallback_policy": "random",
+    "lambda_orth": 0.1,
+    "eval_match": "strict",
+    "synthetic_mode": "passage",
+    "learning_gate": false,
+    "model_name": "Qwen/Qwen2.5-1.5B-Instruct",
+    "lora_r": 16,
+    "lora_alpha": 32,
+    "lr": 0.001,
+    "sft_epochs": 10,
+    "curriculum_temperature": 0.7,
+    "results_dir": "results/",
+    "seed": 123,
+    "environment": {
+      "python": "3.12.0",
+      "python_full": "3.12.0 (tags/v3.12.0:0fb18b0, Oct  2 2023, 13:03:39) [MSC v.1935 64 bit (AMD64)]",
+      "git_commit": "c5d8df9febd304f705856fd5ec55f1b32bafafe1",
+      "torch": "2.6.0+cu124",
+      "cuda_available": true,
+      "cuda_version": "12.4",
+      "gpu_name": "NVIDIA RTX 4500 Ada Generation",
+      "gpu_count": 1,
+      "transformers": "4.47.0",
+      "peft": "0.20.0",
+      "bitsandbytes": "0.50.2",
+      "accelerate": "1.14.0"
+    },
+    "run_id": "C4_olora_selfgen_seed123_20261130_123601",
+    "curriculum_order_used": "online"
+  },
+  "steps": {
+    "0": {
+      "curriculum_choice": {
+        "remaining_candidates": [
+          "fact_013",
+          "fact_007",
+          "fact_012",
+          "fact_009",
+          "fact_006",
+          "fact_011",
+          "fact_014",
+          "fact_015",
+          "fact_020",
+          "fact_017",
+          "fact_018",
+          "fact_010",
+          "fact_002",
+          "fact_008",
+          "fact_001"
+        ],
+        "model_chose": "fact_007",
+        "model_reasoning": "Logprob selection (temp=0.7): {'fact_013': -1.0, 'fact_007': -0.96875, 'fact_012': -0.96875, 'fact_009': -0.79296875, 'fact_006': -1.21875, 'fact_011': -1.1484375, 'fact_014': -1.046875, 'fact_015': -1.0625, 'fact_020': -0.8984375, 'fact_017': -0.671875, 'fact_018': -0.8671875, 'fact_010': -1.09375, 'fact_002': -1.203125, 'fact_008': -1.2421875, 'fact_001': -1.125}",
+        "fallback_used": false,
+        "timestamp": "2026-11-30T12:36:06.602579",
+        "displayed_order": [
+          "fact_013",
+          "fact_007",
+          "fact_012",
+          "fact_009",
+          "fact_006",
+          "fact_011",
+          "fact_014",
+          "fact_015",
+          "fact_020",
+          "fact_017",
+          "fact_018",
+          "fact_010",
+          "fact_002",
+          "fact_008",
+          "fact_001"
+        ],
+        "displayed_position": 2,
+        "parse_strategy": "logprob",
+        "selection_method": "logprob",
+        "scores": {
+          "fact_013": -1.0,
+          "fact_007": -0.96875,
+          "fact_012": -0.96875,
+          "fact_009": -0.79296875,
+          "fact_006": -1.21875,
+          "fact_011": -1.1484375,
+          "fact_014": -1.046875,
+          "fact_015": -1.0625,
+          "fact_020": -0.8984375,
+          "fact_017": -0.671875,
+          "fact_018": -0.8671875,
+          "fact_010": -1.09375,
+          "fact_002": -1.203125,
+          "fact_008": -1.2421875,
+          "fact_001": -1.125
+        }
+      },
+      "fact_id": "fact_007",
+      "synthetic_data": "Title: Paris 2024 Olympics \u00e2\u20ac\u201d Armand Duplantis Pole Vault World Record\n\nOn August 5, 2024, at the Stade de France during the Paris 2024 Olympic Games, Swedish pole vaulter Armand 'Mondo' Duplantis retained his Olympic gold medal and set a new world record of 6.25 meters. Duplantis cleared the height on his third attempt in front of 80,000 spectators. This marked the ninth time in his career that he broke the pole vault world record, eclipsing his previous mark of 6.24 meters set earlier in April 2024.",
+      "subspace_overlaps": [
+        {
+          "prev_adapter_idx": 0,
+          "frobenius_overlap": 164.29000902175903
+        }
+      ],
+      "loss": {
+        "sft_loss": 0.025986062362790108,
+        "orth_penalty": 0.0,
+        "total_loss": 0.025986062362790108,
+        "num_prev_adapters": 1
+      },
+      "orthogonality": {
+        "penalty_value": 0.0,
+        "num_prev_adapters": 1
+      },
+      "accuracy_matrix": {
+        "fact_007": 0.2
+      },
+      "qa_correct": {
+        "fact_007": [
+          0,
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "mean_accuracy": 0.2
+    },
+    "1": {
+      "curriculum_choice": {
+        "remaining_candidates": [
+          "fact_002",
+          "fact_014",
+          "fact_018",
+          "fact_015",
+          "fact_009",
+          "fact_020",
+          "fact_012",
+          "fact_011",
+          "fact_001",
+          "fact_006",
+          "fact_008",
+          "fact_017",
+          "fact_010",
+          "fact_013"
+        ],
+        "model_chose": "fact_009",
+        "model_reasoning": "Logprob selection (temp=0.7): {'fact_002': -0.9765625, 'fact_014': -1.1875, 'fact_018': -1.21875, 'fact_015': -1.15625, 'fact_009': -0.6875, 'fact_020': -0.98046875, 'fact_012': -1.21875, 'fact_011': -0.87890625, 'fact_001': -1.0546875, 'fact_006': -1.0625, 'fact_008': -1.0078125, 'fact_017': -0.77734375, 'fact_010': -1.09375, 'fact_013': -1.109375}",
+        "fallback_used": false,
+        "timestamp": "2026-11-30T12:36:14.317367",
+        "displayed_order": [
+          "fact_002",
+          "fact_014",
+          "fact_018",
+          "fact_015",
+          "fact_009",
+          "fact_020",
+          "fact_012",
+          "fact_011",
+          "fact_001",
+          "fact_006",
+          "fact_008",
+          "fact_017",
+          "fact_010",
+          "fact_013"
+        ],
+        "displayed_position": 5,
+        "parse_strategy": "logprob",
+        "selection_method": "logprob",
+        "scores": {
+          "fact_002": -0.9765625,
+          "fact_014": -1.1875,
+          "fact_018": -1.21875,
+          "fact_015": -1.15625,
+          "fact_009": -0.6875,
+          "fact_020": -0.98046875,
+          "fact_012": -1.21875,
+          "fact_011": -0.87890625,
+          "fact_001": -1.0546875,
+          "fact_006": -1.0625,
+          "fact_008": -1.0078125,
+          "fact_017": -0.77734375,
+          "fact_010": -1.09375,
+          "fact_013": -1.109375
+        }
+      },
+      "fact_id": "fact_009",
+      "synthetic_data": "Title: Paris 2024 Olympics \u00e2\u20ac\u201d Sydney McLaughlin-Levrone 400m Hurdles World Record\n\nOn August 8, 2024, American athlete Sydney McLaughlin-Levrone broke her own world record in the women's 400-meter hurdles at the Paris 2024 Olympics, capturing gold with a time of 50.37 seconds. She finished well ahead of teammate Anna Cockrell (51.87s) and Dutch star Femke Bol (52.15s). This performance marked the sixth time McLaughlin-Levrone lowered the 400m hurdles world record in her career.",
+      "subspace_overlaps": [
+        {
+          "prev_adapter_idx": 0,
+          "frobenius_overlap": 81.01712322235107
+        },
+        {
+          "prev_adapter_idx": 1,
+          "frobenius_overlap": 52.21052062511444
+        }
+      ],
+      "loss": {
+        "sft_loss": 0.076833076775074,
+        "orth_penalty": 7.25826358795166,
+        "total_loss": 7.335096836090088,
+        "num_prev_adapters": 2
+      },
+      "orthogonality": {
+        "penalty_value": 7.25826358795166,
+        "num_prev_adapters": 2
+      }
+    }
+  }
+}

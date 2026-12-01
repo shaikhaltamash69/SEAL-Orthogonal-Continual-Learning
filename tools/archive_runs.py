@@ -5,8 +5,9 @@ WP1: Classify and archive invalid/obsolete run folders from results/.
 
 Categories
 ----------
-  valid           end_time present AND step count == pool size (19).
-  aborted         end_time missing OR step count < pool size.
+  valid           end_time present AND step count == expected pool size
+                  (protocol-aware: v1=19 facts, v2=15 facts).
+  aborted         end_time missing OR step count < expected pool size.
   broken_selection dated 20260901 or 20260902 (self-selection always fell back;
                   the planned C3 run from that date was also valid but is
                   superseded by the Oct run).
@@ -36,16 +37,31 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 RESULTS = ROOT / "results"
 ARCHIVE = RESULTS / "archive"
-POOL_PATH = ROOT / "data" / "fact_pool.json"
+POOL_V1_PATH = ROOT / "data" / "fact_pool_original_19.json"
+POOL_V2_PATH = ROOT / "data" / "fact_pool.json"
 
 # Date stamps whose self-generated selection always fell back
 BROKEN_SELECTION_DATES = {"20260901", "20260902"}
 
 
-def classify_run(run_dir: Path, pool_size: int) -> tuple[str, str]:
+def get_expected_steps(run_log: dict) -> int:
+    """
+    Return expected step count based on protocol_version in run_log["config"].
+    Protocol 1 (or absent) -> 19 facts, Protocol 2 -> 15 facts.
+    """
+    protocol = run_log.get("config", {}).get("protocol_version", 1)
+    if protocol == 2:
+        with open(POOL_V2_PATH) as f:
+            return len(json.load(f))
+    else:
+        with open(POOL_V1_PATH) as f:
+            return len(json.load(f))
+
+
+def classify_run(run_dir: Path) -> tuple[str, str]:
     """
     Return (category, reason) for a run folder.
-    category ∈ {valid, aborted, broken_selection, smoke, ambiguous}
+    category ∈ {valid, aborted, broken_selection, smoke, ambiguous, skip}
     """
     name = run_dir.name
 
@@ -63,7 +79,8 @@ def classify_run(run_dir: Path, pool_size: int) -> tuple[str, str]:
 
     log_path = run_dir / "run_log.json"
     if not log_path.exists():
-        return "aborted", "run_log.json missing"
+        # Skip non-run folders (e.g., plasticity probe outputs)
+        return "skip", "run_log.json missing (not a run folder)"
 
     try:
         with open(log_path) as f:
@@ -71,15 +88,19 @@ def classify_run(run_dir: Path, pool_size: int) -> tuple[str, str]:
     except json.JSONDecodeError as e:
         return "ambiguous", f"run_log.json is malformed: {e}"
 
+    # Determine expected step count based on protocol version
+    protocol = log.get("config", {}).get("protocol_version", 1)
+    expected_steps = get_expected_steps(log)
+    
     has_end = "end_time" in log
     n_steps = len(log.get("steps", {}))
 
-    if has_end and n_steps == pool_size:
-        return "valid", f"Complete: {n_steps}/{pool_size} steps with end_time"
-    elif has_end and n_steps != pool_size:
-        return "aborted", f"end_time present but only {n_steps}/{pool_size} steps"
+    if has_end and n_steps == expected_steps:
+        return "valid", f"Complete: {n_steps}/{expected_steps} steps with end_time (protocol {protocol})"
+    elif has_end and n_steps != expected_steps:
+        return "aborted", f"end_time present but only {n_steps}/{expected_steps} steps (protocol {protocol})"
     else:
-        return "aborted", f"No end_time, {n_steps}/{pool_size} steps"
+        return "aborted", f"No end_time, {n_steps}/{expected_steps} steps (protocol {protocol})"
 
 
 def git_mv(src: Path, dst: Path, dry_run: bool) -> bool:
@@ -112,10 +133,8 @@ def main():
     dry_run = not args.apply
     results_dir = Path(args.results_dir)
 
-    # Load pool size
-    with open(POOL_PATH) as f:
-        pool_size = len(json.load(f))
-    print(f"[Archive] Pool size: {pool_size}")
+    print(f"[Archive] Protocol 1 pool: {POOL_V1_PATH.name} (19 facts)")
+    print(f"[Archive] Protocol 2 pool: {POOL_V2_PATH.name} (15 facts)")
     print(f"[Archive] Dry-run: {dry_run} (pass --apply to move files)")
     print()
 
@@ -124,15 +143,15 @@ def main():
     )
 
     categories: dict[str, list[dict]] = {
-        "valid": [], "aborted": [], "broken_selection": [], "smoke": [], "ambiguous": [],
+        "valid": [], "aborted": [], "broken_selection": [], "smoke": [], "ambiguous": [], "skip": [],
     }
 
     for run_dir in run_dirs:
-        cat, reason = classify_run(run_dir, pool_size)
+        cat, reason = classify_run(run_dir)
         categories[cat].append({"run_id": run_dir.name, "reason": reason})
 
     # Print summary
-    for cat in ["valid", "aborted", "broken_selection", "smoke", "ambiguous"]:
+    for cat in ["valid", "aborted", "broken_selection", "smoke", "ambiguous", "skip"]:
         items = categories[cat]
         print(f"[{cat.upper()}] ({len(items)} runs)")
         for item in items:

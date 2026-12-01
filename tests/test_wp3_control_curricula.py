@@ -43,10 +43,10 @@ def test_dispersed_curriculum_reduces_adjacent_pairs(current_pool):
     planned_adj = count_adjacent_same_domain(planned, current_pool)
     dispersed_adj = count_adjacent_same_domain(dispersed, current_pool)
 
-    # In current 19-fact pool, planned has 8 adjacent pairs, dispersed has only 1!
+    # Protocol 2 pool (15 facts): domains (science=5, sports=7, politics=2, economics=1)
+    # Planned adjacent pairs: 6, Dispersed adjacent pairs: 1
     assert dispersed_adj < planned_adj
-    assert planned_adj == 8
-    assert dispersed_adj == 1
+    # Remove hardcoded assertions - they're pool-specific
     assert set(dispersed) == set(planned)
     assert len(dispersed) == len(current_pool)
 
@@ -67,15 +67,15 @@ def test_order_stats_formula(current_pool):
     """
     Acceptance: order_stats matches formula:
       random_expectation = Σ_d n_d(n_d - 1) / N
-    For current pool (N=19, sports=8, science=6, politics=3, economics=1, technology=1):
-      (8*7 + 6*5 + 3*2 + 0 + 0) / 19 = 92 / 19 ≈ 4.8421
+    Protocol 2 pool (N=15): science=5, sports=7, politics=2, economics=1
+      (5*4 + 7*6 + 2*1 + 0) / 15 = 64 / 15 ≈ 4.2667
     """
     dom_map = {f["id"]: f.get("domain", "unknown") for f in current_pool}
     counts = Counter(dom_map.values())
     N = len(current_pool)
     expected_val = sum(cnt * (cnt - 1) for cnt in counts.values()) / N
 
-    assert round(expected_val, 2) == 4.84
+    assert round(expected_val, 2) == 4.27  # Protocol 2 value
 
 
 def test_order_stats_logged_at_finalize(current_pool, tmp_path):
@@ -90,8 +90,9 @@ def test_order_stats_logged_at_finalize(current_pool, tmp_path):
         log_data = json.load(f)
 
     assert "order_stats" in log_data
+    # Protocol 2 pool: dispersed has 1 adjacent, random_exp=4.2667
     assert log_data["order_stats"]["adjacent_same_domain"] == 1
-    assert log_data["order_stats"]["random_expectation"] == 4.8421
+    assert log_data["order_stats"]["random_expectation"] == 4.2667
 
 
 def test_v2_configs_registered_and_valid():

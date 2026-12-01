@@ -1,0 +1,127 @@
+{
+  "run_id": "C5_lori_selfgen_seed42_20261130_123608",
+  "start_time": "2026-11-30T12:36:11.996141",
+  "config": {
+    "protocol_version": 2,
+    "config_name": "C5_lori_selfgen",
+    "description": "Config C5 (v2): LoRI with self-generated curriculum under protocol 2",
+    "loop_type": "lori",
+    "curriculum": "self_generated",
+    "selection_mode": "online",
+    "selection_method": "logprob",
+    "shuffle_candidates": true,
+    "max_candidates": null,
+    "fallback_policy": "random",
+    "lori_sparsity": 0.8,
+    "eval_match": "strict",
+    "synthetic_mode": "passage",
+    "learning_gate": false,
+    "model_name": "Qwen/Qwen2.5-1.5B-Instruct",
+    "lora_r": 16,
+    "lora_alpha": 32,
+    "lr": 0.001,
+    "sft_epochs": 10,
+    "curriculum_temperature": 0.7,
+    "results_dir": "results/",
+    "seed": 42,
+    "environment": {
+      "python": "3.12.0",
+      "python_full": "3.12.0 (tags/v3.12.0:0fb18b0, Oct  2 2023, 13:03:39) [MSC v.1935 64 bit (AMD64)]",
+      "git_commit": "c5d8df9febd304f705856fd5ec55f1b32bafafe1",
+      "torch": "2.6.0+cu124",
+      "cuda_available": true,
+      "cuda_version": "12.4",
+      "gpu_name": "NVIDIA RTX 4500 Ada Generation",
+      "gpu_count": 1,
+      "transformers": "4.47.0",
+      "peft": "0.20.0",
+      "bitsandbytes": "0.50.2",
+      "accelerate": "1.14.0"
+    },
+    "run_id": "C5_lori_selfgen_seed42_20261130_123608",
+    "curriculum_order_used": "online"
+  },
+  "steps": {
+    "0": {
+      "curriculum_choice": {
+        "remaining_candidates": [
+          "fact_012",
+          "fact_018",
+          "fact_011",
+          "fact_010",
+          "fact_020",
+          "fact_017",
+          "fact_009",
+          "fact_006",
+          "fact_013",
+          "fact_007",
+          "fact_008",
+          "fact_015",
+          "fact_001",
+          "fact_002",
+          "fact_014"
+        ],
+        "model_chose": "fact_012",
+        "model_reasoning": "Logprob selection (temp=0.7): {'fact_012': -0.80859375, 'fact_018': -1.1328125, 'fact_011': -1.046875, 'fact_010': -1.1796875, 'fact_020': -1.0078125, 'fact_017': -0.7734375, 'fact_009': -0.7265625, 'fact_006': -1.1953125, 'fact_013': -0.828125, 'fact_007': -0.8984375, 'fact_008': -0.80078125, 'fact_015': -0.9921875, 'fact_001': -1.0546875, 'fact_002': -1.0625, 'fact_014': -0.8984375}",
+        "fallback_used": false,
+        "timestamp": "2026-11-30T12:36:13.730558",
+        "displayed_order": [
+          "fact_012",
+          "fact_018",
+          "fact_011",
+          "fact_010",
+          "fact_020",
+          "fact_017",
+          "fact_009",
+          "fact_006",
+          "fact_013",
+          "fact_007",
+          "fact_008",
+          "fact_015",
+          "fact_001",
+          "fact_002",
+          "fact_014"
+        ],
+        "displayed_position": 1,
+        "parse_strategy": "logprob",
+        "selection_method": "logprob",
+        "scores": {
+          "fact_012": -0.80859375,
+          "fact_018": -1.1328125,
+          "fact_011": -1.046875,
+          "fact_010": -1.1796875,
+          "fact_020": -1.0078125,
+          "fact_017": -0.7734375,
+          "fact_009": -0.7265625,
+          "fact_006": -1.1953125,
+          "fact_013": -0.828125,
+          "fact_007": -0.8984375,
+          "fact_008": -0.80078125,
+          "fact_015": -0.9921875,
+          "fact_001": -1.0546875,
+          "fact_002": -1.0625,
+          "fact_014": -0.8984375
+        }
+      },
+      "fact_id": "fact_012",
+      "synthetic_data": "Title: JWST Discovery \u00e2\u20ac\u201d JADES-GS-z14-0 Most Distant Galaxy\n\nIn May 2024, astronomers using the James Webb Space Telescope (JWST) confirmed the discovery of JADES-GS-z14-0, the most distant galaxy ever observed. The galaxy is seen as it existed just 290 million years after the Big Bang, at an extraordinary redshift of 14.32. Spectroscopic measurements by JWST's NIRSpec instrument revealed that the galaxy is unexpectedly bright and large, spanning over 1,600 light-years across and containing strong oxygen signatures.",
+      "loss": {
+        "sft_loss": 0.8055371046066284,
+        "lori_sparsity": 0.8
+      },
+      "accuracy_matrix": {
+        "fact_012": 0.2
+      },
+      "qa_correct": {
+        "fact_012": [
+          0,
+          0,
+          0,
+          1,
+          0
+        ]
+      },
+      "mean_accuracy": 0.2
+    }
+  }
+}

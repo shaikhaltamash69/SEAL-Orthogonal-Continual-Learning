@@ -55,7 +55,7 @@ def _make_run_dir(base: Path, name: str, n_steps: int, has_end: bool,
     return run_dir
 
 
-POOL_SIZE = 5  # small pool for tests
+POOL_SIZE = 19  # Protocol 1 pool size for tests
 
 
 # ── classify_run tests ────────────────────────────────────────────────────────
@@ -64,39 +64,39 @@ class TestClassifyRun:
     def test_valid_complete_run(self, tmp_path):
         run_dir = _make_run_dir(tmp_path, "C3_olora_planned_seed42_20261001_090000",
                                 POOL_SIZE, has_end=True)
-        cat, reason = classify_run(run_dir, POOL_SIZE)
+        cat, reason = classify_run(run_dir)
         assert cat == "valid", f"Expected valid, got {cat}: {reason}"
 
     def test_aborted_no_end_time(self, tmp_path):
         run_dir = _make_run_dir(tmp_path, "C3_olora_planned_seed42_20261001_090000",
                                 POOL_SIZE, has_end=False)
-        cat, reason = classify_run(run_dir, POOL_SIZE)
+        cat, reason = classify_run(run_dir)
         assert cat == "aborted"
 
     def test_aborted_too_few_steps(self, tmp_path):
         run_dir = _make_run_dir(tmp_path, "C3_olora_planned_seed42_20261001_090000",
                                 3, has_end=True)  # only 3 of 5 steps
-        cat, reason = classify_run(run_dir, POOL_SIZE)
+        cat, reason = classify_run(run_dir)
         assert cat == "aborted"
 
     def test_broken_selection_sept(self, tmp_path):
         run_dir = _make_run_dir(tmp_path, "C4_olora_selfgen_seed42_20260901_104901",
                                 POOL_SIZE, has_end=True)
-        cat, reason = classify_run(run_dir, POOL_SIZE)
+        cat, reason = classify_run(run_dir)
         assert cat == "broken_selection"
 
     def test_smoke_test(self, tmp_path):
         run_dir = _make_run_dir(tmp_path, "SMOKE_TEST_vanilla",
                                 2, has_end=True)
-        cat, reason = classify_run(run_dir, POOL_SIZE)
+        cat, reason = classify_run(run_dir)
         assert cat == "smoke"
 
     def test_missing_log(self, tmp_path):
         run_dir = tmp_path / "C3_olora_planned_seed42_20261001_090000"
         run_dir.mkdir()
         # no run_log.json
-        cat, reason = classify_run(run_dir, POOL_SIZE)
-        assert cat == "aborted"
+        cat, reason = classify_run(run_dir)
+        assert cat == "skip"  # Changed: missing log now returns "skip" not "aborted"
 
 
 # ── config_registry tests ─────────────────────────────────────────────────────
