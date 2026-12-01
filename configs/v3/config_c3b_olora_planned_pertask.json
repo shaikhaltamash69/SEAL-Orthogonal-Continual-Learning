@@ -1,0 +1,19 @@
+{
+  "protocol_version": 3,
+  "config_name": "C3b_olora_planned_pertask",
+  "description": "Config C3b (v3): Per-task O-LoRA with planned curriculum under protocol 3",
+  "loop_type": "pertask_olora",
+  "olora_mode": "per_task",
+  "curriculum": "planned",
+  "lambda_orth": 0.1,
+  "eval_match": "strict",
+  "synthetic_mode": "passage",
+  "learning_gate": false,
+  "model_name": "Qwen/Qwen2.5-1.5B-Instruct",
+  "lora_r": 16,
+  "lora_alpha": 32,
+  "lora_target_modules": ["q_proj", "k_proj", "v_proj", "o_proj"],
+  "lr": 0.001,
+  "sft_epochs": 10,
+  "results_dir": "results/"
+}
