@@ -20,3 +20,4 @@ Runs moved out of `results/` by `tools/archive_runs.py`.
 | C5_lori_selfgen_seed42_20260901_111437 | broken_selection | Dated 20260901: self-selection always fell back | 2026-10-26 |
 | SMOKE_TEST_olora | smoke | Name starts with SMOKE_TEST | 2026-10-26 |
 | SMOKE_TEST_vanilla | smoke | Name starts with SMOKE_TEST | 2026-10-26 |
+| C2_vanilla_lora_seed42_20261123_081602 | duplicates | Valid duplicate of C2_vanilla_lora_seed42_20261123_084613 (both complete Protocol 2 runs) | 2026-12-01 |
