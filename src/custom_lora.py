@@ -164,7 +164,12 @@ class MultiAdapterLoRAModel:
         # Dictionary mapping target_name -> MultiAdapterLoRALayer
         self.lora_layers: Dict[str, MultiAdapterLoRALayer] = {}
         
-        # Wrap target modules
+        # CRITICAL: Freeze ALL base model parameters first (like PEFT)
+        # This includes embeddings, LayerNorm, and all Linear layers
+        for param in self.model.parameters():
+            param.requires_grad = False
+        
+        # Wrap target modules (LoRA adapters will be trainable)
         self._wrap_target_modules()
     
     def _wrap_target_modules(self):
