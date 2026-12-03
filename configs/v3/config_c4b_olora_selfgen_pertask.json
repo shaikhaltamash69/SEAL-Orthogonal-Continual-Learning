@@ -15,5 +15,7 @@
   "lora_target_modules": ["q_proj", "k_proj", "v_proj", "o_proj"],
   "lr": 0.001,
   "sft_epochs": 10,
-  "results_dir": "results/"
+  "results_dir": "results/",
+  "fact_pool_path": "data/fact_pool.json",
+  "baseline_accuracy_path": "data/baseline_accuracy_qwen_qwen2.5_1.5b_instruct.json"
 }

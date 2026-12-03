@@ -23,9 +23,19 @@ class LoRAAdapter:
     frozen: bool = False
     
     def forward(self, x: torch.Tensor) -> torch.Tensor:
-        """Compute LoRA output: B @ A @ x, scaled by alpha/rank."""
+        """
+        Compute LoRA output: B @ A @ x, scaled by alpha/rank.
+        
+        CRITICAL: Adapters are in fp32, but x may be bf16/fp16.
+        Cast x to fp32, compute, then cast result back to x.dtype.
+        """
         scaling = self.alpha / self.rank
-        return (x @ self.A.T @ self.B.T) * scaling
+        
+        # Cast to adapter dtype (fp32), compute, cast back to input dtype
+        x_dtype = x.dtype
+        x_fp32 = x.to(self.A.dtype)  # Cast to fp32
+        result = (x_fp32 @ self.A.T @ self.B.T) * scaling  # Compute in fp32
+        return result.to(x_dtype)  # Cast back to original dtype
     
     def freeze(self):
         """Freeze this adapter's parameters."""
@@ -67,25 +77,25 @@ class MultiAdapterLoRALayer(nn.Module):
         """
         Create and register a new LoRA adapter with standard initialization.
         
-        A is initialized with Kaiming uniform (like nn.Linear.reset_parameters)
+        A is initialized with Kaiming uniform (like PEFT: a=√5)
         B is initialized to zero (so adapter output is initially zero)
+        
+        CRITICAL: Adapters kept in fp32 (like PEFT) for training stability.
+        Device matches base layer, but dtype is always float32.
         """
         in_features = self.base_layer.in_features
         out_features = self.base_layer.out_features
         
-        # Get device and dtype from base layer
+        # Get device from base layer, but use fp32 for adapter weights (like PEFT)
         device = self.base_layer.weight.device
-        dtype = self.base_layer.weight.dtype
         
-        # Initialize A with Kaiming uniform (standard LoRA init)
-        # Note: Using gain=1.0, while PEFT uses gain=√5 ≈ 2.236
-        # This results in slightly smaller initial A values, which is acceptable
-        # and documented here for reproducibility
-        A = nn.Parameter(torch.empty(self.rank, in_features, device=device, dtype=dtype))
-        nn.init.kaiming_uniform_(A, a=torch.nn.init.calculate_gain('linear'))
+        # Initialize A with Kaiming uniform (a=√5 like PEFT, not a=1)
+        import math
+        A = nn.Parameter(torch.empty(self.rank, in_features, device=device, dtype=torch.float32))
+        nn.init.kaiming_uniform_(A, a=math.sqrt(5))
         
         # Initialize B to zero
-        B = nn.Parameter(torch.zeros(out_features, self.rank, device=device, dtype=dtype))
+        B = nn.Parameter(torch.zeros(out_features, self.rank, device=device, dtype=torch.float32))
         
         adapter = LoRAAdapter(
             A=A,
