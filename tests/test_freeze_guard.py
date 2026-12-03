@@ -339,3 +339,62 @@ if __name__ == "__main__":
     test_trainable_count_assertion()
     test_mutation_vi_no_base_freeze()
     print("✓ All freeze-guard tests pass")
+
+
+
+def test_lambda_zero_ablation():
+    """
+    Test 5: λ=0 ablation config produces exactly zero penalty.
+    
+    This test validates the C3b0_pertask_lambda0 config where the orthogonality
+    penalty should be disabled (λ=0.0). Used to isolate whether retention
+    improvements come from frozen adapter isolation vs orthogonality penalty.
+    """
+    torch.manual_seed(42)
+    
+    from src.orthogonality_pertask import PerTaskOLoRAPenalty
+    
+    # Create penalty with λ=0
+    penalty_zero = PerTaskOLoRAPenalty(lam=0.0)
+    
+    # Create dummy adapter matrices
+    all_A_matrices = {
+        "layer1": {
+            1: torch.randn(16, 64),  # adapter 1
+            2: torch.randn(16, 64),  # adapter 2
+            3: torch.randn(16, 64),  # adapter 3 (current)
+        },
+        "layer2": {
+            1: torch.randn(16, 64),
+            2: torch.randn(16, 64),
+            3: torch.randn(16, 64),
+        }
+    }
+    
+    # Compute penalty for adapter 3 (should sum over adapters 1 and 2)
+    penalty = penalty_zero.compute_penalty(
+        current_adapter_id=3,
+        all_A_matrices=all_A_matrices
+    )
+    
+    # With λ=0, penalty MUST be exactly 0, regardless of A matrices
+    assert penalty.item() == 0.0, \
+        f"λ=0 should produce exactly 0 penalty, got {penalty.item()}"
+    
+    # Also test with different adapter counts
+    penalty_adapter2 = penalty_zero.compute_penalty(
+        current_adapter_id=2,
+        all_A_matrices=all_A_matrices
+    )
+    assert penalty_adapter2.item() == 0.0, \
+        f"λ=0 should produce exactly 0 penalty for adapter 2, got {penalty_adapter2.item()}"
+    
+    # Contrast with λ=0.1 (should be non-zero)
+    penalty_nonzero = PerTaskOLoRAPenalty(lam=0.1)
+    penalty_with_lambda = penalty_nonzero.compute_penalty(
+        current_adapter_id=3,
+        all_A_matrices=all_A_matrices
+    )
+    
+    assert penalty_with_lambda.item() > 0.0, \
+        f"λ=0.1 should produce non-zero penalty, got {penalty_with_lambda.item()}"
