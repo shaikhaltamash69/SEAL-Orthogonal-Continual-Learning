@@ -121,10 +121,52 @@ CONFIGS_V2 = {
 }
 
 # ---------------------------------------------------------------------------
+# Protocol 3 configs (v3 experiments — real per-task O-LoRA)
+# ---------------------------------------------------------------------------
+CONFIGS_V3 = {
+    "C3b": {
+        "label": "C3b Per-Task O-LoRA Planned (λ=0.1)",
+        "config_file": ROOT / "configs" / "v3" / "config_c3b_olora_planned_pertask.json",
+        "loop_type": "pertask_olora",
+        "curriculum": "planned",
+        "protocol": 3,
+    },
+    "C3b0": {
+        "label": "C3b0 Per-Task Planned (λ=0, ablation)",
+        "config_file": ROOT / "configs" / "v3" / "config_c3b0_pertask_lambda0.json",
+        "loop_type": "pertask_olora",
+        "curriculum": "planned",
+        "protocol": 3,
+    },
+    "C4b": {
+        "label": "C4b Per-Task O-LoRA Self-Gen",
+        "config_file": ROOT / "configs" / "v3" / "config_c4b_olora_selfgen_pertask.json",
+        "loop_type": "pertask_olora",
+        "curriculum": "self_generated",
+        "protocol": 3,
+    },
+    "C7b": {
+        "label": "C7b Per-Task O-LoRA Random",
+        "config_file": ROOT / "configs" / "v3" / "config_c7b_olora_random_pertask.json",
+        "loop_type": "pertask_olora",
+        "curriculum": "random",
+        "protocol": 3,
+    },
+    "C8b": {
+        "label": "C8b Per-Task O-LoRA Dispersed",
+        "config_file": ROOT / "configs" / "v3" / "config_c8b_olora_dispersed_pertask.json",
+        "loop_type": "pertask_olora",
+        "curriculum": "dispersed",
+        "protocol": 3,
+    },
+}
+
+# ---------------------------------------------------------------------------
 # All seeds used in multi-seed runs
 # ---------------------------------------------------------------------------
 SEEDS_V1 = [42, 7, 123]
 SEEDS_V2 = [42, 7, 123]
+SEEDS_V3 = [42, 7, 123]
 
 # ---------------------------------------------------------------------------
 # Folder prefix -> config id mapping (for auto-detecting runs)
@@ -139,6 +181,12 @@ FOLDER_PREFIX_TO_CONFIG = {
     "C8_olora_dispersed": "C8",
     "C9_lori_random": "C9",
     "C10_lori_dispersed": "C10",
+    # Protocol 3 (per-task O-LoRA)
+    "C3b_olora_planned_pertask": "C3b",
+    "C3b0_pertask_lambda0": "C3b0",
+    "C4b_olora_selfgen_pertask": "C4b",
+    "C7b_olora_random_pertask": "C7b",
+    "C8b_olora_dispersed_pertask": "C8b",
 }
 
 
@@ -157,8 +205,5 @@ def all_configs(protocol: int = 1) -> dict:
     elif protocol == 2:
         return CONFIGS_V2
     elif protocol == 3:
-        # Protocol 3 uses same pool/baseline as P2, but different configs (per-task O-LoRA)
-        # For now, return empty dict since P3 runs are not yet in results/
-        # When P3 runs exist, add CONFIGS_V3 mapping
-        return {}
+        return CONFIGS_V3
     raise ValueError(f"Unknown protocol: {protocol}")
