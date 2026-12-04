@@ -1,0 +1,70 @@
+{
+  "run_id": "SMOKE_TEST_pertask_olora",
+  "start_time": "2026-12-01T16:40:03.362446",
+  "config": {
+    "protocol_version": 3,
+    "config_name": "SMOKE_pertask_olora",
+    "loop_type": "pertask_olora",
+    "olora_mode": "per_task",
+    "curriculum": "planned",
+    "lambda_orth": 0.1,
+    "eval_match": "strict",
+    "synthetic_mode": "passage",
+    "learning_gate": false,
+    "model_name": "Qwen/Qwen2.5-1.5B-Instruct",
+    "lora_r": 16,
+    "lora_alpha": 32,
+    "lora_target_modules": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj"
+    ],
+    "lr": 0.001,
+    "sft_epochs": 2,
+    "results_dir": "results/",
+    "run_name": "SMOKE_TEST_pertask_olora",
+    "output_dir": "results/"
+  },
+  "steps": {
+    "1": {
+      "loss": {
+        "sft_loss": NaN,
+        "orth_penalty": 0.0,
+        "total_loss": NaN,
+        "num_prev_adapters": 0,
+        "current_adapter_id": 1
+      },
+      "orthogonality": {
+        "penalty_value": 0.0,
+        "num_prev_adapters": 0
+      }
+    },
+    "2": {
+      "loss": {
+        "sft_loss": NaN,
+        "orth_penalty": NaN,
+        "total_loss": NaN,
+        "num_prev_adapters": 1,
+        "current_adapter_id": 2
+      },
+      "orthogonality": {
+        "penalty_value": NaN,
+        "num_prev_adapters": 1
+      }
+    },
+    "3": {
+      "loss": {
+        "sft_loss": NaN,
+        "orth_penalty": NaN,
+        "total_loss": NaN,
+        "num_prev_adapters": 2,
+        "current_adapter_id": 3
+      },
+      "orthogonality": {
+        "penalty_value": NaN,
+        "num_prev_adapters": 2
+      }
+    }
+  }
+}

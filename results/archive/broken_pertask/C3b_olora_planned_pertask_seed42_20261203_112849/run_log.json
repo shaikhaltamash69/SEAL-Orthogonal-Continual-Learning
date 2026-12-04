@@ -1,0 +1,603 @@
+{
+  "run_id": "C3b_olora_planned_pertask_seed42_20261203_112849",
+  "start_time": "2026-12-03T11:28:53.534940",
+  "config": {
+    "protocol_version": 3,
+    "config_name": "C3b_olora_planned_pertask",
+    "description": "Config C3b (v3): Per-task O-LoRA with planned curriculum under protocol 3",
+    "loop_type": "pertask_olora",
+    "olora_mode": "per_task",
+    "curriculum": "planned",
+    "lambda_orth": 0.1,
+    "eval_match": "strict",
+    "synthetic_mode": "passage",
+    "learning_gate": false,
+    "model_name": "Qwen/Qwen2.5-1.5B-Instruct",
+    "lora_r": 16,
+    "lora_alpha": 32,
+    "lora_target_modules": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj"
+    ],
+    "lr": 0.001,
+    "sft_epochs": 10,
+    "results_dir": "results/",
+    "fact_pool_path": "data/fact_pool.json",
+    "baseline_accuracy_path": "data/baseline_accuracy_qwen_qwen2.5_1.5b_instruct.json",
+    "seed": 42,
+    "environment": {
+      "python": "3.12.0",
+      "python_full": "3.12.0 (tags/v3.12.0:0fb18b0, Oct  2 2023, 13:03:39) [MSC v.1935 64 bit (AMD64)]",
+      "git_commit": "d32a5b65efeee52dba36c51ac5803542251ace66",
+      "torch": "2.6.0+cu124",
+      "cuda_available": true,
+      "cuda_version": "12.4",
+      "gpu_name": "NVIDIA RTX 4500 Ada Generation",
+      "gpu_count": 1,
+      "transformers": "4.47.0",
+      "peft": "0.20.0",
+      "bitsandbytes": "0.50.2",
+      "accelerate": "1.14.0"
+    },
+    "run_id": "C3b_olora_planned_pertask_seed42_20261203_112849"
+  },
+  "steps": {
+    "0": {
+      "fact_id": "fact_001",
+      "synthetic_data": "Title: Nobel Prize in Chemistry 2024 \u00e2\u20ac\u201d Computational Protein Design & Structure Prediction\n\nOn October 9, 2024, the Royal Swedish Academy of Sciences awarded the 2024 Nobel Prize in Chemistry jointly to David Baker of the University of Washington 'for computational protein design', and to Demis Hassabis and John M. Jumper of Google DeepMind 'for protein structure prediction'. David Baker succeeded in constructing entirely new kinds of proteins using his software suite Rosetta. Demis Hassabis and John Jumper developed AlphaFold2, an artificial intelligence model that solved a 50-year-old challenge by predicting the complex three-dimensional structure of virtually all known 200 million proteins.",
+      "loss": {
+        "sft_loss": 7.1084089279174805,
+        "orth_penalty": 0.0,
+        "total_loss": 7.1084089279174805,
+        "num_prev_adapters": 0,
+        "current_adapter_id": 1
+      },
+      "orthogonality": {
+        "penalty_value": 0.0,
+        "num_prev_adapters": 0
+      },
+      "accuracy_matrix": {
+        "fact_001": 0.0
+      },
+      "qa_correct": {
+        "fact_001": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "mean_accuracy": 0.0
+    },
+    "1": {
+      "fact_id": "fact_002",
+      "synthetic_data": "Title: Nobel Prize in Physics 2024 \u00e2\u20ac\u201d Artificial Neural Networks & Machine Learning\n\nOn October 8, 2024, the Nobel Prize in Physics was awarded to John J. Hopfield of Princeton University and Geoffrey E. Hinton of the University of Toronto 'for foundational discoveries and inventions that enable machine learning with artificial neural networks'. Hopfield created an associative memory network capable of storing and reconstructing images and other types of patterns in data. Geoffrey Hinton invented the Boltzmann machine, which can autonomously find properties in data, laying the foundation for the explosive development of deep neural networks.",
+      "loss": {
+        "sft_loss": 7.579574251174927,
+        "orth_penalty": 0.05867414837703109,
+        "total_loss": 7.6382484316825865,
+        "num_prev_adapters": 1,
+        "current_adapter_id": 2
+      },
+      "orthogonality": {
+        "penalty_value": 0.05867414837703109,
+        "num_prev_adapters": 1
+      },
+      "accuracy_matrix": {
+        "fact_001": 0.0,
+        "fact_002": 0.0
+      },
+      "qa_correct": {
+        "fact_001": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_002": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "mean_accuracy": 0.0
+    },
+    "2": {
+      "fact_id": "fact_006",
+      "synthetic_data": "Title: Nobel Memorial Prize in Economic Sciences 2024 \u00e2\u20ac\u201d Institutional Economics\n\nOn October 14, 2024, Daron Acemoglu, Simon Johnson, and James A. Robinson were awarded the Sveriges Riksbank Prize in Economic Sciences in Memory of Alfred Nobel 'for studies of how institutions are formed and affect prosperity'. Their work demonstrated that societal institutions established during European colonization created a persistent impact on economic development. Extractive institutions impair long-term growth, whereas inclusive institutions that defend rule of law and democracy promote sustained economic prosperity.",
+      "loss": {
+        "sft_loss": 6.240267205238342,
+        "orth_penalty": 0.09052039384841919,
+        "total_loss": 6.330787706375122,
+        "num_prev_adapters": 2,
+        "current_adapter_id": 3
+      },
+      "orthogonality": {
+        "penalty_value": 0.09052039384841919,
+        "num_prev_adapters": 2
+      },
+      "accuracy_matrix": {
+        "fact_001": 0.0,
+        "fact_002": 0.0,
+        "fact_006": 0.0
+      },
+      "qa_correct": {
+        "fact_001": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_002": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_006": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "mean_accuracy": 0.0
+    },
+    "3": {
+      "fact_id": "fact_007",
+      "synthetic_data": "Title: Paris 2024 Olympics \u00e2\u20ac\u201d Armand Duplantis Pole Vault World Record\n\nOn August 5, 2024, at the Stade de France during the Paris 2024 Olympic Games, Swedish pole vaulter Armand 'Mondo' Duplantis retained his Olympic gold medal and set a new world record of 6.25 meters. Duplantis cleared the height on his third attempt in front of 80,000 spectators. This marked the ninth time in his career that he broke the pole vault world record, eclipsing his previous mark of 6.24 meters set earlier in April 2024.",
+      "loss": {
+        "sft_loss": 4.865368497371674,
+        "orth_penalty": 0.1463703155517578,
+        "total_loss": 5.011738872528076,
+        "num_prev_adapters": 3,
+        "current_adapter_id": 4
+      },
+      "orthogonality": {
+        "penalty_value": 0.1463703155517578,
+        "num_prev_adapters": 3
+      },
+      "accuracy_matrix": {
+        "fact_001": 0.0,
+        "fact_002": 0.0,
+        "fact_006": 0.0,
+        "fact_007": 0.0
+      },
+      "qa_correct": {
+        "fact_001": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_002": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_006": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_007": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "mean_accuracy": 0.0
+    },
+    "4": {
+      "fact_id": "fact_008",
+      "synthetic_data": "Title: Paris 2024 Olympics \u00e2\u20ac\u201d Pan Zhanle 100m Freestyle World Record\n\nOn July 31, 2024, 19-year-old Chinese swimmer Pan Zhanle broke his own world record in the men's 100-meter freestyle at the Paris 2024 Olympics, winning the gold medal in a time of 46.40 seconds. Pan beat silver medalist Kyle Chalmers of Australia by a massive margin of 1.08 seconds. His time was 0.40 seconds faster than his previous world record of 46.80 seconds set at the 2024 World Championships in Doha.",
+      "loss": {
+        "sft_loss": 3.2980718493461607,
+        "orth_penalty": 0.18457208517938853,
+        "total_loss": 3.482643961906433,
+        "num_prev_adapters": 4,
+        "current_adapter_id": 5
+      },
+      "orthogonality": {
+        "penalty_value": 0.18457208517938853,
+        "num_prev_adapters": 4
+      },
+      "accuracy_matrix": {
+        "fact_001": 0.0,
+        "fact_002": 0.0,
+        "fact_006": 0.0,
+        "fact_007": 0.0,
+        "fact_008": 0.2
+      },
+      "qa_correct": {
+        "fact_001": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_002": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_006": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_007": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_008": [
+          0,
+          0,
+          0,
+          0,
+          1
+        ]
+      },
+      "mean_accuracy": 0.04
+    },
+    "5": {
+      "fact_id": "fact_009",
+      "synthetic_data": "Title: Paris 2024 Olympics \u00e2\u20ac\u201d Sydney McLaughlin-Levrone 400m Hurdles World Record\n\nOn August 8, 2024, American athlete Sydney McLaughlin-Levrone broke her own world record in the women's 400-meter hurdles at the Paris 2024 Olympics, capturing gold with a time of 50.37 seconds. She finished well ahead of teammate Anna Cockrell (51.87s) and Dutch star Femke Bol (52.15s). This performance marked the sixth time McLaughlin-Levrone lowered the 400m hurdles world record in her career.",
+      "loss": {
+        "sft_loss": 3.4484720885753632,
+        "orth_penalty": 0.2558888101950288,
+        "total_loss": 3.7043609023094177,
+        "num_prev_adapters": 5,
+        "current_adapter_id": 6
+      },
+      "orthogonality": {
+        "penalty_value": 0.2558888101950288,
+        "num_prev_adapters": 5
+      },
+      "accuracy_matrix": {
+        "fact_001": 0.0,
+        "fact_002": 0.0,
+        "fact_006": 0.0,
+        "fact_007": 0.0,
+        "fact_008": 0.0,
+        "fact_009": 0.0
+      },
+      "qa_correct": {
+        "fact_001": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_002": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_006": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_007": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_008": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_009": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "mean_accuracy": 0.0
+    },
+    "6": {
+      "fact_id": "fact_010",
+      "synthetic_data": "Title: China's Chang'e 6 Lunar Mission \u00e2\u20ac\u201d Far Side Sample Return\n\nOn June 25, 2024, China's Chang'e 6 return capsule successfully landed in Siziwang Banner, Inner Mongolia, carrying 1,935.3 grams of lunar samples. Launched on May 3, 2024, Chang'e 6 became the first spacecraft in human history to retrieve surface and subsurface samples from the far side of the Moon. The lander touched down inside the Apollo Basin within the massive South Pole-Aitken (SPA) Basin at coordinates 42\u00c2\u00b0S, 206\u00c2\u00b0E.",
+      "loss": {
+        "sft_loss": 4.696188890933991,
+        "orth_penalty": 0.3106591809540987,
+        "total_loss": 5.006847989559174,
+        "num_prev_adapters": 6,
+        "current_adapter_id": 7
+      },
+      "orthogonality": {
+        "penalty_value": 0.3106591809540987,
+        "num_prev_adapters": 6
+      },
+      "accuracy_matrix": {
+        "fact_001": 0.0,
+        "fact_002": 0.0,
+        "fact_006": 0.0,
+        "fact_007": 0.0,
+        "fact_008": 0.0,
+        "fact_009": 0.0,
+        "fact_010": 0.2
+      },
+      "qa_correct": {
+        "fact_001": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_002": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_006": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_007": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_008": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_009": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_010": [
+          0,
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "mean_accuracy": 0.028571428571428574
+    },
+    "7": {
+      "fact_id": "fact_011",
+      "synthetic_data": "Title: NASA Europa Clipper Launch \u00e2\u20ac\u201d Exploring Jupiter's Ocean Moon\n\nOn October 14, 2024, NASA successfully launched the Europa Clipper spacecraft aboard a SpaceX Falcon Heavy rocket from Launch Complex 39A at Kennedy Space Center, Florida. Europa Clipper is NASA's largest planetary exploration spacecraft ever built. Designed to investigate Jupiter's icy moon Europa, the mission will travel 1.8 billion miles and is targeted to enter Jupiter orbit in April 2030, where it will perform 49 close flybys to search for signs of conditions suitable for life.",
+      "loss": {
+        "sft_loss": 5.641554665565491,
+        "orth_penalty": 0.37947119753807784,
+        "total_loss": 6.021025848388672,
+        "num_prev_adapters": 7,
+        "current_adapter_id": 8
+      },
+      "orthogonality": {
+        "penalty_value": 0.37947119753807784,
+        "num_prev_adapters": 7
+      },
+      "accuracy_matrix": {
+        "fact_001": 0.0,
+        "fact_002": 0.0,
+        "fact_006": 0.0,
+        "fact_007": 0.0,
+        "fact_008": 0.0,
+        "fact_009": 0.0,
+        "fact_010": 0.0,
+        "fact_011": 0.2
+      },
+      "qa_correct": {
+        "fact_001": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_002": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_006": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_007": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_008": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_009": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_010": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_011": [
+          1,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "mean_accuracy": 0.025
+    },
+    "8": {
+      "fact_id": "fact_012",
+      "synthetic_data": "Title: JWST Discovery \u00e2\u20ac\u201d JADES-GS-z14-0 Most Distant Galaxy\n\nIn May 2024, astronomers using the James Webb Space Telescope (JWST) confirmed the discovery of JADES-GS-z14-0, the most distant galaxy ever observed. The galaxy is seen as it existed just 290 million years after the Big Bang, at an extraordinary redshift of 14.32. Spectroscopic measurements by JWST's NIRSpec instrument revealed that the galaxy is unexpectedly bright and large, spanning over 1,600 light-years across and containing strong oxygen signatures.",
+      "loss": {
+        "sft_loss": 5.535232377052307,
+        "orth_penalty": 0.44201933927834036,
+        "total_loss": 5.977251744270324,
+        "num_prev_adapters": 8,
+        "current_adapter_id": 9
+      },
+      "orthogonality": {
+        "penalty_value": 0.44201933927834036,
+        "num_prev_adapters": 8
+      },
+      "accuracy_matrix": {
+        "fact_001": 0.0,
+        "fact_002": 0.0,
+        "fact_006": 0.0,
+        "fact_007": 0.0,
+        "fact_008": 0.0,
+        "fact_009": 0.0,
+        "fact_010": 0.0,
+        "fact_011": 0.0,
+        "fact_012": 0.0
+      },
+      "qa_correct": {
+        "fact_001": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_002": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_006": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_007": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_008": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_009": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_010": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_011": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_012": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "mean_accuracy": 0.0
+    },
+    "9": {
+      "fact_id": "fact_013",
+      "synthetic_data": "Title: ICC Men's T20 World Cup 2024 \u00e2\u20ac\u201d India Victory in Barbados\n\nOn June 29, 2024, the Indian national cricket team won the ICC Men's T20 World Cup 2024 by defeating South Africa by 7 runs in a dramatic final at the Kensington Oval in Bridgetown, Barbados. India scored 176/7 in 20 overs, anchored by Virat Kohli's 76 off 59 balls, and restricted South Africa to 169/8. Virat Kohli was named Player of the Match, and Jasprit Bumrah was awarded Player of the Tournament after taking 15 wickets at an economy rate of 4.17.",
+      "loss": {
+        "sft_loss": 3.849316942691803,
+        "orth_penalty": 0.5027720633894205,
+        "total_loss": 4.352089011669159,
+        "num_prev_adapters": 9,
+        "current_adapter_id": 10
+      },
+      "orthogonality": {
+        "penalty_value": 0.5027720633894205,
+        "num_prev_adapters": 9
+      }
+    }
+  }
+}
