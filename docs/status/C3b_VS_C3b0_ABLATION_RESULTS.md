@@ -2,85 +2,82 @@
 
 **Date**: December 4, 2026  
 **Commit**: `5cb1734`  
-**Protocol**: 3 (Per-task O-LoRA, 15 facts, 5 questions/fact = 75 total)
+**Protocol**: 3 (Per-task O-LoRA, 15 facts, 5 questions/fact = 75 total)  
+**Scope**: Pilot study with n=3 seeds per arm, one curriculum (planned), one model (Qwen 1.5B)
 
 ---
 
-## 🔥 Key Finding: Orthogonality Penalty IS Doing Real Work
+## Key Finding: Penalty Improves Retention
 
-The λ=0 ablation shows that the orthogonality penalty significantly reduces forgetting beyond just frozen adapter isolation.
+The λ=0 ablation shows that final accuracy is higher with the orthogonality penalty than without it, holding frozen adapter isolation constant.
 
 ---
 
-## Results Summary (3 Seeds: 42, 7, 123)
+## Results Summary (n=3 Seeds: 42, 7, 123)
 
 ### C3b: Per-Task O-LoRA WITH Orthogonality Penalty (λ=0.1)
 
-| Metric | Mean | Range | Seeds (42, 7, 123) |
-|--------|------|-------|-------------------|
-| **Learned** | 44.0% (33/75) | 32-35 | 32, 35, 33 |
-| **Final** | 23.1% (17/75) | 14-20 | 14, 18, 20 |
-| **Forgetting** | 20.89 pp | - | +18, +17, +13 |
+| Metric | Mean | Per-Seed Results (42, 7, 123) |
+|--------|------|-------------------------------|
+| **Learned** | 44.0% (33/75) | 32, 35, 33 of 75 |
+| **Final** | 23.1% (17/75) | **14, 18, 20** of 75 |
+| **Forgetting** | 20.89 pp | 18, 17, 13 pp |
 
 ### C3b0: Per-Task Adapters WITHOUT Orthogonality Penalty (λ=0.0, Ablation)
 
-| Metric | Mean | Range | Seeds (42, 7, 123) |
-|--------|------|-------|-------------------|
-| **Learned** | 43.1% (32/75) | 32-33 | 32, 33, 32 |
-| **Final** | 8.0% (6/75) | 4-9 | 9, 5, 4 |
-| **Forgetting** | 35.11 pp | - | +23, +28, +28 |
+| Metric | Mean | Per-Seed Results (42, 7, 123) |
+|--------|------|-------------------------------|
+| **Learned** | 43.1% (32/75) | 32, 33, 32 of 75 |
+| **Final** | 8.0% (6/75) | **9, 5, 4** of 75 |
+| **Forgetting** | 35.11 pp | 23, 28, 28 pp |
 
 ---
 
 ## Direct Comparison
 
-| Metric | C3b (λ=0.1) | C3b0 (λ=0) | Difference | Interpretation |
-|--------|-------------|------------|------------|----------------|
-| **Learned** | 44.0% | 43.1% | +0.9 pp | No learning penalty ✅ |
-| **Final** | 23.1% | 8.0% | **+15.1 pp** | **~3× better retention** 🔥 |
-| **Forgetting** | 20.89 pp | 35.11 pp | **-14.2 pp** | **Much less forgetting** ✅ |
+| Metric | C3b (λ=0.1) | C3b0 (λ=0) | Difference |
+|--------|-------------|------------|------------|
+| **Learned** | 44.0% | 43.1% | +0.9 pp |
+| **Final** | 23.1% | 8.0% | +15.1 pp |
+| **Forgetting** | 20.89 pp | 35.11 pp | -14.2 pp |
+
+**Separation**: Every C3b seed (14, 18, 20) finished above every C3b0 seed (9, 5, 4). The smallest possible one-sided permutation p-value for 3 vs 3 with no overlap is 0.05.
 
 ---
 
 ## Interpretation
 
 ### What C3b0 (λ=0) Shows:
-**Frozen adapter isolation alone** gives:
-- Good learning (43.1%) ✅
-- Poor retention (8.0% final) ❌
-- High forgetting (35.11 pp) ❌
+**Frozen adapter isolation alone**:
+- Learning: 43.1%
+- Final retention: 8.0%
+- Forgetting: 35.11 pp
 
-Each fact gets its own 4.4M frozen parameters, but when new adapters are added, the **sum of all adapter outputs** still interferes with earlier facts.
+Each fact gets its own 4.4M frozen parameters, but when new adapters are added, the sum of all adapter outputs may still interfere with earlier facts.
 
 ### What C3b (λ=0.1) Shows:
-**Frozen adapters + orthogonality penalty** gives:
-- Good learning (44.0%) ✅
-- Decent retention (23.1% final) ✅✅
-- Lower forgetting (20.89 pp) ✅
+**Frozen adapters + orthogonality penalty**:
+- Learning: 44.0%
+- Final retention: 23.1%
+- Forgetting: 20.89 pp
 
-The penalty actively pushes adapter A matrices toward orthogonality during training, reducing output interference even after they're frozen.
+The penalty is applied during training of each new adapter. Whether it reduces interference through improved subspace geometry is not yet established.
 
-### Why It Matters:
+### Overlap Measurement (Seed 42 C3b Only, Preliminary)
 
-**Random high-dimensional subspaces** are already "almost orthogonal":
-- Expected overlap for random rank-16 matrices in 1536-dim space: ~0.2
-- Achieved overlap with penalty: ~0.066 per adapter
+From the seed 42 C3b run log, the orthogonality penalty per earlier adapter averaged ~0.066 at fact 15. A rough random-matrix estimate for rank-16 A matrices in 1536 dimensions suggests expected overlap ~0.2. 
 
-But going from "almost orthogonal" (0.2) to "more orthogonal" (0.066) **makes a huge practical difference**:
-- **Without penalty**: 8% final accuracy (catastrophic interference)
-- **With penalty**: 23% final accuracy (controlled interference)
-
-The penalty doesn't just reduce overlap - it reduces it **enough to matter**.
+**These numbers are from one seed of C3b only.** Overlap was not measured for C3b0 (λ=0 runs do not log penalty). Whether C3b actually achieves lower overlap than C3b0, and whether that explains the retention difference, requires direct measurement of saved adapter weights.
 
 ---
 
-## Statistical Confidence
+## Pilot Scale and Limitations
 
-**Seed ranges don't overlap**:
-- C3b final: 14-20 (all seeds retain reasonably)
-- C3b0 final: 4-9 (all seeds collapse)
+**Sample size**: n=3 seeds per arm (pilot scale)
 
-This is a **robust, statistically significant effect** across all 3 seeds.
+**Separation**: C3b final 14-20, C3b0 final 4-9 (no overlap). One-sided permutation p=0.05 (smallest possible for 3 vs 3 with full separation).
+
+**Scope**: One curriculum (planned), one model (Qwen 1.5B), 15 facts. Generalization to other curricula, models, or fact pools is unknown.
 
 ---
 
@@ -102,17 +99,19 @@ From Protocol 2 results (3-seed means):
 
 ---
 
-## Paper Claims (Now Supported by 3 Seeds)
+## Paper Claims (Supported at Pilot Scale)
 
-✅ **Can claim**: "Per-task O-LoRA with orthogonality penalty (C3b) achieves 23.1% final accuracy, outperforming all Protocol 2 baselines including LoRI (17.8%)."
+✅ **Can claim**: "In a pilot with n=3 seeds, per-task O-LoRA with orthogonality penalty (C3b, λ=0.1) achieved 23.1% mean final accuracy vs 8.0% for frozen adapters without penalty (C3b0, λ=0), a 15.1 pp difference. Learning was similar (44% vs 43%)."
 
-✅ **Can claim**: "Ablation study (C3b0, λ=0) shows orthogonality penalty is critical: without it, final accuracy drops to 8.0% despite frozen adapter isolation."
+✅ **Can claim**: "Every C3b seed finished above every C3b0 seed (14,18,20 vs 9,5,4 of 75), with one-sided permutation p=0.05."
 
-✅ **Can claim**: "The penalty reduces interference between frozen adapters, improving retention by 15.1 percentage points (3× improvement) while maintaining learning capability."
+✅ **Can claim**: "C3b mean final accuracy (23.1%) exceeded all Protocol 2 baselines including LoRI (17.8%)."
 
-❌ **Don't claim**: "Orthogonality prevents forgetting" (too strong - still forgets 21pp)
+❌ **Don't claim**: "The penalty makes subspaces more orthogonal" (not yet measured for C3b0)
 
-✅ **Do claim**: "Orthogonality significantly reduces forgetting compared to frozen isolation alone"
+❌ **Don't claim**: "Orthogonality prevents forgetting" (too strong - C3b still forgets 21pp)
+
+⏳ **To test**: Whether C3b and C3b0 differ in measured adapter overlap (requires loading saved weights)
 
 ---
 
@@ -143,14 +142,18 @@ From Protocol 2 results (3-seed means):
 
 ---
 
-## Confidence Level: VERY HIGH
+## Status
 
-**Why**:
-- 3 seeds for both C3b and C3b0 ✅
-- Non-overlapping ranges (14-20 vs 4-9) ✅
-- Learning unchanged (44% vs 43%) ✅
-- Forgetting clearly reduced (21pp vs 35pp) ✅
-- Clean ablation design (only λ differs) ✅
-- Beats all Protocol 2 baselines ✅
+**Pilot scale**: n=3 seeds per arm. Full separation (p=0.05 permutation test).
 
-This is a **strong, publication-ready result** for the paper. The orthogonality penalty is not just theoretical - it has a large, measurable impact on continual learning performance.
+**What is established**:
+- C3b (λ=0.1) retains better than C3b0 (λ=0) in this setting
+- Learning is unaffected by the penalty
+- C3b exceeds Protocol 2 baselines
+
+**What is not yet established**:
+- Whether C3b and C3b0 differ in measured adapter overlap (requires direct measurement)
+- Whether the retention difference generalizes to other curricula, models, or fact pools
+- Mechanism by which the penalty improves retention
+
+**Next steps**: Measure adapter overlap directly from saved checkpoints, test other curricula (C4b, C7b, C8b).
