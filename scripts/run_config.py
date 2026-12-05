@@ -111,6 +111,14 @@ def run_experiment(config_path: str, seed: int):
 
     # -- Determine curriculum order ---------------------------------
     curriculum_type = config.get("curriculum", "planned")
+    
+    # Validate curriculum type early, before loading model
+    VALID_CURRICULUM_TYPES = ["planned", "random", "dispersed", "self_generated"]
+    if curriculum_type not in VALID_CURRICULUM_TYPES:
+        raise ValueError(
+            f"Unknown curriculum type: '{curriculum_type}'.\n"
+            f"Valid options: {', '.join(VALID_CURRICULUM_TYPES)}"
+        )
 
     if curriculum_type == "planned":
         curriculum = PlannedCurriculum(fact_pool)
@@ -154,9 +162,6 @@ def run_experiment(config_path: str, seed: int):
             ordered_fact_ids = curriculum.get_full_order_by_running()
             print(f"  Model-chosen order: {ordered_fact_ids}")
             config["curriculum_order_used"] = ordered_fact_ids
-
-    else:
-        raise ValueError(f"Unknown curriculum type: '{curriculum_type}'. Use 'planned' or 'self_generated'.")
 
     # Save the order to config for traceability
     loop.logger.log_config(config)
