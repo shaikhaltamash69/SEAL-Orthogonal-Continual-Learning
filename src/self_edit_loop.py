@@ -704,22 +704,20 @@ class PerTaskOLoRASEALLoop(SEALSelfEditLoop):
         """
         Compute expected trainable param count for one adapter.
         
-        For each target module: rank * (in_features + out_features)
-        Summed over all layers and all target modules.
+        For each wrapped module: rank * (in_features + out_features)
+        Summed over all wrapped layers.
+        
+        Uses self.lora_wrapper.lora_layers which contains the actual wrapped modules.
         """
         rank = self.config.get("lora_r", 16)
-        target_modules = self.config.get("lora_target_modules", ["q_proj", "k_proj", "v_proj", "o_proj"])
         
-        # Count wrapped modules in the model
         total_params = 0
-        for name, module in self.model.named_modules():
-            if any(name.endswith(target) for target in target_modules):
-                if hasattr(module, 'in_features') and hasattr(module, 'out_features'):
-                    # This is the base layer inside MultiAdapterLoRALayer
-                    in_features = module.in_features
-                    out_features = module.out_features
-                    # A: (rank, in_features), B: (out_features, rank)
-                    total_params += rank * (in_features + out_features)
+        for target_name, lora_layer in self.lora_wrapper.lora_layers.items():
+            # lora_layer is MultiAdapterLoRALayer with base_layer attribute
+            in_features = lora_layer.base_layer.in_features
+            out_features = lora_layer.base_layer.out_features
+            # A: (rank, in_features), B: (out_features, rank)
+            total_params += rank * (in_features + out_features)
         
         return total_params
 
