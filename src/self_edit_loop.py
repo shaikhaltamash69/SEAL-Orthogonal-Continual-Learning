@@ -590,6 +590,7 @@ class PerTaskOLoRASEALLoop(SEALSelfEditLoop):
         epoch_sft_losses = []
         epoch_orth_losses = []
         epoch_total_losses = []
+        final_unweighted_overlap = 0.0
 
         for epoch in range(n_epochs):
             optimizer.zero_grad()
@@ -600,6 +601,14 @@ class PerTaskOLoRASEALLoop(SEALSelfEditLoop):
 
             # Per-task orthogonality penalty (compares current vs all previous adapters)
             all_A_matrices = self.lora_wrapper.get_all_adapter_A_matrices()
+            
+            # Compute UNWEIGHTED overlap for logging (even when lambda=0)
+            unweighted_overlap = self._compute_unweighted_overlap(
+                current_adapter_id=self.current_adapter_id,
+                all_A_matrices=all_A_matrices
+            )
+            final_unweighted_overlap = unweighted_overlap  # Save for logging
+            
             orth_penalty = self.orthogonality.compute_penalty(
                 current_adapter_id=self.current_adapter_id,
                 all_A_matrices=all_A_matrices
@@ -620,17 +629,30 @@ class PerTaskOLoRASEALLoop(SEALSelfEditLoop):
         final_sft = sum(epoch_sft_losses) / len(epoch_sft_losses)
         final_orth = sum(epoch_orth_losses) / len(epoch_orth_losses)
         final_total = sum(epoch_total_losses) / len(epoch_total_losses)
+        
+        # Count trainable params and assert equals one adapter
+        trainable_count = sum(p.numel() for p in self.model.parameters() if p.requires_grad)
+        expected_per_adapter = self._compute_expected_adapter_params()
+        
+        if trainable_count != expected_per_adapter:
+            raise RuntimeError(
+                f"Trainable param count mismatch at fact {self.current_adapter_id}: "
+                f"expected {expected_per_adapter} (one adapter), got {trainable_count}"
+            )
 
         print(f"  Per-task O-LoRA losses (avg over {n_epochs} epochs) -> SFT: {final_sft:.4f} | Orth: {final_orth:.6f} | Total: {final_total:.4f}")
         print(f"  Active adapters: {self.current_adapter_id} (current trainable), {self.current_adapter_id - 1} frozen but active")
+        print(f"  Trainable params: {trainable_count:,} (verified: one adapter)")
 
         self.model.eval()
         self.logger.log_sft_loss(step_num, fact_id, {
             "sft_loss": final_sft,
             "orth_penalty": final_orth,
             "total_loss": final_total,
+            "unweighted_overlap": final_unweighted_overlap,
             "num_prev_adapters": self.current_adapter_id - 1,
             "current_adapter_id": self.current_adapter_id,
+            "trainable_params": trainable_count,
         })
         self.logger.log_orthogonality_stats(step_num, final_orth, self.current_adapter_id - 1)
         
@@ -642,6 +664,64 @@ class PerTaskOLoRASEALLoop(SEALSelfEditLoop):
         self.lora_wrapper.save_adapter(self.current_adapter_id, adapter_save_path)
         
         self.num_facts_trained += 1
+    
+    def _compute_unweighted_overlap(
+        self,
+        current_adapter_id: int,
+        all_A_matrices: dict
+    ) -> float:
+        """
+        Compute unweighted orthogonality overlap (before multiplying by lambda).
+        
+        Returns mean ||A_i A_t^T||_F^2 over all pairs i < t and all modules.
+        This is logged even when lambda=0 to measure actual overlap.
+        """
+        if current_adapter_id == 1:
+            return 0.0
+        
+        total_overlap = 0.0
+        num_pairs = 0
+        
+        for target_name, adapter_dict in all_A_matrices.items():
+            if current_adapter_id not in adapter_dict:
+                continue
+            
+            A_current = adapter_dict[current_adapter_id]
+            
+            for prev_id in range(1, current_adapter_id):
+                if prev_id not in adapter_dict:
+                    continue
+                
+                A_prev = adapter_dict[prev_id]
+                cross_product = A_prev @ A_current.T
+                overlap = (torch.norm(cross_product, p='fro') ** 2).item()
+                total_overlap += overlap
+                num_pairs += 1
+        
+        return total_overlap / num_pairs if num_pairs > 0 else 0.0
+    
+    def _compute_expected_adapter_params(self) -> int:
+        """
+        Compute expected trainable param count for one adapter.
+        
+        For each target module: rank * (in_features + out_features)
+        Summed over all layers and all target modules.
+        """
+        rank = self.config.get("lora_r", 16)
+        target_modules = self.config.get("lora_target_modules", ["q_proj", "k_proj", "v_proj", "o_proj"])
+        
+        # Count wrapped modules in the model
+        total_params = 0
+        for name, module in self.model.named_modules():
+            if any(name.endswith(target) for target in target_modules):
+                if hasattr(module, 'in_features') and hasattr(module, 'out_features'):
+                    # This is the base layer inside MultiAdapterLoRALayer
+                    in_features = module.in_features
+                    out_features = module.out_features
+                    # A: (rank, in_features), B: (out_features, rank)
+                    total_params += rank * (in_features + out_features)
+        
+        return total_params
 
     def save_checkpoint(self, step_num: int):
         """Save all adapters at this checkpoint."""
