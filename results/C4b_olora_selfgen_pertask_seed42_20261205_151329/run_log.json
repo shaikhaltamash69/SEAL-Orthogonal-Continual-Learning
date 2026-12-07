@@ -1,0 +1,1903 @@
+{
+  "run_id": "C4b_olora_selfgen_pertask_seed42_20261205_151329",
+  "start_time": "2026-12-05T15:13:32.427825",
+  "config": {
+    "protocol_version": 3,
+    "config_name": "C4b_olora_selfgen_pertask",
+    "description": "Config C4b (v3): Per-task O-LoRA with self-generated curriculum under protocol 3",
+    "loop_type": "pertask_olora",
+    "olora_mode": "per_task",
+    "curriculum": "self_generated",
+    "selection_mode": "online",
+    "selection_method": "logprob",
+    "shuffle_candidates": true,
+    "fallback_policy": "random",
+    "curriculum_temperature": 0.7,
+    "lambda_orth": 0.1,
+    "eval_match": "strict",
+    "synthetic_mode": "passage",
+    "learning_gate": false,
+    "model_name": "Qwen/Qwen2.5-1.5B-Instruct",
+    "lora_r": 16,
+    "lora_alpha": 32,
+    "lora_target_modules": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj"
+    ],
+    "lr": 0.001,
+    "sft_epochs": 10,
+    "results_dir": "results/",
+    "fact_pool_path": "data/fact_pool.json",
+    "baseline_accuracy_path": "data/baseline_accuracy_qwen_qwen2.5_1.5b_instruct.json",
+    "seed": 42,
+    "environment": {
+      "python": "3.12.0",
+      "python_full": "3.12.0 (tags/v3.12.0:0fb18b0, Oct  2 2023, 13:03:39) [MSC v.1935 64 bit (AMD64)]",
+      "git_commit": "22e8952412daec9961a748650d8d041663df9e5a",
+      "torch": "2.6.0+cu124",
+      "cuda_available": true,
+      "cuda_version": "12.4",
+      "gpu_name": "NVIDIA RTX 4500 Ada Generation",
+      "gpu_count": 1,
+      "transformers": "4.47.0",
+      "peft": "0.20.0",
+      "bitsandbytes": "0.50.2",
+      "accelerate": "1.14.0"
+    },
+    "run_id": "C4b_olora_selfgen_pertask_seed42_20261205_151329",
+    "curriculum_order_used": "online"
+  },
+  "steps": {
+    "0": {
+      "curriculum_choice": {
+        "remaining_candidates": [
+          "fact_015",
+          "fact_001",
+          "fact_008",
+          "fact_017",
+          "fact_007",
+          "fact_006",
+          "fact_014",
+          "fact_013",
+          "fact_002",
+          "fact_009"
+        ],
+        "model_chose": "fact_006",
+        "model_reasoning": "Logprob selection (temp=0.7): {'fact_015': -1.125, 'fact_001': -1.0703125, 'fact_008': -0.8671875, 'fact_017': -0.84375, 'fact_007': -0.91796875, 'fact_006': -1.25, 'fact_014': -1.1171875, 'fact_013': -0.87109375, 'fact_002': -1.25, 'fact_009': -1.0234375}",
+        "fallback_used": false,
+        "timestamp": "2026-12-05T15:13:32.921012",
+        "displayed_order": [
+          "fact_015",
+          "fact_001",
+          "fact_008",
+          "fact_017",
+          "fact_007",
+          "fact_006",
+          "fact_014",
+          "fact_013",
+          "fact_002",
+          "fact_009"
+        ],
+        "displayed_position": 6,
+        "parse_strategy": "logprob",
+        "selection_method": "logprob",
+        "scores": {
+          "fact_015": -1.125,
+          "fact_001": -1.0703125,
+          "fact_008": -0.8671875,
+          "fact_017": -0.84375,
+          "fact_007": -0.91796875,
+          "fact_006": -1.25,
+          "fact_014": -1.1171875,
+          "fact_013": -0.87109375,
+          "fact_002": -1.25,
+          "fact_009": -1.0234375
+        }
+      },
+      "fact_id": "fact_006",
+      "synthetic_data": "Title: Nobel Memorial Prize in Economic Sciences 2024 \u00e2\u20ac\u201d Institutional Economics\n\nOn October 14, 2024, Daron Acemoglu, Simon Johnson, and James A. Robinson were awarded the Sveriges Riksbank Prize in Economic Sciences in Memory of Alfred Nobel 'for studies of how institutions are formed and affect prosperity'. Their work demonstrated that societal institutions established during European colonization created a persistent impact on economic development. Extractive institutions impair long-term growth, whereas inclusive institutions that defend rule of law and democracy promote sustained economic prosperity.",
+      "loss": {
+        "sft_loss": 0.7285927195101977,
+        "orth_penalty": 0.0,
+        "total_loss": 0.7285927195101977,
+        "unweighted_overlap": 0.0,
+        "num_prev_adapters": 0,
+        "current_adapter_id": 1,
+        "trainable_params": 4358144
+      },
+      "orthogonality": {
+        "penalty_value": 0.0,
+        "num_prev_adapters": 0
+      },
+      "accuracy_matrix": {
+        "fact_006": 0.6
+      },
+      "qa_correct": {
+        "fact_006": [
+          1,
+          0,
+          1,
+          0,
+          1
+        ]
+      },
+      "mean_accuracy": 0.6
+    },
+    "1": {
+      "curriculum_choice": {
+        "remaining_candidates": [
+          "fact_011",
+          "fact_013",
+          "fact_017",
+          "fact_007",
+          "fact_009",
+          "fact_015",
+          "fact_001",
+          "fact_008",
+          "fact_012",
+          "fact_020"
+        ],
+        "model_chose": "fact_007",
+        "model_reasoning": "Logprob selection (temp=0.7): {'fact_011': -1.4453125, 'fact_013': -1.484375, 'fact_017': -0.921875, 'fact_007': -1.2890625, 'fact_009': -1.125, 'fact_015': -1.5390625, 'fact_001': -1.5, 'fact_008': -1.34375, 'fact_012': -1.25, 'fact_020': -1.5390625}",
+        "fallback_used": false,
+        "timestamp": "2026-12-05T15:13:42.582977",
+        "displayed_order": [
+          "fact_011",
+          "fact_013",
+          "fact_017",
+          "fact_007",
+          "fact_009",
+          "fact_015",
+          "fact_001",
+          "fact_008",
+          "fact_012",
+          "fact_020"
+        ],
+        "displayed_position": 4,
+        "parse_strategy": "logprob",
+        "selection_method": "logprob",
+        "scores": {
+          "fact_011": -1.4453125,
+          "fact_013": -1.484375,
+          "fact_017": -0.921875,
+          "fact_007": -1.2890625,
+          "fact_009": -1.125,
+          "fact_015": -1.5390625,
+          "fact_001": -1.5,
+          "fact_008": -1.34375,
+          "fact_012": -1.25,
+          "fact_020": -1.5390625
+        }
+      },
+      "fact_id": "fact_007",
+      "synthetic_data": "Title: Paris 2024 Olympics \u00e2\u20ac\u201d Armand Duplantis Pole Vault World Record\n\nOn August 5, 2024, at the Stade de France during the Paris 2024 Olympic Games, Swedish pole vaulter Armand 'Mondo' Duplantis retained his Olympic gold medal and set a new world record of 6.25 meters. Duplantis cleared the height on his third attempt in front of 80,000 spectators. This marked the ninth time in his career that he broke the pole vault world record, eclipsing his previous mark of 6.24 meters set earlier in April 2024.",
+      "loss": {
+        "sft_loss": 0.5144546615425497,
+        "orth_penalty": 0.038995664287358525,
+        "total_loss": 0.5534503308124841,
+        "unweighted_overlap": 0.0007212801782381055,
+        "num_prev_adapters": 1,
+        "current_adapter_id": 2,
+        "trainable_params": 4358144
+      },
+      "orthogonality": {
+        "penalty_value": 0.038995664287358525,
+        "num_prev_adapters": 1
+      },
+      "accuracy_matrix": {
+        "fact_006": 0.0,
+        "fact_007": 0.4
+      },
+      "qa_correct": {
+        "fact_006": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_007": [
+          1,
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "mean_accuracy": 0.2
+    },
+    "2": {
+      "curriculum_choice": {
+        "remaining_candidates": [
+          "fact_014",
+          "fact_010",
+          "fact_015",
+          "fact_017",
+          "fact_011",
+          "fact_020",
+          "fact_018",
+          "fact_013",
+          "fact_001",
+          "fact_009"
+        ],
+        "model_chose": "fact_001",
+        "model_reasoning": "Logprob selection (temp=0.7): {'fact_014': -1.78125, 'fact_010': -1.8359375, 'fact_015': -1.640625, 'fact_017': -0.92578125, 'fact_011': -1.9296875, 'fact_020': -1.5859375, 'fact_018': -1.6484375, 'fact_013': -1.6875, 'fact_001': -1.8671875, 'fact_009': -1.1640625}",
+        "fallback_used": false,
+        "timestamp": "2026-12-05T15:14:14.291006",
+        "displayed_order": [
+          "fact_014",
+          "fact_010",
+          "fact_015",
+          "fact_017",
+          "fact_011",
+          "fact_020",
+          "fact_018",
+          "fact_013",
+          "fact_001",
+          "fact_009"
+        ],
+        "displayed_position": 9,
+        "parse_strategy": "logprob",
+        "selection_method": "logprob",
+        "scores": {
+          "fact_014": -1.78125,
+          "fact_010": -1.8359375,
+          "fact_015": -1.640625,
+          "fact_017": -0.92578125,
+          "fact_011": -1.9296875,
+          "fact_020": -1.5859375,
+          "fact_018": -1.6484375,
+          "fact_013": -1.6875,
+          "fact_001": -1.8671875,
+          "fact_009": -1.1640625
+        }
+      },
+      "fact_id": "fact_001",
+      "synthetic_data": "Title: Nobel Prize in Chemistry 2024 \u00e2\u20ac\u201d Computational Protein Design & Structure Prediction\n\nOn October 9, 2024, the Royal Swedish Academy of Sciences awarded the 2024 Nobel Prize in Chemistry jointly to David Baker of the University of Washington 'for computational protein design', and to Demis Hassabis and John M. Jumper of Google DeepMind 'for protein structure prediction'. David Baker succeeded in constructing entirely new kinds of proteins using his software suite Rosetta. Demis Hassabis and John Jumper developed AlphaFold2, an artificial intelligence model that solved a 50-year-old challenge by predicting the complex three-dimensional structure of virtually all known 200 million proteins.",
+      "loss": {
+        "sft_loss": 0.8166847409214825,
+        "orth_penalty": 0.08928053164854646,
+        "total_loss": 0.9059652483090759,
+        "unweighted_overlap": 0.0006791580709822094,
+        "num_prev_adapters": 2,
+        "current_adapter_id": 3,
+        "trainable_params": 4358144
+      },
+      "orthogonality": {
+        "penalty_value": 0.08928053164854646,
+        "num_prev_adapters": 2
+      },
+      "accuracy_matrix": {
+        "fact_006": 0.0,
+        "fact_007": 0.4,
+        "fact_001": 0.6
+      },
+      "qa_correct": {
+        "fact_006": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_007": [
+          1,
+          1,
+          0,
+          0,
+          0
+        ],
+        "fact_001": [
+          1,
+          1,
+          0,
+          1,
+          0
+        ]
+      },
+      "mean_accuracy": 0.3333333333333333
+    },
+    "3": {
+      "curriculum_choice": {
+        "remaining_candidates": [
+          "fact_017",
+          "fact_009",
+          "fact_020",
+          "fact_010",
+          "fact_008",
+          "fact_012",
+          "fact_015",
+          "fact_011",
+          "fact_013",
+          "fact_018"
+        ],
+        "model_chose": "fact_017",
+        "model_reasoning": "Logprob selection (temp=0.7): {'fact_017': -1.0546875, 'fact_009': -1.015625, 'fact_020': -1.734375, 'fact_010': -1.6953125, 'fact_008': -1.390625, 'fact_012': -1.6015625, 'fact_015': -1.7265625, 'fact_011': -1.6875, 'fact_013': -1.5390625, 'fact_018': -1.640625}",
+        "fallback_used": false,
+        "timestamp": "2026-12-05T15:15:19.377077",
+        "displayed_order": [
+          "fact_017",
+          "fact_009",
+          "fact_020",
+          "fact_010",
+          "fact_008",
+          "fact_012",
+          "fact_015",
+          "fact_011",
+          "fact_013",
+          "fact_018"
+        ],
+        "displayed_position": 1,
+        "parse_strategy": "logprob",
+        "selection_method": "logprob",
+        "scores": {
+          "fact_017": -1.0546875,
+          "fact_009": -1.015625,
+          "fact_020": -1.734375,
+          "fact_010": -1.6953125,
+          "fact_008": -1.390625,
+          "fact_012": -1.6015625,
+          "fact_015": -1.7265625,
+          "fact_011": -1.6875,
+          "fact_013": -1.5390625,
+          "fact_018": -1.640625
+        }
+      },
+      "fact_id": "fact_017",
+      "synthetic_data": "Title: 2024 Ballon d'Or Winner \u00e2\u20ac\u201d Rodri (Rodrigo Hern\u00c3\u00a1ndez Cascante)\n\nOn October 28, 2024, Spanish midfielder Rodri (Rodrigo Hern\u00c3\u00a1ndez Cascante) won the 2024 Ballon d'Or at the Th\u00c3\u00a9\u00c3\u00a2tre du Ch\u00c3\u00a2telet in Paris. Playing for Manchester City and the Spain national team, Rodri became the first defensive midfielder to win the prestigious award since Lothar Matth\u00c3\u00a4us in 1990. He defeated Real Madrid winger Vin\u00c3\u00adcius J\u00c3\u00banior, who finished second in the voting.",
+      "loss": {
+        "sft_loss": 0.5002628019079566,
+        "orth_penalty": 0.14687064662575722,
+        "total_loss": 0.6471334420144558,
+        "unweighted_overlap": 0.001287150136184729,
+        "num_prev_adapters": 3,
+        "current_adapter_id": 4,
+        "trainable_params": 4358144
+      },
+      "orthogonality": {
+        "penalty_value": 0.14687064662575722,
+        "num_prev_adapters": 3
+      },
+      "accuracy_matrix": {
+        "fact_006": 0.0,
+        "fact_007": 0.0,
+        "fact_001": 1.0,
+        "fact_017": 0.6
+      },
+      "qa_correct": {
+        "fact_006": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_007": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_001": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "fact_017": [
+          1,
+          1,
+          0,
+          1,
+          0
+        ]
+      },
+      "mean_accuracy": 0.4
+    },
+    "4": {
+      "curriculum_choice": {
+        "remaining_candidates": [
+          "fact_013",
+          "fact_010",
+          "fact_009",
+          "fact_014",
+          "fact_015",
+          "fact_018",
+          "fact_008",
+          "fact_011",
+          "fact_012",
+          "fact_002"
+        ],
+        "model_chose": "fact_014",
+        "model_reasoning": "Logprob selection (temp=0.7): {'fact_013': -1.6484375, 'fact_010': -1.53125, 'fact_009': -1.234375, 'fact_014': -1.5859375, 'fact_015': -1.5859375, 'fact_018': -1.546875, 'fact_008': -1.2421875, 'fact_011': -1.71875, 'fact_012': -1.6640625, 'fact_002': -1.8828125}",
+        "fallback_used": false,
+        "timestamp": "2026-12-05T15:17:45.816430",
+        "displayed_order": [
+          "fact_013",
+          "fact_010",
+          "fact_009",
+          "fact_014",
+          "fact_015",
+          "fact_018",
+          "fact_008",
+          "fact_011",
+          "fact_012",
+          "fact_002"
+        ],
+        "displayed_position": 4,
+        "parse_strategy": "logprob",
+        "selection_method": "logprob",
+        "scores": {
+          "fact_013": -1.6484375,
+          "fact_010": -1.53125,
+          "fact_009": -1.234375,
+          "fact_014": -1.5859375,
+          "fact_015": -1.5859375,
+          "fact_018": -1.546875,
+          "fact_008": -1.2421875,
+          "fact_011": -1.71875,
+          "fact_012": -1.6640625,
+          "fact_002": -1.8828125
+        }
+      },
+      "fact_id": "fact_014",
+      "synthetic_data": "Title: UEFA Euro 2024 Final \u00e2\u20ac\u201d Spain Victory over England in Berlin\n\nOn July 14, 2024, Spain won the UEFA Euro 2024 championship by defeating England 2\u00e2\u20ac\u201c1 in the final at the Olympiastadion in Berlin, Germany. Nico Williams opened the scoring for Spain in the 47th minute before England's Cole Palmer equalised in the 73rd minute. Mikel Oyarzabal scored the decisive winning goal for Spain in the 86th minute. With this win, Spain became the first nation to win four UEFA European Championships.",
+      "loss": {
+        "sft_loss": 0.6392440994270145,
+        "orth_penalty": 0.20992641113698482,
+        "total_loss": 0.8491705149412155,
+        "unweighted_overlap": 0.0019235967030389084,
+        "num_prev_adapters": 4,
+        "current_adapter_id": 5,
+        "trainable_params": 4358144
+      },
+      "orthogonality": {
+        "penalty_value": 0.20992641113698482,
+        "num_prev_adapters": 4
+      },
+      "accuracy_matrix": {
+        "fact_006": 0.4,
+        "fact_007": 0.2,
+        "fact_001": 0.8,
+        "fact_017": 0.2,
+        "fact_014": 0.6
+      },
+      "qa_correct": {
+        "fact_006": [
+          0,
+          0,
+          0,
+          1,
+          1
+        ],
+        "fact_007": [
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        "fact_001": [
+          1,
+          1,
+          1,
+          0,
+          1
+        ],
+        "fact_017": [
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        "fact_014": [
+          1,
+          0,
+          1,
+          0,
+          1
+        ]
+      },
+      "mean_accuracy": 0.44000000000000006
+    },
+    "5": {
+      "curriculum_choice": {
+        "remaining_candidates": [
+          "fact_002",
+          "fact_012",
+          "fact_010",
+          "fact_018",
+          "fact_020",
+          "fact_013",
+          "fact_008",
+          "fact_011",
+          "fact_009",
+          "fact_015"
+        ],
+        "model_chose": "fact_009",
+        "model_reasoning": "Logprob selection (temp=0.7): {'fact_002': -1.3046875, 'fact_012': -1.4375, 'fact_010': -1.3828125, 'fact_018': -1.671875, 'fact_020': -1.3515625, 'fact_013': -1.5625, 'fact_008': -1.8203125, 'fact_011': -1.6171875, 'fact_009': -1.296875, 'fact_015': -1.7109375}",
+        "fallback_used": false,
+        "timestamp": "2026-12-05T15:20:53.292317",
+        "displayed_order": [
+          "fact_002",
+          "fact_012",
+          "fact_010",
+          "fact_018",
+          "fact_020",
+          "fact_013",
+          "fact_008",
+          "fact_011",
+          "fact_009",
+          "fact_015"
+        ],
+        "displayed_position": 9,
+        "parse_strategy": "logprob",
+        "selection_method": "logprob",
+        "scores": {
+          "fact_002": -1.3046875,
+          "fact_012": -1.4375,
+          "fact_010": -1.3828125,
+          "fact_018": -1.671875,
+          "fact_020": -1.3515625,
+          "fact_013": -1.5625,
+          "fact_008": -1.8203125,
+          "fact_011": -1.6171875,
+          "fact_009": -1.296875,
+          "fact_015": -1.7109375
+        }
+      },
+      "fact_id": "fact_009",
+      "synthetic_data": "Title: Paris 2024 Olympics \u00e2\u20ac\u201d Sydney McLaughlin-Levrone 400m Hurdles World Record\n\nOn August 8, 2024, American athlete Sydney McLaughlin-Levrone broke her own world record in the women's 400-meter hurdles at the Paris 2024 Olympics, capturing gold with a time of 50.37 seconds. She finished well ahead of teammate Anna Cockrell (51.87s) and Dutch star Femke Bol (52.15s). This performance marked the sixth time McLaughlin-Levrone lowered the 400m hurdles world record in her career.",
+      "loss": {
+        "sft_loss": 0.7557472242508083,
+        "orth_penalty": 0.26898161210119725,
+        "total_loss": 1.0247288383543491,
+        "unweighted_overlap": 0.001286919945414411,
+        "num_prev_adapters": 5,
+        "current_adapter_id": 6,
+        "trainable_params": 4358144
+      },
+      "orthogonality": {
+        "penalty_value": 0.26898161210119725,
+        "num_prev_adapters": 5
+      },
+      "accuracy_matrix": {
+        "fact_006": 0.2,
+        "fact_007": 0.0,
+        "fact_001": 0.8,
+        "fact_017": 0.6,
+        "fact_014": 0.4,
+        "fact_009": 0.4
+      },
+      "qa_correct": {
+        "fact_006": [
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "fact_007": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_001": [
+          1,
+          1,
+          1,
+          0,
+          1
+        ],
+        "fact_017": [
+          1,
+          0,
+          1,
+          1,
+          0
+        ],
+        "fact_014": [
+          0,
+          0,
+          1,
+          0,
+          1
+        ],
+        "fact_009": [
+          0,
+          1,
+          0,
+          1,
+          0
+        ]
+      },
+      "mean_accuracy": 0.39999999999999997
+    },
+    "6": {
+      "curriculum_choice": {
+        "remaining_candidates": [
+          "fact_018",
+          "fact_010",
+          "fact_002",
+          "fact_011",
+          "fact_012",
+          "fact_020",
+          "fact_008",
+          "fact_013",
+          "fact_015"
+        ],
+        "model_chose": "fact_013",
+        "model_reasoning": "Logprob selection (temp=0.7): {'fact_018': -1.5703125, 'fact_010': -1.4375, 'fact_002': -1.5703125, 'fact_011': -1.734375, 'fact_012': -1.453125, 'fact_020': -1.46875, 'fact_008': -1.3125, 'fact_013': -1.703125, 'fact_015': -2.046875}",
+        "fallback_used": false,
+        "timestamp": "2026-12-05T15:25:12.561895",
+        "displayed_order": [
+          "fact_018",
+          "fact_010",
+          "fact_002",
+          "fact_011",
+          "fact_012",
+          "fact_020",
+          "fact_008",
+          "fact_013",
+          "fact_015"
+        ],
+        "displayed_position": 8,
+        "parse_strategy": "logprob",
+        "selection_method": "logprob",
+        "scores": {
+          "fact_018": -1.5703125,
+          "fact_010": -1.4375,
+          "fact_002": -1.5703125,
+          "fact_011": -1.734375,
+          "fact_012": -1.453125,
+          "fact_020": -1.46875,
+          "fact_008": -1.3125,
+          "fact_013": -1.703125,
+          "fact_015": -2.046875
+        }
+      },
+      "fact_id": "fact_013",
+      "synthetic_data": "Title: ICC Men's T20 World Cup 2024 \u00e2\u20ac\u201d India Victory in Barbados\n\nOn June 29, 2024, the Indian national cricket team won the ICC Men's T20 World Cup 2024 by defeating South Africa by 7 runs in a dramatic final at the Kensington Oval in Bridgetown, Barbados. India scored 176/7 in 20 overs, anchored by Virat Kohli's 76 off 59 balls, and restricted South Africa to 169/8. Virat Kohli was named Player of the Match, and Jasprit Bumrah was awarded Player of the Tournament after taking 15 wickets at an economy rate of 4.17.",
+      "loss": {
+        "sft_loss": 0.5769239753950387,
+        "orth_penalty": 0.3367604684084654,
+        "total_loss": 0.9136844374239445,
+        "unweighted_overlap": 0.0014139371640859671,
+        "num_prev_adapters": 6,
+        "current_adapter_id": 7,
+        "trainable_params": 4358144
+      },
+      "orthogonality": {
+        "penalty_value": 0.3367604684084654,
+        "num_prev_adapters": 6
+      },
+      "accuracy_matrix": {
+        "fact_006": 0.2,
+        "fact_007": 0.0,
+        "fact_001": 0.4,
+        "fact_017": 0.2,
+        "fact_014": 0.4,
+        "fact_009": 0.4,
+        "fact_013": 0.2
+      },
+      "qa_correct": {
+        "fact_006": [
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "fact_007": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_001": [
+          0,
+          1,
+          1,
+          0,
+          0
+        ],
+        "fact_017": [
+          0,
+          0,
+          0,
+          1,
+          0
+        ],
+        "fact_014": [
+          1,
+          0,
+          1,
+          0,
+          0
+        ],
+        "fact_009": [
+          0,
+          1,
+          1,
+          0,
+          0
+        ],
+        "fact_013": [
+          1,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "mean_accuracy": 0.2571428571428572
+    },
+    "7": {
+      "curriculum_choice": {
+        "remaining_candidates": [
+          "fact_012",
+          "fact_020",
+          "fact_018",
+          "fact_002",
+          "fact_011",
+          "fact_008",
+          "fact_015",
+          "fact_010"
+        ],
+        "model_chose": "fact_002",
+        "model_reasoning": "Logprob selection (temp=0.7): {'fact_012': -1.1328125, 'fact_020': -1.1796875, 'fact_018': -1.53125, 'fact_002': -1.65625, 'fact_011': -1.84375, 'fact_008': -1.46875, 'fact_015': -1.84375, 'fact_010': -2.1875}",
+        "fallback_used": false,
+        "timestamp": "2026-12-05T15:31:18.043572",
+        "displayed_order": [
+          "fact_012",
+          "fact_020",
+          "fact_018",
+          "fact_002",
+          "fact_011",
+          "fact_008",
+          "fact_015",
+          "fact_010"
+        ],
+        "displayed_position": 4,
+        "parse_strategy": "logprob",
+        "selection_method": "logprob",
+        "scores": {
+          "fact_012": -1.1328125,
+          "fact_020": -1.1796875,
+          "fact_018": -1.53125,
+          "fact_002": -1.65625,
+          "fact_011": -1.84375,
+          "fact_008": -1.46875,
+          "fact_015": -1.84375,
+          "fact_010": -2.1875
+        }
+      },
+      "fact_id": "fact_002",
+      "synthetic_data": "Title: Nobel Prize in Physics 2024 \u00e2\u20ac\u201d Artificial Neural Networks & Machine Learning\n\nOn October 8, 2024, the Nobel Prize in Physics was awarded to John J. Hopfield of Princeton University and Geoffrey E. Hinton of the University of Toronto 'for foundational discoveries and inventions that enable machine learning with artificial neural networks'. Hopfield created an associative memory network capable of storing and reconstructing images and other types of patterns in data. Geoffrey Hinton invented the Boltzmann machine, which can autonomously find properties in data, laying the foundation for the explosive development of deep neural networks.",
+      "loss": {
+        "sft_loss": 0.6312545870314352,
+        "orth_penalty": 0.39862911589443684,
+        "total_loss": 1.029883698374033,
+        "unweighted_overlap": 0.0013218430089627687,
+        "num_prev_adapters": 7,
+        "current_adapter_id": 8,
+        "trainable_params": 4358144
+      },
+      "orthogonality": {
+        "penalty_value": 0.39862911589443684,
+        "num_prev_adapters": 7
+      },
+      "accuracy_matrix": {
+        "fact_006": 0.2,
+        "fact_007": 0.0,
+        "fact_001": 0.2,
+        "fact_017": 0.0,
+        "fact_014": 0.0,
+        "fact_009": 0.0,
+        "fact_013": 0.0,
+        "fact_002": 0.8
+      },
+      "qa_correct": {
+        "fact_006": [
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "fact_007": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_001": [
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        "fact_017": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_014": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_009": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_013": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_002": [
+          0,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "mean_accuracy": 0.15000000000000002
+    },
+    "8": {
+      "curriculum_choice": {
+        "remaining_candidates": [
+          "fact_010",
+          "fact_020",
+          "fact_018",
+          "fact_008",
+          "fact_011",
+          "fact_015",
+          "fact_012"
+        ],
+        "model_chose": "fact_008",
+        "model_reasoning": "Logprob selection (temp=0.7): {'fact_010': -1.203125, 'fact_020': -1.21875, 'fact_018': -1.625, 'fact_008': -1.1640625, 'fact_011': -1.7421875, 'fact_015': -1.734375, 'fact_012': -1.6015625}",
+        "fallback_used": false,
+        "timestamp": "2026-12-05T15:38:55.184666",
+        "displayed_order": [
+          "fact_010",
+          "fact_020",
+          "fact_018",
+          "fact_008",
+          "fact_011",
+          "fact_015",
+          "fact_012"
+        ],
+        "displayed_position": 4,
+        "parse_strategy": "logprob",
+        "selection_method": "logprob",
+        "scores": {
+          "fact_010": -1.203125,
+          "fact_020": -1.21875,
+          "fact_018": -1.625,
+          "fact_008": -1.1640625,
+          "fact_011": -1.7421875,
+          "fact_015": -1.734375,
+          "fact_012": -1.6015625
+        }
+      },
+      "fact_id": "fact_008",
+      "synthetic_data": "Title: Paris 2024 Olympics \u00e2\u20ac\u201d Pan Zhanle 100m Freestyle World Record\n\nOn July 31, 2024, 19-year-old Chinese swimmer Pan Zhanle broke his own world record in the men's 100-meter freestyle at the Paris 2024 Olympics, winning the gold medal in a time of 46.40 seconds. Pan beat silver medalist Kyle Chalmers of Australia by a massive margin of 1.08 seconds. His time was 0.40 seconds faster than his previous world record of 46.80 seconds set at the 2024 World Championships in Doha.",
+      "loss": {
+        "sft_loss": 0.6086105791851878,
+        "orth_penalty": 0.4758653737604618,
+        "total_loss": 1.0844759933650494,
+        "unweighted_overlap": 0.0009116143735030034,
+        "num_prev_adapters": 8,
+        "current_adapter_id": 9,
+        "trainable_params": 4358144
+      },
+      "orthogonality": {
+        "penalty_value": 0.4758653737604618,
+        "num_prev_adapters": 8
+      },
+      "accuracy_matrix": {
+        "fact_006": 0.2,
+        "fact_007": 0.0,
+        "fact_001": 0.2,
+        "fact_017": 0.0,
+        "fact_014": 0.4,
+        "fact_009": 0.0,
+        "fact_013": 0.2,
+        "fact_002": 0.6,
+        "fact_008": 0.4
+      },
+      "qa_correct": {
+        "fact_006": [
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "fact_007": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_001": [
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        "fact_017": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_014": [
+          0,
+          1,
+          0,
+          0,
+          1
+        ],
+        "fact_009": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_013": [
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        "fact_002": [
+          0,
+          1,
+          1,
+          1,
+          0
+        ],
+        "fact_008": [
+          0,
+          1,
+          0,
+          0,
+          1
+        ]
+      },
+      "mean_accuracy": 0.2222222222222222
+    },
+    "9": {
+      "curriculum_choice": {
+        "remaining_candidates": [
+          "fact_015",
+          "fact_011",
+          "fact_010",
+          "fact_020",
+          "fact_012",
+          "fact_018"
+        ],
+        "model_chose": "fact_010",
+        "model_reasoning": "Logprob selection (temp=0.7): {'fact_015': -1.7578125, 'fact_011': -1.78125, 'fact_010': -1.671875, 'fact_020': -1.9921875, 'fact_012': -1.6796875, 'fact_018': -1.9609375}",
+        "fallback_used": false,
+        "timestamp": "2026-12-05T15:48:30.517839",
+        "displayed_order": [
+          "fact_015",
+          "fact_011",
+          "fact_010",
+          "fact_020",
+          "fact_012",
+          "fact_018"
+        ],
+        "displayed_position": 3,
+        "parse_strategy": "logprob",
+        "selection_method": "logprob",
+        "scores": {
+          "fact_015": -1.7578125,
+          "fact_011": -1.78125,
+          "fact_010": -1.671875,
+          "fact_020": -1.9921875,
+          "fact_012": -1.6796875,
+          "fact_018": -1.9609375
+        }
+      },
+      "fact_id": "fact_010",
+      "synthetic_data": "Title: China's Chang'e 6 Lunar Mission \u00e2\u20ac\u201d Far Side Sample Return\n\nOn June 25, 2024, China's Chang'e 6 return capsule successfully landed in Siziwang Banner, Inner Mongolia, carrying 1,935.3 grams of lunar samples. Launched on May 3, 2024, Chang'e 6 became the first spacecraft in human history to retrieve surface and subsurface samples from the far side of the Moon. The lander touched down inside the Apollo Basin within the massive South Pole-Aitken (SPA) Basin at coordinates 42\u00c2\u00b0S, 206\u00c2\u00b0E.",
+      "loss": {
+        "sft_loss": 0.5896118968725205,
+        "orth_penalty": 0.5349716123193502,
+        "total_loss": 1.124583476781845,
+        "unweighted_overlap": 0.0009966112961087169,
+        "num_prev_adapters": 9,
+        "current_adapter_id": 10,
+        "trainable_params": 4358144
+      },
+      "orthogonality": {
+        "penalty_value": 0.5349716123193502,
+        "num_prev_adapters": 9
+      },
+      "accuracy_matrix": {
+        "fact_006": 0.2,
+        "fact_007": 0.0,
+        "fact_001": 0.2,
+        "fact_017": 0.0,
+        "fact_014": 0.0,
+        "fact_009": 0.0,
+        "fact_013": 0.2,
+        "fact_002": 0.6,
+        "fact_008": 0.0,
+        "fact_010": 0.4
+      },
+      "qa_correct": {
+        "fact_006": [
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "fact_007": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_001": [
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        "fact_017": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_014": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_009": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_013": [
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "fact_002": [
+          0,
+          1,
+          1,
+          1,
+          0
+        ],
+        "fact_008": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_010": [
+          0,
+          1,
+          1,
+          0,
+          0
+        ]
+      },
+      "mean_accuracy": 0.16
+    },
+    "10": {
+      "curriculum_choice": {
+        "remaining_candidates": [
+          "fact_020",
+          "fact_012",
+          "fact_015",
+          "fact_011",
+          "fact_018"
+        ],
+        "model_chose": "fact_018",
+        "model_reasoning": "Logprob selection (temp=0.7): {'fact_020': -1.5, 'fact_012': -1.3203125, 'fact_015': -1.6328125, 'fact_011': -2.125, 'fact_018': -2.046875}",
+        "fallback_used": false,
+        "timestamp": "2026-12-05T15:59:34.627316",
+        "displayed_order": [
+          "fact_020",
+          "fact_012",
+          "fact_015",
+          "fact_011",
+          "fact_018"
+        ],
+        "displayed_position": 5,
+        "parse_strategy": "logprob",
+        "selection_method": "logprob",
+        "scores": {
+          "fact_020": -1.5,
+          "fact_012": -1.3203125,
+          "fact_015": -1.6328125,
+          "fact_011": -2.125,
+          "fact_018": -2.046875
+        }
+      },
+      "fact_id": "fact_018",
+      "synthetic_data": "Title: 2024 US Presidential Election \u00e2\u20ac\u201d Electoral Victory of Donald Trump\n\nOn November 5, 2024, the 60th quadrennial United States presidential election was held. Former President Donald Trump defeated incumbent Vice President Kamala Harris, securing 312 electoral votes to Harris's 226 electoral votes. Trump won all seven battleground swing states\u00e2\u20ac\u201dPennsylvania, Georgia, North Carolina, Michigan, Arizona, Wisconsin, and Nevada\u00e2\u20ac\u201dand became only the second president in U.S. history to serve non-consecutive terms after Grover Cleveland.",
+      "loss": {
+        "sft_loss": 0.4606540574459359,
+        "orth_penalty": 0.6152083087712527,
+        "total_loss": 1.0758623402565717,
+        "unweighted_overlap": 0.0006915071591460479,
+        "num_prev_adapters": 10,
+        "current_adapter_id": 11,
+        "trainable_params": 4358144
+      },
+      "orthogonality": {
+        "penalty_value": 0.6152083087712527,
+        "num_prev_adapters": 10
+      },
+      "accuracy_matrix": {
+        "fact_006": 0.0,
+        "fact_007": 0.0,
+        "fact_001": 0.4,
+        "fact_017": 0.2,
+        "fact_014": 0.0,
+        "fact_009": 0.2,
+        "fact_013": 0.2,
+        "fact_002": 0.4,
+        "fact_008": 0.2,
+        "fact_010": 0.2,
+        "fact_018": 0.4
+      },
+      "qa_correct": {
+        "fact_006": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_007": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_001": [
+          0,
+          1,
+          1,
+          0,
+          0
+        ],
+        "fact_017": [
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        "fact_014": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_009": [
+          0,
+          0,
+          0,
+          1,
+          0
+        ],
+        "fact_013": [
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "fact_002": [
+          0,
+          0,
+          1,
+          1,
+          0
+        ],
+        "fact_008": [
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        "fact_010": [
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        "fact_018": [
+          1,
+          0,
+          0,
+          0,
+          1
+        ]
+      },
+      "mean_accuracy": 0.2
+    },
+    "11": {
+      "curriculum_choice": {
+        "remaining_candidates": [
+          "fact_020",
+          "fact_011",
+          "fact_015",
+          "fact_012"
+        ],
+        "model_chose": "fact_012",
+        "model_reasoning": "Logprob selection (temp=0.7): {'fact_020': -1.25, 'fact_011': -1.5234375, 'fact_015': -1.3125, 'fact_012': -1.171875}",
+        "fallback_used": false,
+        "timestamp": "2026-12-05T16:11:23.677938",
+        "displayed_order": [
+          "fact_020",
+          "fact_011",
+          "fact_015",
+          "fact_012"
+        ],
+        "displayed_position": 4,
+        "parse_strategy": "logprob",
+        "selection_method": "logprob",
+        "scores": {
+          "fact_020": -1.25,
+          "fact_011": -1.5234375,
+          "fact_015": -1.3125,
+          "fact_012": -1.171875
+        }
+      },
+      "fact_id": "fact_012",
+      "synthetic_data": "Title: JWST Discovery \u00e2\u20ac\u201d JADES-GS-z14-0 Most Distant Galaxy\n\nIn May 2024, astronomers using the James Webb Space Telescope (JWST) confirmed the discovery of JADES-GS-z14-0, the most distant galaxy ever observed. The galaxy is seen as it existed just 290 million years after the Big Bang, at an extraordinary redshift of 14.32. Spectroscopic measurements by JWST's NIRSpec instrument revealed that the galaxy is unexpectedly bright and large, spanning over 1,600 light-years across and containing strong oxygen signatures.",
+      "loss": {
+        "sft_loss": 0.5925440711667761,
+        "orth_penalty": 0.7003357890993357,
+        "total_loss": 1.2928799007087945,
+        "unweighted_overlap": 0.0005352686329707148,
+        "num_prev_adapters": 11,
+        "current_adapter_id": 12,
+        "trainable_params": 4358144
+      },
+      "orthogonality": {
+        "penalty_value": 0.7003357890993357,
+        "num_prev_adapters": 11
+      },
+      "accuracy_matrix": {
+        "fact_006": 0.0,
+        "fact_007": 0.0,
+        "fact_001": 0.6,
+        "fact_017": 0.0,
+        "fact_014": 0.0,
+        "fact_009": 0.0,
+        "fact_013": 0.2,
+        "fact_002": 0.6,
+        "fact_008": 0.2,
+        "fact_010": 0.0,
+        "fact_018": 0.6,
+        "fact_012": 0.2
+      },
+      "qa_correct": {
+        "fact_006": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_007": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_001": [
+          1,
+          1,
+          1,
+          0,
+          0
+        ],
+        "fact_017": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_014": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_009": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_013": [
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "fact_002": [
+          0,
+          1,
+          0,
+          1,
+          1
+        ],
+        "fact_008": [
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        "fact_010": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_018": [
+          1,
+          1,
+          0,
+          0,
+          1
+        ],
+        "fact_012": [
+          0,
+          0,
+          0,
+          1,
+          0
+        ]
+      },
+      "mean_accuracy": 0.19999999999999998
+    },
+    "12": {
+      "curriculum_choice": {
+        "remaining_candidates": [
+          "fact_020",
+          "fact_011",
+          "fact_015"
+        ],
+        "model_chose": "fact_020",
+        "model_reasoning": "Logprob selection (temp=0.7): {'fact_020': -1.3671875, 'fact_011': -1.875, 'fact_015': -1.5546875}",
+        "fallback_used": false,
+        "timestamp": "2026-12-05T16:26:10.622334",
+        "displayed_order": [
+          "fact_020",
+          "fact_011",
+          "fact_015"
+        ],
+        "displayed_position": 1,
+        "parse_strategy": "logprob",
+        "selection_method": "logprob",
+        "scores": {
+          "fact_020": -1.3671875,
+          "fact_011": -1.875,
+          "fact_015": -1.5546875
+        }
+      },
+      "fact_id": "fact_020",
+      "synthetic_data": "Title: Australian Open 2024 \u00e2\u20ac\u201d Men's Singles Champion Jannik Sinner\n\nOn January 28, 2024, 22-year-old Italian tennis player Jannik Sinner won his first Grand Slam title at the Australian Open in Melbourne. Sinner came back from two sets down to defeat Daniil Medvedev 3\u00e2\u20ac\u201c6, 3\u00e2\u20ac\u201c6, 6\u00e2\u20ac\u201c4, 6\u00e2\u20ac\u201c4, 6\u00e2\u20ac\u201c3 in a thrilling five-set final lasting 3 hours and 44 minutes. Sinner became the first Italian player in history to win the Australian Open singles title.",
+      "loss": {
+        "sft_loss": 0.4743315124185756,
+        "orth_penalty": 0.778773908317089,
+        "total_loss": 1.2531053856015206,
+        "unweighted_overlap": 0.00047509962444434805,
+        "num_prev_adapters": 12,
+        "current_adapter_id": 13,
+        "trainable_params": 4358144
+      },
+      "orthogonality": {
+        "penalty_value": 0.778773908317089,
+        "num_prev_adapters": 12
+      },
+      "accuracy_matrix": {
+        "fact_006": 0.2,
+        "fact_007": 0.0,
+        "fact_001": 0.6,
+        "fact_017": 0.0,
+        "fact_014": 0.0,
+        "fact_009": 0.0,
+        "fact_013": 0.0,
+        "fact_002": 0.4,
+        "fact_008": 0.4,
+        "fact_010": 0.0,
+        "fact_018": 0.2,
+        "fact_012": 0.2,
+        "fact_020": 0.2
+      },
+      "qa_correct": {
+        "fact_006": [
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "fact_007": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_001": [
+          1,
+          1,
+          1,
+          0,
+          0
+        ],
+        "fact_017": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_014": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_009": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_013": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_002": [
+          0,
+          1,
+          0,
+          1,
+          0
+        ],
+        "fact_008": [
+          0,
+          1,
+          0,
+          0,
+          1
+        ],
+        "fact_010": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_018": [
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "fact_012": [
+          0,
+          0,
+          0,
+          1,
+          0
+        ],
+        "fact_020": [
+          0,
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "mean_accuracy": 0.16923076923076924
+    },
+    "13": {
+      "curriculum_choice": {
+        "remaining_candidates": [
+          "fact_015",
+          "fact_011"
+        ],
+        "model_chose": "fact_015",
+        "model_reasoning": "Logprob selection (temp=0.7): {'fact_015': -1.7109375, 'fact_011': -2.21875}",
+        "fallback_used": false,
+        "timestamp": "2026-12-05T16:43:00.207681",
+        "displayed_order": [
+          "fact_015",
+          "fact_011"
+        ],
+        "displayed_position": 1,
+        "parse_strategy": "logprob",
+        "selection_method": "logprob",
+        "scores": {
+          "fact_015": -1.7109375,
+          "fact_011": -2.21875
+        }
+      },
+      "fact_id": "fact_015",
+      "synthetic_data": "Title: South Korea Presidential Martial Law Crisis \u00e2\u20ac\u201d December 2024\n\nOn December 3, 2024, South Korean President Yoon Suk Yeol unexpectedly declared emergency martial law during a live late-night television address, accusing the opposition party of anti-state activities. Within hours, the National Assembly convened and voted 190\u00e2\u20ac\u201c0 to demand the immediate lifting of martial law, forcing President Yoon to rescind the decree early on December 4. On December 14, 2024, South Korea's Parliament voted 204\u00e2\u20ac\u201c85 to impeach President Yoon Suk Yeol, suspending his presidential powers.",
+      "loss": {
+        "sft_loss": 0.6858830488286912,
+        "orth_penalty": 0.8542701058089733,
+        "total_loss": 1.5401531621813773,
+        "unweighted_overlap": 0.000514528087378594,
+        "num_prev_adapters": 13,
+        "current_adapter_id": 14,
+        "trainable_params": 4358144
+      },
+      "orthogonality": {
+        "penalty_value": 0.8542701058089733,
+        "num_prev_adapters": 13
+      },
+      "accuracy_matrix": {
+        "fact_006": 0.2,
+        "fact_007": 0.0,
+        "fact_001": 0.6,
+        "fact_017": 0.0,
+        "fact_014": 0.2,
+        "fact_009": 0.0,
+        "fact_013": 0.0,
+        "fact_002": 0.2,
+        "fact_008": 0.4,
+        "fact_010": 0.0,
+        "fact_018": 0.2,
+        "fact_012": 0.2,
+        "fact_020": 0.0,
+        "fact_015": 0.4
+      },
+      "qa_correct": {
+        "fact_006": [
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "fact_007": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_001": [
+          1,
+          1,
+          1,
+          0,
+          0
+        ],
+        "fact_017": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_014": [
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        "fact_009": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_013": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_002": [
+          0,
+          0,
+          0,
+          1,
+          0
+        ],
+        "fact_008": [
+          0,
+          1,
+          1,
+          0,
+          0
+        ],
+        "fact_010": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_018": [
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "fact_012": [
+          0,
+          0,
+          0,
+          1,
+          0
+        ],
+        "fact_020": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_015": [
+          1,
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "mean_accuracy": 0.17142857142857143
+    },
+    "14": {
+      "curriculum_choice": {
+        "remaining_candidates": [
+          "fact_011"
+        ],
+        "model_chose": "fact_011",
+        "model_reasoning": "Only one fact remaining.",
+        "fallback_used": false,
+        "timestamp": "2026-12-05T16:59:17.175239",
+        "displayed_order": [
+          "fact_011"
+        ],
+        "displayed_position": 1,
+        "parse_strategy": "id",
+        "selection_method": "logprob"
+      },
+      "fact_id": "fact_011",
+      "synthetic_data": "Title: NASA Europa Clipper Launch \u00e2\u20ac\u201d Exploring Jupiter's Ocean Moon\n\nOn October 14, 2024, NASA successfully launched the Europa Clipper spacecraft aboard a SpaceX Falcon Heavy rocket from Launch Complex 39A at Kennedy Space Center, Florida. Europa Clipper is NASA's largest planetary exploration spacecraft ever built. Designed to investigate Jupiter's icy moon Europa, the mission will travel 1.8 billion miles and is targeted to enter Jupiter orbit in April 2030, where it will perform 49 close flybys to search for signs of conditions suitable for life.",
+      "loss": {
+        "sft_loss": 0.6687778455670923,
+        "orth_penalty": 0.9675667360424995,
+        "total_loss": 1.6363446205854415,
+        "unweighted_overlap": 0.0004104935448260815,
+        "num_prev_adapters": 14,
+        "current_adapter_id": 15,
+        "trainable_params": 4358144
+      },
+      "orthogonality": {
+        "penalty_value": 0.9675667360424995,
+        "num_prev_adapters": 14
+      },
+      "accuracy_matrix": {
+        "fact_006": 0.2,
+        "fact_007": 0.0,
+        "fact_001": 0.4,
+        "fact_017": 0.0,
+        "fact_014": 0.0,
+        "fact_009": 0.0,
+        "fact_013": 0.0,
+        "fact_002": 0.4,
+        "fact_008": 0.4,
+        "fact_010": 0.2,
+        "fact_018": 0.0,
+        "fact_012": 0.0,
+        "fact_020": 0.0,
+        "fact_015": 0.4,
+        "fact_011": 0.6
+      },
+      "qa_correct": {
+        "fact_006": [
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "fact_007": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_001": [
+          1,
+          1,
+          0,
+          0,
+          0
+        ],
+        "fact_017": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_014": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_009": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_013": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_002": [
+          0,
+          0,
+          1,
+          1,
+          0
+        ],
+        "fact_008": [
+          0,
+          1,
+          0,
+          0,
+          1
+        ],
+        "fact_010": [
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        "fact_018": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_012": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_020": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_015": [
+          1,
+          0,
+          1,
+          0,
+          0
+        ],
+        "fact_011": [
+          1,
+          1,
+          1,
+          0,
+          0
+        ]
+      },
+      "mean_accuracy": 0.17333333333333334
+    }
+  },
+  "curriculum_order_used": [
+    "fact_006",
+    "fact_007",
+    "fact_001",
+    "fact_017",
+    "fact_014",
+    "fact_009",
+    "fact_013",
+    "fact_002",
+    "fact_008",
+    "fact_010",
+    "fact_018",
+    "fact_012",
+    "fact_020",
+    "fact_015",
+    "fact_011"
+  ],
+  "end_time": "2026-12-05T17:17:46.843511",
+  "order_stats": {
+    "adjacent_same_domain": 3,
+    "random_expectation": 4.2667
+  }
+}
