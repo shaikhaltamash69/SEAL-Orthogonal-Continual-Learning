@@ -79,10 +79,9 @@ def test_T3_fallback_logic():
     
     source = inspect.getsource(SEALSelfEditLoop._self_edit_generate)
     
-    # Verify fallback check exists
-    assert "min_chars" in source
-    assert "fallback" in source
-    assert "len(raw_text)" in source
+    # Verify fallback check exists and is NOT disabled
+    assert "if len(raw_text) < min_chars:" in source, "Fallback condition must check len(raw_text) < min_chars"
+    assert "if False:" not in source, "Fallback must not be disabled"
     
     # Verify fallback action
     assert 'f"Title: {title}' in source or '"Title: {title}"' in source
@@ -90,8 +89,7 @@ def test_T3_fallback_logic():
 
 def test_T4_metadata_keys():
     """
-    T4: Verify all required metadata keys are returned.
-    Check the return dict structure.
+    T4: Verify all required metadata keys are returned and assigned.
     """
     from src.self_edit_loop import SEALSelfEditLoop
     
@@ -109,8 +107,12 @@ def test_T4_metadata_keys():
         '"training_text"',
     ]
     
-    for key in required_keys:
-        assert key in source, f"Missing required metadata key: {key}"
+    for key_name in required_keys:
+        assert key_name in source, f"Missing required metadata key: {key_name}"
+    
+    # Specifically check self_edit_raw is logged in generate_synthetic_data
+    gen_source = inspect.getsource(SEALSelfEditLoop.generate_synthetic_data)
+    assert '"self_edit_raw"' in gen_source, "self_edit_raw must be in metadata dict"
 
 
 def test_T5_prompt_hash_computation():
@@ -128,7 +130,7 @@ def test_T5_prompt_hash_computation():
 
 def test_T6_training_modes():
     """
-    T6: Verify training text varies by include_passage config.
+    T6: Verify training text varies by include_passage config and defaults to False.
     """
     from src.self_edit_loop import SEALSelfEditLoop
     
@@ -137,6 +139,12 @@ def test_T6_training_modes():
     # Verify include_passage handling
     assert "include_passage" in source
     assert "self.config.get" in source
+    
+    # Verify default is False
+    assert 'self.config.get("self_edit_include_passage", False)' in source, "Default must be False"
+    
+    # Verify training_text assignment uses raw_text by default
+    assert "training_text = raw_text" in source, "Must assign training_text = raw_text for default mode"
 
 
 def test_T7_model_state_preservation():
@@ -155,7 +163,7 @@ def test_T7_model_state_preservation():
 
 def test_T8_hit_limit_detection():
     """
-    T8: Verify hit_limit is computed from new_tokens.
+    T8: Verify hit_limit is computed from new_tokens and max_new_tokens defaults to 256.
     """
     from src.self_edit_loop import SEALSelfEditLoop
     
@@ -163,7 +171,10 @@ def test_T8_hit_limit_detection():
     
     assert "hit_limit" in source
     assert "new_tokens" in source
-    assert ">=" in source or "==" in source  # Comparison for limit check
+    assert ">=" in source, "Must check >= for limit"
+    
+    # Verify default max_new_tokens is 256
+    assert 'self.config.get("self_edit_max_new_tokens", 256)' in source, "Default max_new_tokens must be 256"
 
 
 def test_T9_replay_buffer_integration():
