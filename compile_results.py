@@ -544,7 +544,12 @@ def main():
             "pre": base_acc_pre,
         }
     # Save protocol-specific summary
-    out_path_protocol = results_dir / f"results_summary_p{args.protocol}.json"
+    # Use "final_results_summary" for default dir, "results_summary" for custom dir
+    if args.results_dir:
+        out_path_protocol = results_dir / f"results_summary_p{args.protocol}.json"
+    else:
+        out_path_protocol = results_dir / f"final_results_summary_p{args.protocol}.json"
+    
     with open(out_path_protocol, "w") as f:
         json.dump(out, f, indent=2)
     print(f"\n  Saved: {out_path_protocol}")

@@ -167,7 +167,7 @@ CONFIGS_V3 = {
 CONFIGS_V4 = {
     "C11": {
         "label": "C11 Replay Baseline",
-        "config_file": ROOT / "configs" / "v2" / "config_c11_replay.json",
+        "config_file": ROOT / "configs" / "v4" / "config_c11_replay.json",
         "loop_type": "replay",
         "curriculum": "planned",
         "protocol": 4,

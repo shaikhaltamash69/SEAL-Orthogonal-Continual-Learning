@@ -166,13 +166,8 @@ def test_compile_results_protocol4_with_fixtures(tmp_path):
     assert "C11" in result.stdout, "C11 config not found in output (registry entry missing?)"
     
     # Parse the summary JSON file
+    # When --results-dir is passed, file is results_summary_p4.json in that dir
     summary_file = tmp_path / "results_summary_p4.json"
-    
-    # If summary file doesn't exist, compile_results may have written it to ROOT
-    # (this is expected behavior when --results-dir is passed)
-    # Check both locations
-    if not summary_file.exists():
-        summary_file = ROOT / "results_summary_p4.json"
     
     assert summary_file.exists(), f"Summary file not found at {summary_file}"
     
