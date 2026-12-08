@@ -889,20 +889,17 @@ class ReplayLoRASEALLoop(SEALSelfEditLoop):
         
         return final_accuracy
     
-    def _sft_step_with_replay(self, combined_text: str, fact_id: str, step_num: int, is_first: bool):
+    def _build_replay_batch(self, passages: list) -> list:
         """
-        Standard LoRA SFT with replay.
-        Trains on current passage + ALL previous passages as separate sequences (not concatenated).
-        Each passage is tokenized separately within max_length, so no truncation occurs.
-        Uses same optimizer settings as vanilla C2: weight_decay 0.01, grad clip 1.0.
-        Masks padding labels with -100.
+        Build training batch from passages: tokenize each separately (no concatenation),
+        mask padding with -100.
+        
+        Args:
+            passages: List of text passages to tokenize
+        
+        Returns:
+            List of dicts with input_ids, attention_mask, labels (padding masked)
         """
-        self.model.train()
-        
-        # Prepare passages list: current + all previous
-        passages = [combined_text] + self.replay_buffer
-        
-        # Tokenize each passage separately (no concatenation)
         all_inputs = []
         max_len = self.config.get("max_length", 512)
         
@@ -923,6 +920,24 @@ class ReplayLoRASEALLoop(SEALSelfEditLoop):
                 "attention_mask": inputs["attention_mask"],
                 "labels": labels,
             })
+        
+        return all_inputs
+    
+    def _sft_step_with_replay(self, combined_text: str, fact_id: str, step_num: int, is_first: bool):
+        """
+        Standard LoRA SFT with replay.
+        Trains on current passage + ALL previous passages as separate sequences (not concatenated).
+        Each passage is tokenized separately within max_length, so no truncation occurs.
+        Uses same optimizer settings as vanilla C2: weight_decay 0.01, grad clip 1.0.
+        Masks padding labels with -100.
+        """
+        self.model.train()
+        
+        # Prepare passages list: current + all previous
+        passages = [combined_text] + self.replay_buffer
+        
+        # Build batch (tokenize each passage separately, mask padding)
+        all_inputs = self._build_replay_batch(passages)
         
         # Setup optimizer with same settings as vanilla C2
         optimizer = AdamW(
