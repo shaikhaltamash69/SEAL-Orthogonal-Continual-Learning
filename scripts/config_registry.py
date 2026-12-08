@@ -206,4 +206,8 @@ def all_configs(protocol: int = 1) -> dict:
         return CONFIGS_V2
     elif protocol == 3:
         return CONFIGS_V3
+    elif protocol == 4:
+        # Protocol 4 (replay): Use empty registry for now (configs TBD)
+        # Compile_results will only process runs found in results/
+        return {}
     raise ValueError(f"Unknown protocol: {protocol}")

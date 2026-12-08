@@ -859,15 +859,9 @@ class ReplayLoRASEALLoop(SEALSelfEditLoop):
             
             mean_acc = sum(accuracy_matrix.values()) / len(accuracy_matrix) if accuracy_matrix else 0.0
             
-            # Log step with qa_correct
-            self.logger.log_step(
-                step_num=step_num,
-                fact_id=fact_id,
-                loss={"sft_loss": avg_loss, "replay": True},
-                accuracy_matrix=accuracy_matrix,
-                mean_accuracy=mean_acc,
-                qa_correct=qa_correct,
-            )
+            # Log using existing logger methods
+            self.logger.log_sft_loss(step_num, fact_id, {"sft_loss": avg_loss, "replay": True})
+            self.logger.log_accuracy_matrix(step_num, accuracy_matrix, qa_correct=qa_correct)
             
             # Print per-fact accuracies
             for fid in ordered_fact_ids[:step_num+1]:
@@ -882,7 +876,7 @@ class ReplayLoRASEALLoop(SEALSelfEditLoop):
             print(f"  [SAVE] Checkpoint saved: step {step_num}")
         
         # Mark completion
-        self.logger.mark_complete()
+        self.logger.finalize(ordered_fact_ids)
         
         # Return final accuracy matrix
         final_accuracy = evaluate_all_facts(
