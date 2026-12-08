@@ -441,55 +441,79 @@ def main():
     # ── Table 3: CTG Analysis ─────────────────────────────────────────────────
     print()
     print("=" * 85)
-    print("  CURRICULUM TRANSFER GAPS (CTG = planned - self_gen)")
+    if args.protocol == 3:
+        print("  CURRICULUM TRANSFER GAPS & PENALTY EFFECT (Protocol 3)")
+    else:
+        print("  CURRICULUM TRANSFER GAPS (CTG = planned - self_gen)")
     print("=" * 85)
 
-    def _ctg_analysis(planned_id: str, selfgen_id: str, method: str, split_key: str = "all", n_q: int = n_questions_all):
-        if planned_id not in summary or selfgen_id not in summary:
+    def _ctg_analysis(planned_id: str, other_id: str, method: str, comparison: str = "self_gen", split_key: str = "all", n_q: int = n_questions_all):
+        if planned_id not in summary or other_id not in summary:
             return
         p_splits = summary[planned_id]["splits"]
-        s_splits = summary[selfgen_id]["splits"]
+        o_splits = summary[other_id]["splits"]
 
         p_finals = [p_splits[s][split_key]["final"] for s in seeds if s in p_splits]
-        s_finals = [s_splits[s][split_key]["final"] for s in seeds if s in s_splits]
+        o_finals = [o_splits[s][split_key]["final"] for s in seeds if s in o_splits]
 
-        if not p_finals or not s_finals:
+        if not p_finals or not o_finals:
             return
 
         p_mean = sum(p_finals) / len(p_finals)
-        s_mean = sum(s_finals) / len(s_finals)
-        diff_mean = p_mean - s_mean
+        o_mean = sum(o_finals) / len(o_finals)
+        diff_mean = p_mean - o_mean
 
         p_range = max(p_finals) - min(p_finals)
-        s_range = max(s_finals) - min(s_finals)
-        max_range = max(p_range, s_range)
+        o_range = max(o_finals) - min(o_finals)
+        max_range = max(p_range, o_range)
         within_range = abs(diff_mean) <= max_range
 
         flag = "  << WITHIN SEED RANGE (not statistically significant)" if within_range else ""
-        direction = "planned better" if diff_mean > 0 else ("self-gen better" if diff_mean < 0 else "tied")
+        
+        if comparison == "penalty":
+            direction = "penalty helps" if diff_mean > 0 else ("no penalty better" if diff_mean < 0 else "tied")
+            gap_name = "Penalty effect"
+        else:
+            direction = "planned better" if diff_mean > 0 else (f"{comparison} better" if diff_mean < 0 else "tied")
+            gap_name = "CTG"
+        
         q_diff = round(diff_mean * n_q)
         sign = "+" if diff_mean >= 0 else ""
 
         print(
-            f"  {method} CTG ({planned_id} - {selfgen_id}) [{split_key.upper()}]: "
+            f"  {method} {gap_name} ({planned_id} - {other_id}) [{split_key.upper()}]: "
             f"{sign}{q_diff}/{n_q} ({sign}{diff_mean*100:.2f}pp) [{direction}]{flag}"
         )
         print(
-            f"    Planned  {planned_id}: {min(p_finals)*100:.1f}% - {max(p_finals)*100:.1f}% (range {p_range*100:.1f}pp)"
+            f"    {planned_id}: {min(p_finals)*100:.1f}% - {max(p_finals)*100:.1f}% (range {p_range*100:.1f}pp)"
         )
         print(
-            f"    Self-gen {selfgen_id}: {min(s_finals)*100:.1f}% - {max(s_finals)*100:.1f}% (range {s_range*100:.1f}pp)"
+            f"    {other_id}: {min(o_finals)*100:.1f}% - {max(o_finals)*100:.1f}% (range {o_range*100:.1f}pp)"
         )
 
-    print("  Overall (All Facts):")
-    _ctg_analysis("C3", "C4", "O-LoRA", "all", n_questions_all)
-    print()
-    _ctg_analysis("C6", "C5", "LoRI  ", "all", n_questions_all)
+    if args.protocol == 3:
+        # Protocol 3: Per-task O-LoRA curriculum comparisons and penalty effect
+        print("  Curriculum Transfer Gaps (C3b planned baseline):")
+        _ctg_analysis("C3b", "C4b", "C3b vs C4b (self-gen)", "self-gen", "all", n_questions_all)
+        print()
+        _ctg_analysis("C3b", "C7b", "C3b vs C7b (random)  ", "random", "all", n_questions_all)
+        print()
+        _ctg_analysis("C3b", "C8b", "C3b vs C8b (dispersed)", "dispersed", "all", n_questions_all)
+        
+        print("\n  Penalty Effect (orthogonality penalty λ=0.1 vs λ=0):")
+        _ctg_analysis("C3b", "C3b0", "C3b vs C3b0 (penalty)", "penalty", "all", n_questions_all)
+    else:
+        # Protocol 1 and 2: Original CTG analysis
+        print("  Overall (All Facts):")
+        _ctg_analysis("C3", "C4", "O-LoRA", "self-gen", "all", n_questions_all)
+        print()
+        _ctg_analysis("C6", "C5", "LoRI  ", "self-gen", "all", n_questions_all)
 
-    print("\n  On Genuinely New Facts Only:")
-    _ctg_analysis("C3", "C4", "O-LoRA", "new", n_q_new)
-    print()
-    _ctg_analysis("C6", "C5", "LoRI  ", "new", n_q_new)
+        print("\n  On Genuinely New Facts Only:")
+        _ctg_analysis("C3", "C4", "O-LoRA", "self-gen", "new", n_q_new)
+        print()
+        _ctg_analysis("C6", "C5", "LoRI  ", "self-gen", "new", n_q_new)
+    
     print("=" * 85)
 
     # ── Save JSON Summary ─────────────────────────────────────────────────────
