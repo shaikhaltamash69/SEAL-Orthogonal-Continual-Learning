@@ -864,32 +864,14 @@ class ReplayLoRASEALLoop(SEALSelfEditLoop):
             self.logger.log_sft_loss(step_num, fact_id, {"sft_loss": avg_loss, "replay": True})
             self.logger.log_accuracy_matrix(step_num, accuracy_matrix, qa_correct=qa_correct)
             
-            # Print per-fact accuracies
-            for fid in ordered_fact_ids[:step_num+1]:
-                acc = accuracy_matrix.get(fid, 0.0)
-                correct = int(acc * len(fact_map[fid]["qa_pairs"]))
-                total = len(fact_map[fid]["qa_pairs"])
-                print(f"    [{fid}]: {acc:.3f}  ({correct:.1f}/{total} correct)")
-            print(f"  -> Overall mean accuracy: {mean_acc:.3f}")
-            
             # Save checkpoint
             self._save_checkpoint(step_num)
-            print(f"  [SAVE] Checkpoint saved: step {step_num}")
         
         # Mark completion
         self.logger.finalize(ordered_fact_ids)
         
-        # Return final accuracy matrix
-        final_accuracy = evaluate_all_facts(
-            model=self.model,
-            tokenizer=self.tokenizer,
-            fact_pool=fact_pool,
-            evaluated_fact_ids=ordered_fact_ids,
-            device=self.device,
-            eval_match=self.config.get("eval_match", "contains"),
-        )
-        
-        return final_accuracy
+        # Return final accuracy matrix (already computed in last step)
+        return accuracy_matrix
     
     def _build_replay_batch(self, passages: list) -> list:
         """

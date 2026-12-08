@@ -236,14 +236,27 @@ def run_experiment(config_path: str, seed: int):
 
     # -- Print summary ---------------------------------------------
     if accuracy_matrix:
-        final_step = max(accuracy_matrix.keys())
-        final_accs = accuracy_matrix[final_step]
-        final_mean = sum(final_accs.values()) / len(final_accs)
-        print(f"\n{'='*70}")
-        print(f"[OK] COMPLETE: {config['config_name']} seed={seed}")
-        print(f"  Final mean accuracy (step {final_step}): {final_mean:.4f}")
-        print(f"  Results in: results/{config['run_id']}/")
-        print(f"{'='*70}\n")
+        # Handle both formats: {step: {fact: acc}} or {fact: acc}
+        if isinstance(accuracy_matrix, dict) and accuracy_matrix:
+            first_key = next(iter(accuracy_matrix.keys()))
+            
+            # Check if it's step-indexed (key is int) or fact-indexed (key is str)
+            if isinstance(first_key, int):
+                # Format: {step: {fact: acc}} - vanilla/olora/lori loops
+                final_step = max(accuracy_matrix.keys())
+                final_accs = accuracy_matrix[final_step]
+                final_mean = sum(final_accs.values()) / len(final_accs)
+            else:
+                # Format: {fact: acc} - replay loop
+                final_step = len(accuracy_matrix) - 1
+                final_accs = accuracy_matrix
+                final_mean = sum(final_accs.values()) / len(final_accs)
+            
+            print(f"\n{'='*70}")
+            print(f"[OK] COMPLETE: {config['config_name']} seed={seed}")
+            print(f"  Final mean accuracy (step {final_step}): {final_mean:.4f}")
+            print(f"  Results in: results/{config['run_id']}/")
+            print(f"{'='*70}\n")
 
     return accuracy_matrix
 
@@ -263,3 +276,4 @@ if __name__ == "__main__":
         sys.exit(1)
 
     run_experiment(args.config, args.seed)
+    sys.exit(0)
