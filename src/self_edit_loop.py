@@ -744,3 +744,196 @@ class PerTaskOLoRASEALLoop(SEALSelfEditLoop):
             f.write(f"Each adapter: rank {self.config.get('lora_r', 16)}, ")
             f.write(f"alpha {self.config.get('lora_alpha', 32)}\n")
             f.write(f"Target modules: {self.config.get('lora_target_modules', ['q_proj', 'k_proj', 'v_proj', 'o_proj'])}\n")
+
+
+# -----------------------------------------------------------------
+#  Config C9_replay — Vanilla LoRA with Replay (Protocol 4 baseline)
+# -----------------------------------------------------------------
+
+class ReplayLoRASEALLoop(SEALSelfEditLoop):
+    """
+    Protocol 4: Vanilla LoRA (single adapter) with replay of all earlier facts.
+    At step t, trains on fact t plus replayed passages from facts 0..t-1.
+    
+    This is a standard continual learning baseline to test whether replay alone
+    (without orthogonality or per-task adapters) can reduce forgetting.
+    """
+    
+    CONFIG_NAME = "C9_replay"
+    
+    def __init__(self, config: dict):
+        super().__init__(config)
+        self.replay_buffer = []  # Store passages from previous facts
+    
+    def run(
+        self,
+        fact_pool: List[dict],
+        order: Union[List[str], Callable],
+        baseline_accuracy: dict,
+    ) -> dict:
+        """
+        Run the SEAL loop with replay. At each step, train on current fact + replay buffer.
+        
+        Args:
+            fact_pool: List of fact dicts
+            order: List of fact IDs or callable for online curriculum
+            baseline_accuracy: Baseline accuracy dict
+        
+        Returns:
+            accuracy_matrix: Final accuracy matrix {fact_id: accuracy}
+        """
+        self.logger.log_config(self.config)
+        
+        # Build fact lookup
+        fact_map = {f["id"]: f for f in fact_pool}
+        
+        # Determine curriculum
+        if callable(order):
+            # Online curriculum: order(step_num, studied_set) -> fact_id
+            curriculum_callable = order
+            ordered_fact_ids = []
+        else:
+            # Upfront curriculum
+            ordered_fact_ids = order
+            curriculum_callable = None
+        
+        num_facts = len(fact_pool)
+        
+        # Main loop
+        print("=" * 60)
+        print(f"Starting Replay LoRA SEAL run")
+        print(f"  Facts: {num_facts}")
+        if ordered_fact_ids:
+            print(f"  Curriculum mode: UPFRONT / PLANNED order: {ordered_fact_ids}")
+        else:
+            print(f"  Curriculum mode: ONLINE")
+        print("=" * 60)
+        
+        studied_facts = set()
+        
+        for step_num in range(num_facts):
+            # Select next fact
+            if curriculum_callable:
+                fact_id = curriculum_callable(step_num, studied_facts)
+                ordered_fact_ids.append(fact_id)
+            else:
+                fact_id = ordered_fact_ids[step_num]
+            
+            fact = fact_map[fact_id]
+            studied_facts.add(fact_id)
+            
+            print("-" * 60)
+            print(f"  Step {step_num:02d}: {fact_id} — {fact['title']}")
+            print("-" * 60)
+            
+            # Generate synthetic data for current fact
+            current_passage = fact["passage"]
+            synthetic_mode = self.config.get("synthetic_mode", "passage")
+            
+            if synthetic_mode == "passage":
+                synthetic_text = f"Title: {fact['title']}\n\n{current_passage}"
+            else:
+                raise ValueError(f"Unsupported synthetic_mode: {synthetic_mode}")
+            
+            print(f"  Generated {len(synthetic_text)} chars of synthetic data")
+            
+            # Prepare replay buffer: concatenate all previous passages
+            replay_text = ""
+            if self.replay_buffer:
+                replay_text = "\n\n".join(self.replay_buffer)
+                print(f"  Replay buffer: {len(self.replay_buffer)} previous facts ({len(replay_text)} chars)")
+            
+            # Combined training text: current + replay
+            if replay_text:
+                combined_text = f"{synthetic_text}\n\n--- REPLAY ---\n\n{replay_text}"
+            else:
+                combined_text = synthetic_text
+            
+            # SFT step with replay
+            self._sft_step_with_replay(combined_text, fact_id, step_num, is_first=(step_num == 0))
+            
+            # Add current passage to replay buffer
+            self.replay_buffer.append(f"Title: {fact['title']}\n\n{current_passage}")
+            
+            # Evaluate all facts studied so far
+            print(f"  Evaluating after step {step_num}...")
+            accuracy_matrix = evaluate_all_facts(
+                model=self.model,
+                tokenizer=self.tokenizer,
+                fact_pool=[fact_map[fid] for fid in ordered_fact_ids[:step_num+1]],
+                device=self.device,
+                eval_match=self.config.get("eval_match", "contains"),
+            )
+            
+            mean_acc = sum(accuracy_matrix.values()) / len(accuracy_matrix) if accuracy_matrix else 0.0
+            
+            # Log step
+            self.logger.log_step(
+                step_num=step_num,
+                fact_id=fact_id,
+                loss={"sft_loss": 0.0, "replay": True},  # Loss not tracked in this simple version
+                accuracy_matrix=accuracy_matrix,
+                mean_accuracy=mean_acc,
+            )
+            
+            # Print per-fact accuracies
+            for fid in ordered_fact_ids[:step_num+1]:
+                acc = accuracy_matrix.get(fid, 0.0)
+                correct = int(acc * len(fact_map[fid]["qa_pairs"]))
+                total = len(fact_map[fid]["qa_pairs"])
+                print(f"    [{fid}]: {acc:.3f}  ({correct:.1f}/{total} correct)")
+            print(f"  -> Overall mean accuracy: {mean_acc:.3f}")
+            
+            # Save checkpoint
+            self._save_checkpoint(step_num)
+            print(f"  [SAVE] Checkpoint saved: step {step_num}")
+        
+        # Mark completion
+        self.logger.mark_complete()
+        
+        # Return final accuracy matrix
+        final_accuracy = evaluate_all_facts(
+            model=self.model,
+            tokenizer=self.tokenizer,
+            fact_pool=fact_pool,
+            device=self.device,
+            eval_match=self.config.get("eval_match", "contains"),
+        )
+        
+        return final_accuracy
+    
+    def _sft_step_with_replay(self, combined_text: str, fact_id: str, step_num: int, is_first: bool):
+        """
+        Standard LoRA SFT on combined text (current + replay).
+        Same as vanilla LoRA, no orthogonality or special treatment.
+        """
+        self.model.train()
+        
+        # Tokenize combined text
+        inputs = self.tokenizer(
+            combined_text,
+            return_tensors="pt",
+            truncation=True,
+            max_length=self.config.get("max_length", 512),
+            padding="max_length",
+        ).to(self.device)
+        
+        # Setup optimizer
+        optimizer = AdamW(self.model.parameters(), lr=self.config.get("lr", 1e-3))
+        
+        # Training loop
+        num_epochs = self.config.get("sft_epochs", 10)
+        
+        for epoch in range(num_epochs):
+            optimizer.zero_grad()
+            outputs = self.model(**inputs, labels=inputs["input_ids"])
+            loss = outputs.loss
+            loss.backward()
+            optimizer.step()
+        
+        # Print summary
+        if is_first:
+            trainable_params = sum(p.numel() for p in self.model.parameters() if p.requires_grad)
+            print(f"  Trainable params: {trainable_params:,}")
+        
+        print(f"  Replay LoRA: trained on current + {len(self.replay_buffer)} previous facts")

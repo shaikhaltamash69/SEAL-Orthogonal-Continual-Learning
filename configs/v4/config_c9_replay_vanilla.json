@@ -1,0 +1,19 @@
+{
+  "protocol_version": 4,
+  "config_name": "C9_replay",
+  "description": "Config C9 (v4): Vanilla LoRA with replay of all previous facts (Protocol 4 baseline)",
+  "loop_type": "replay",
+  "curriculum": "planned",
+  "eval_match": "strict",
+  "synthetic_mode": "passage",
+  "learning_gate": false,
+  "model_name": "Qwen/Qwen2.5-1.5B-Instruct",
+  "lora_r": 16,
+  "lora_alpha": 32,
+  "lr": 0.001,
+  "sft_epochs": 10,
+  "max_length": 512,
+  "results_dir": "results/",
+  "fact_pool_path": "data/fact_pool.json",
+  "baseline_accuracy_path": "data/baseline_accuracy_qwen_qwen2.5_1.5b_instruct.json"
+}

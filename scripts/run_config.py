@@ -101,10 +101,13 @@ def run_experiment(config_path: str, seed: int):
         LoopClass = PerTaskOLoRASEALLoop
     elif loop_type == "lori":
         LoopClass = LoRISEALLoop
+    elif loop_type == "replay":
+        from src.self_edit_loop import ReplayLoRASEALLoop
+        LoopClass = ReplayLoRASEALLoop
     else:
         raise ValueError(
             f"Unknown loop_type '{loop_type}'. "
-            f"Valid options: 'vanilla', 'olora', 'pertask_olora', 'lori'"
+            f"Valid options: 'vanilla', 'olora', 'pertask_olora', 'lori', 'replay'"
         )
 
     loop = LoopClass(config)
