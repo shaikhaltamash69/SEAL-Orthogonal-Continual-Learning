@@ -47,10 +47,11 @@ BROKEN_SELECTION_DATES = {"20260901", "20260902"}
 def get_expected_steps(run_log: dict) -> int:
     """
     Return expected step count based on protocol_version in run_log["config"].
-    Protocol 1 (or absent) -> 19 facts, Protocol 2 -> 15 facts.
+    Protocol 1 (or absent) -> 19 facts
+    Protocol 2 or 3 -> 15 facts
     """
     protocol = run_log.get("config", {}).get("protocol_version", 1)
-    if protocol == 2:
+    if protocol in (2, 3):
         with open(POOL_V2_PATH) as f:
             return len(json.load(f))
     else:
@@ -134,7 +135,7 @@ def main():
     results_dir = Path(args.results_dir)
 
     print(f"[Archive] Protocol 1 pool: {POOL_V1_PATH.name} (19 facts)")
-    print(f"[Archive] Protocol 2 pool: {POOL_V2_PATH.name} (15 facts)")
+    print(f"[Archive] Protocol 2/3 pool: {POOL_V2_PATH.name} (15 facts)")
     print(f"[Archive] Dry-run: {dry_run} (pass --apply to move files)")
     print()
 
