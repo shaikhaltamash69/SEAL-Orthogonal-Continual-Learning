@@ -56,15 +56,18 @@ class StubTokenizer:
 
 
 def build_tiny_random_qwen2():
-    """Tiny random Qwen2: hidden 64, 2 layers, vocab 200."""
-    config = AutoConfig.from_pretrained("Qwen/Qwen2-0.5B")
-    config.hidden_size = 64
-    config.intermediate_size = 256
-    config.num_hidden_layers = 2
-    config.num_attention_heads = 4
-    config.num_key_value_heads = 4
-    config.vocab_size = 200
-    config.max_position_embeddings = 512
+    """Tiny random Qwen2: hidden 64, 2 layers, vocab 200. No network access."""
+    from transformers import Qwen2Config
+    
+    config = Qwen2Config(
+        hidden_size=64,
+        intermediate_size=256,
+        num_hidden_layers=2,
+        num_attention_heads=4,
+        num_key_value_heads=4,
+        vocab_size=200,
+        max_position_embeddings=512,
+    )
     
     model = AutoModelForCausalLM.from_config(config)
     model.eval()
@@ -126,19 +129,25 @@ def test_build_replay_batch_11_passages():
     print(f"✓ 11 rows returned")
     
     # ASSERT 2: Each attention_mask sum equals unpadded token count
+    # Note: This verifies consistency between attention_mask and input_ids padding,
+    # which both derive from pad_token_id. The real test of "no truncation" is that
+    # we get 11 separate sequences, not 1 concatenated one (checked by ASSERT 1 and 3).
     for i, item in enumerate(batch):
         input_ids = item["input_ids"]
         attention_mask = item["attention_mask"]
         labels = item["labels"]
         
-        # Count non-padding tokens (attention_mask sum)
+        # Count attended tokens
         attended_count = attention_mask.sum().item()
         
-        # Count actual tokens (non-pad in input_ids)
+        # Count non-pad tokens in input_ids  
         non_pad_count = (input_ids != tokenizer.pad_token_id).sum().item()
         
         assert attended_count == non_pad_count, \
             f"Row {i}: attention_mask sum ({attended_count}) != non-pad count ({non_pad_count})"
+        
+        # Verify non-pad tokens are reasonable length (not truncated to near-zero)
+        assert non_pad_count >= 20, f"Row {i}: only {non_pad_count} tokens, likely truncated"
         
         # Check EOS is attended
         eos_positions = (input_ids == tokenizer.eos_token_id).nonzero(as_tuple=True)
@@ -146,7 +155,7 @@ def test_build_replay_batch_11_passages():
             eos_pos = eos_positions[1][0].item()
             assert attention_mask[0, eos_pos] == 1, f"Row {i}: EOS not attended"
     
-    print(f"✓ All attention_mask sums equal unpadded token counts")
+    print(f"✓ All attention_mask sums equal unpadded token counts (all >= 20 tokens)")
     
     # ASSERT 3: Every padded position has label -100
     for i, item in enumerate(batch):
@@ -300,13 +309,16 @@ def test_qa_correct_in_run_log(tmp_path):
         },
     ]
     
-    # Mock evaluate_all_facts
-    def mock_evaluate(model, tokenizer, fact_pool, device, eval_match, return_details=False):
-        accuracy = {f["id"]: 0.5 for f in fact_pool}
+    # Mock evaluate_all_facts to accept evaluated_fact_ids and honor it
+    def mock_evaluate(model, tokenizer, fact_pool, evaluated_fact_ids, device, eval_match, return_details=False):
+        # Return only the evaluated facts
+        accuracy = {fid: 0.5 for fid in evaluated_fact_ids}
         if return_details:
             qa_correct = {}
-            for fact in fact_pool:
-                qa_correct[fact["id"]] = [True] * len(fact["qa_pairs"])
+            for fid in evaluated_fact_ids:
+                fact = next((f for f in fact_pool if f["id"] == fid), None)
+                if fact:
+                    qa_correct[fid] = [True] * len(fact["qa_pairs"])
             return accuracy, qa_correct
         return accuracy
     

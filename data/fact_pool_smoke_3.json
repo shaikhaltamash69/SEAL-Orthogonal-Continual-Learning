@@ -1,0 +1,203 @@
+[
+  {
+    "id": "fact_001",
+    "title": "Nobel Prize in Chemistry 2024 — Computational Protein Design & Structure Prediction",
+    "passage": "On October 9, 2024, the Royal Swedish Academy of Sciences awarded the 2024 Nobel Prize in Chemistry jointly to David Baker of the University of Washington 'for computational protein design', and to Demis Hassabis and John M. Jumper of Google DeepMind 'for protein structure prediction'. David Baker succeeded in constructing entirely new kinds of proteins using his software suite Rosetta. Demis Hassabis and John Jumper developed AlphaFold2, an artificial intelligence model that solved a 50-year-old challenge by predicting the complex three-dimensional structure of virtually all known 200 million proteins.",
+    "qa_pairs": [
+      {
+        "question": "Who was awarded the 2024 Nobel Prize in Chemistry for computational protein design?",
+        "answer": "David Baker",
+        "distractors": [
+          "Demis Hassabis",
+          "John Jumper",
+          "Geoffrey Hinton"
+        ]
+      },
+      {
+        "question": "What AI model was developed by Demis Hassabis and John Jumper to predict protein structures?",
+        "answer": "AlphaFold2",
+        "distractors": [
+          "Rosetta",
+          "ESMFold",
+          "ProteinNet"
+        ]
+      },
+      {
+        "question": "What is the name of the software suite developed by David Baker for computational protein design?",
+        "answer": "Rosetta",
+        "answer_aliases": [
+          "Rosetta software suite",
+          "Rosetta suite"
+        ],
+        "distractors": [
+          "AlphaFold2",
+          "PyMOL",
+          "GROMACS"
+        ]
+      },
+      {
+        "question": "Which institution is David Baker affiliated with as a Nobel laureate?",
+        "answer": "University of Washington",
+        "answer_aliases": [
+          "UW",
+          "U of Washington"
+        ],
+        "distractors": [
+          "University of Cambridge",
+          "Stanford University",
+          "MIT"
+        ]
+      },
+      {
+        "question": "According to the Nobel Prize announcement, how many million proteins can AlphaFold2 predict structures for?",
+        "answer": "200 million",
+        "answer_aliases": [
+          "200 million proteins",
+          "virtually all known 200 million proteins"
+        ],
+        "distractors": [
+          "50 million",
+          "500 million",
+          "1 billion"
+        ]
+      }
+    ],
+    "domain": "science",
+    "source_url": "https://www.nobelprize.org/prizes/chemistry/2024/summary/",
+    "date_of_event": "2024-10-09"
+  },
+  {
+    "id": "fact_002",
+    "title": "Nobel Prize in Physics 2024 — Artificial Neural Networks & Machine Learning",
+    "passage": "On October 8, 2024, the Nobel Prize in Physics was awarded to John J. Hopfield of Princeton University and Geoffrey E. Hinton of the University of Toronto 'for foundational discoveries and inventions that enable machine learning with artificial neural networks'. Hopfield created an associative memory network capable of storing and reconstructing images and other types of patterns in data. Geoffrey Hinton invented the Boltzmann machine, which can autonomously find properties in data, laying the foundation for the explosive development of deep neural networks.",
+    "qa_pairs": [
+      {
+        "question": "Which two researchers shared the 2024 Nobel Prize in Physics for foundational neural network research?",
+        "answer": "John J. Hopfield and Geoffrey E. Hinton",
+        "answer_aliases": [
+          "Hopfield and Hinton",
+          "John Hopfield and Geoffrey Hinton"
+        ],
+        "distractors": [
+          "Yann LeCun and Yoshua Bengio",
+          "Demis Hassabis and David Baker",
+          "Victor Ambros and Gary Ruvkun"
+        ]
+      },
+      {
+        "question": "What type of neural architecture did Geoffrey Hinton invent to autonomously find data properties?",
+        "answer": "Boltzmann machine",
+        "distractors": [
+          "Hopfield network",
+          "Transformer network",
+          "Convolutional network"
+        ]
+      },
+      {
+        "question": "What type of network did John J. Hopfield create that can store and reconstruct patterns?",
+        "answer": "Associative memory network",
+        "answer_aliases": [
+          "Hopfield network"
+        ],
+        "distractors": [
+          "Recurrent neural network",
+          "Convolutional network",
+          "Transformer network"
+        ]
+      },
+      {
+        "question": "Which university is Geoffrey Hinton affiliated with according to the Nobel Prize announcement?",
+        "answer": "University of Toronto",
+        "answer_aliases": [
+          "Toronto",
+          "U of Toronto"
+        ],
+        "distractors": [
+          "Princeton University",
+          "MIT",
+          "Stanford University"
+        ]
+      },
+      {
+        "question": "Which university is John J. Hopfield affiliated with?",
+        "answer": "Princeton University",
+        "answer_aliases": [
+          "Princeton"
+        ],
+        "distractors": [
+          "University of Toronto",
+          "Harvard University",
+          "Yale University"
+        ]
+      }
+    ],
+    "domain": "science",
+    "source_url": "https://www.nobelprize.org/prizes/physics/2024/summary/",
+    "date_of_event": "2024-10-08"
+  },
+  {
+    "id": "fact_006",
+    "title": "Nobel Memorial Prize in Economic Sciences 2024 — Institutional Economics",
+    "passage": "On October 14, 2024, Daron Acemoglu, Simon Johnson, and James A. Robinson were awarded the Sveriges Riksbank Prize in Economic Sciences in Memory of Alfred Nobel 'for studies of how institutions are formed and affect prosperity'. Their work demonstrated that societal institutions established during European colonization created a persistent impact on economic development. Extractive institutions impair long-term growth, whereas inclusive institutions that defend rule of law and democracy promote sustained economic prosperity.",
+    "qa_pairs": [
+      {
+        "question": "Which trio of economists won the 2024 Nobel Prize in Economics for studies on societal institutions?",
+        "answer": "Daron Acemoglu, Simon Johnson, and James A. Robinson",
+        "answer_aliases": [
+          "Acemoglu, Johnson, and Robinson"
+        ],
+        "distractors": [
+          "Claudia Goldin",
+          "Ben Bernanke, Douglas Diamond, Philip Dybvig",
+          "David Card, Joshua Angrist, Guido Imbens"
+        ]
+      },
+      {
+        "question": "According to the 2024 Nobel laureates, what type of institutions promote sustained economic growth?",
+        "answer": "Inclusive institutions",
+        "distractors": [
+          "Extractive institutions",
+          "Feudal institutions",
+          "Monopolistic institutions"
+        ]
+      },
+      {
+        "question": "What type of institutions impair long-term economic growth according to the 2024 Economics Nobel laureates?",
+        "answer": "Extractive institutions",
+        "distractors": [
+          "Inclusive institutions",
+          "Democratic institutions",
+          "Judicial institutions"
+        ]
+      },
+      {
+        "question": "What historical process did the 2024 Economics Nobel laureates study regarding institutional formation?",
+        "answer": "European colonization",
+        "answer_aliases": [
+          "Colonization"
+        ],
+        "distractors": [
+          "Industrial Revolution",
+          "World War II",
+          "Cold War"
+        ]
+      },
+      {
+        "question": "What is the full official name of the Economics Nobel Prize awarded in 2024?",
+        "answer": "Sveriges Riksbank Prize in Economic Sciences in Memory of Alfred Nobel",
+        "answer_aliases": [
+          "Nobel Memorial Prize in Economic Sciences",
+          "Economics Nobel Prize"
+        ],
+        "distractors": [
+          "Nobel Prize in Economics",
+          "Alfred Nobel Prize for Economics",
+          "Royal Swedish Prize in Economics"
+        ]
+      }
+    ],
+    "domain": "economics",
+    "source_url": "https://www.nobelprize.org/prizes/economic-sciences/2024/summary/",
+    "date_of_event": "2024-10-14"
+  }
+]
