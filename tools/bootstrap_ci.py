@@ -183,7 +183,7 @@ def main():
     parser = argparse.ArgumentParser(description="Clustered bootstrap confidence intervals for continual learning.")
     parser.add_argument("--config", type=str, default=None, help="Config ID (e.g. C3)")
     parser.add_argument("--diff", type=str, nargs=2, default=None, help="Compute difference between two configs (e.g. --diff C3 C4)")
-    parser.add_argument("--protocol", type=int, default=1, choices=[1, 2, 3], help="Protocol version (default: 1). Protocol 3 uses P2 pool and baseline.")
+    parser.add_argument("--protocol", type=int, default=1, choices=[1, 2, 3, 4], help="Protocol version (default: 1). Protocols 2/3/4 use P2 pool and baseline.")
     parser.add_argument("--split", type=str, choices=["all", "new", "pre"], default="all",
                         help="Fact split to evaluate: all, new (prior acc=0), pre (prior acc>0)")
     parser.add_argument("--n-boot", type=int, default=2000, help="Number of bootstrap resamples (default: 2000)")

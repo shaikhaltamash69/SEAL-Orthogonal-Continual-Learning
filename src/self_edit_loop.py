@@ -837,43 +837,36 @@ class ReplayLoRASEALLoop(SEALSelfEditLoop):
             
             print(f"  Generated {len(synthetic_text)} chars of synthetic data")
             
-            # Prepare replay buffer: concatenate all previous passages
-            replay_text = ""
-            if self.replay_buffer:
-                replay_text = "\n\n".join(self.replay_buffer)
-                print(f"  Replay buffer: {len(self.replay_buffer)} previous facts ({len(replay_text)} chars)")
-            
-            # Combined training text: current + replay
-            if replay_text:
-                combined_text = f"{synthetic_text}\n\n--- REPLAY ---\n\n{replay_text}"
-            else:
-                combined_text = synthetic_text
+            # Prepare replay buffer: current fact only (replay added after eval)
+            current_passage_text = f"Title: {fact['title']}\n\n{current_passage}"
             
             # SFT step with replay
-            self._sft_step_with_replay(combined_text, fact_id, step_num, is_first=(step_num == 0))
+            avg_loss = self._sft_step_with_replay(current_passage_text, fact_id, step_num, is_first=(step_num == 0))
             
-            # Add current passage to replay buffer
-            self.replay_buffer.append(f"Title: {fact['title']}\n\n{current_passage}")
+            # Add current passage to replay buffer AFTER training
+            self.replay_buffer.append(current_passage_text)
             
-            # Evaluate all facts studied so far
+            # Evaluate all facts studied so far WITH DETAILS
             print(f"  Evaluating after step {step_num}...")
-            accuracy_matrix = evaluate_all_facts(
+            accuracy_matrix, qa_correct = evaluate_all_facts(
                 model=self.model,
                 tokenizer=self.tokenizer,
                 fact_pool=[fact_map[fid] for fid in ordered_fact_ids[:step_num+1]],
                 device=self.device,
                 eval_match=self.config.get("eval_match", "contains"),
+                return_details=True,
             )
             
             mean_acc = sum(accuracy_matrix.values()) / len(accuracy_matrix) if accuracy_matrix else 0.0
             
-            # Log step
+            # Log step with qa_correct
             self.logger.log_step(
                 step_num=step_num,
                 fact_id=fact_id,
-                loss={"sft_loss": 0.0, "replay": True},  # Loss not tracked in this simple version
+                loss={"sft_loss": avg_loss, "replay": True},
                 accuracy_matrix=accuracy_matrix,
                 mean_accuracy=mean_acc,
+                qa_correct=qa_correct,
             )
             
             # Print per-fact accuracies
@@ -904,36 +897,89 @@ class ReplayLoRASEALLoop(SEALSelfEditLoop):
     
     def _sft_step_with_replay(self, combined_text: str, fact_id: str, step_num: int, is_first: bool):
         """
-        Standard LoRA SFT on combined text (current + replay).
-        Same as vanilla LoRA, no orthogonality or special treatment.
+        Standard LoRA SFT with replay.
+        Trains on current passage + ALL previous passages as separate sequences (not concatenated).
+        Each passage is tokenized separately within max_length, so no truncation occurs.
+        Uses same optimizer settings as vanilla C2: weight_decay 0.01, grad clip 1.0.
+        Masks padding labels with -100.
         """
         self.model.train()
         
-        # Tokenize combined text
-        inputs = self.tokenizer(
-            combined_text,
-            return_tensors="pt",
-            truncation=True,
-            max_length=self.config.get("max_length", 512),
-            padding="max_length",
-        ).to(self.device)
+        # Prepare passages list: current + all previous
+        passages = [combined_text] + self.replay_buffer
         
-        # Setup optimizer
-        optimizer = AdamW(self.model.parameters(), lr=self.config.get("lr", 1e-3))
+        # Tokenize each passage separately (no concatenation)
+        all_inputs = []
+        max_len = self.config.get("max_length", 512)
+        
+        for passage in passages:
+            inputs = self.tokenizer(
+                passage,
+                return_tensors="pt",
+                truncation=True,
+                max_length=max_len,
+                padding="max_length",
+            )
+            # Mask padding tokens in labels
+            labels = inputs["input_ids"].clone()
+            labels[labels == self.tokenizer.pad_token_id] = -100
+            
+            all_inputs.append({
+                "input_ids": inputs["input_ids"],
+                "attention_mask": inputs["attention_mask"],
+                "labels": labels,
+            })
+        
+        # Setup optimizer with same settings as vanilla C2
+        optimizer = AdamW(
+            self.model.parameters(),
+            lr=self.config.get("lr", 1e-3),
+            weight_decay=0.01,
+        )
         
         # Training loop
         num_epochs = self.config.get("sft_epochs", 10)
+        total_loss = 0.0
+        num_batches = 0
         
         for epoch in range(num_epochs):
-            optimizer.zero_grad()
-            outputs = self.model(**inputs, labels=inputs["input_ids"])
-            loss = outputs.loss
-            loss.backward()
-            optimizer.step()
+            epoch_loss = 0.0
+            
+            # Train on each passage in the batch
+            for batch in all_inputs:
+                optimizer.zero_grad()
+                
+                # Move to device
+                input_ids = batch["input_ids"].to(self.device)
+                attention_mask = batch["attention_mask"].to(self.device)
+                labels = batch["labels"].to(self.device)
+                
+                outputs = self.model(
+                    input_ids=input_ids,
+                    attention_mask=attention_mask,
+                    labels=labels,
+                )
+                loss = outputs.loss
+                loss.backward()
+                
+                # Gradient clipping (same as C2)
+                torch.nn.utils.clip_grad_norm_(self.model.parameters(), 1.0)
+                
+                optimizer.step()
+                
+                epoch_loss += loss.item()
+                num_batches += 1
+            
+            total_loss += epoch_loss
+        
+        avg_loss = total_loss / num_batches if num_batches > 0 else 0.0
         
         # Print summary
         if is_first:
             trainable_params = sum(p.numel() for p in self.model.parameters() if p.requires_grad)
             print(f"  Trainable params: {trainable_params:,}")
         
-        print(f"  Replay LoRA: trained on current + {len(self.replay_buffer)} previous facts")
+        print(f"  Replay LoRA: trained on {len(passages)} passages ({len(all_inputs)} sequences)")
+        print(f"  Average SFT loss: {avg_loss:.4f}")
+        
+        return avg_loss
