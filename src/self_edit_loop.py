@@ -86,6 +86,118 @@ class SEALSelfEditLoop:
     #  Self-edit step: passage -> synthetic data -> LoRA SFT -> eval        #
     # ------------------------------------------------------------------ #
 
+    def _self_edit_generate(self, passage: str, title: str) -> dict:
+        """
+        SEAL self-edit generation: model writes implications/facts from passage.
+        
+        Returns dict with:
+          - raw_text: the generated text (before any fallback or inclusion)
+          - fallback: bool, true if fallback was triggered
+          - fallback_reason: str or None
+          - new_tokens: int, number of tokens generated
+          - hit_limit: bool, true if generation hit max_new_tokens
+          - include_passage: bool, config setting
+          - prompt_hash: str, sha256 of prompt
+          - train_truncated: bool, true if training text was truncated
+          - training_text: str, final text to train on
+        """
+        import hashlib
+        
+        # Read config parameters
+        max_new_tokens = self.config.get("self_edit_max_new_tokens", 256)
+        include_passage = self.config.get("self_edit_include_passage", False)
+        min_chars = self.config.get("self_edit_min_chars", 20)
+        
+        # Build prompt (never includes qa_pairs)
+        prompt = (
+            f"Read the passage below. Write a list of implications and facts that follow from it, "
+            f"as short standalone statements. Each statement must be fully understandable on its own "
+            f"(name the subject explicitly; no pronouns like 'it' or 'this' referring to the passage). "
+            f"Write one statement per line, starting with '- '.\n\n"
+            f"Title: {title}\n"
+            f"Passage: {passage}"
+        )
+        
+        # Compute prompt hash
+        prompt_hash = hashlib.sha256(prompt.encode('utf-8')).hexdigest()
+        
+        # Apply chat template if available
+        if hasattr(self.tokenizer, 'chat_template') and self.tokenizer.chat_template is not None:
+            messages = [{"role": "user", "content": prompt}]
+            formatted_prompt = self.tokenizer.apply_chat_template(
+                messages, tokenize=False, add_generation_prompt=True
+            )
+        else:
+            formatted_prompt = prompt
+        
+        # Tokenize
+        inputs = self.tokenizer(
+            formatted_prompt, return_tensors="pt", truncation=True, max_length=1024
+        ).to(self.device)
+        
+        # Store original state
+        was_training = self.model.training
+        self.model.eval()
+        
+        # Generate with greedy decoding
+        with torch.no_grad():
+            outputs = self.model.generate(
+                **inputs,
+                max_new_tokens=max_new_tokens,
+                do_sample=False,  # greedy
+                repetition_penalty=1.0,
+                temperature=None,
+                top_p=None,
+                top_k=None,
+                pad_token_id=self.tokenizer.eos_token_id,
+            )
+        
+        # Restore model state
+        if was_training:
+            self.model.train()
+        
+        # Decode generated tokens only
+        generated_ids = outputs[0][inputs["input_ids"].shape[1]:]
+        raw_text = self.tokenizer.decode(generated_ids, skip_special_tokens=True).strip()
+        
+        # Count new tokens and check if hit limit
+        new_tokens = len(generated_ids)
+        hit_limit = (new_tokens >= max_new_tokens)
+        
+        # Check fallback condition
+        fallback = False
+        fallback_reason = None
+        training_text = raw_text
+        
+        if len(raw_text) < min_chars:
+            fallback = True
+            if len(raw_text) == 0:
+                fallback_reason = "empty_generation"
+            else:
+                fallback_reason = f"below_min_chars_{min_chars}"
+            training_text = f"Title: {title}\n\n{passage}"
+        
+        # Apply include_passage if requested and not in fallback
+        if include_passage and not fallback:
+            training_text = f"Title: {title}\n\n{passage}\n\n{raw_text}"
+        
+        # Check if training text will be truncated during tokenization
+        max_length = self.config.get("max_length", 512)
+        training_tokens = self.tokenizer(training_text, truncation=False)["input_ids"]
+        train_truncated = len(training_tokens) > max_length
+        
+        return {
+            "raw_text": raw_text,
+            "fallback": fallback,
+            "fallback_reason": fallback_reason,
+            "new_tokens": new_tokens,
+            "hit_limit": hit_limit,
+            "include_passage": include_passage,
+            "prompt_hash": prompt_hash,
+            "train_truncated": train_truncated,
+            "training_text": training_text,
+        }
+
     def generate_synthetic_data(self, passage: str, title: str) -> str:
         """
         Step 1 of SEAL: build training text from the passage.
@@ -94,6 +206,7 @@ class SEALSelfEditLoop:
           'model'         — current v1 behaviour: model generates Q&A pairs from passage.
           'passage'       — train directly on the raw passage text (no generation).
           'model+passage' — concatenate the raw passage then model-generated Q&A.
+          'self_edit'     — SEAL self-generated text: model writes implications/facts from passage.
 
         LEAKAGE GUARD: the generation prompt is built from `passage` and `title` only.
         The held-out `qa_pairs` are never passed in here.
@@ -103,6 +216,22 @@ class SEALSelfEditLoop:
         if mode == "passage":
             # No model generation — use raw passage as training text.
             return f"Title: {title}\n\n{passage}"
+        
+        if mode == "self_edit":
+            # SEAL self-edit: model generates training text from passage
+            result = self._self_edit_generate(passage, title)
+            # Store metadata for logging (accessed by caller via last_self_edit_meta)
+            self.last_self_edit_meta = {
+                "self_edit_raw": result["raw_text"],
+                "self_edit_fallback": result["fallback"],
+                "self_edit_fallback_reason": result["fallback_reason"],
+                "self_edit_new_tokens": result["new_tokens"],
+                "self_edit_hit_limit": result["hit_limit"],
+                "self_edit_include_passage": result["include_passage"],
+                "self_edit_prompt_hash": result["prompt_hash"],
+                "self_edit_train_truncated": result["train_truncated"],
+            }
+            return result["training_text"]
 
         # Build model-generation prompt (passage+title only, never qa_pairs)
         prompt = (
@@ -150,6 +279,13 @@ class SEALSelfEditLoop:
         # 1. Generate synthetic training data
         synthetic_data = self.generate_synthetic_data(fact["passage"], fact["title"])
         self.logger.log_synthetic_data(step_num, fact["id"], synthetic_data)
+        
+        # Log self_edit metadata if available
+        if hasattr(self, "last_self_edit_meta") and self.last_self_edit_meta is not None:
+            meta = self.last_self_edit_meta
+            self.logger.log_step_metadata(step_num, fact["id"], meta)
+            self.last_self_edit_meta = None  # Clear after logging
+        
         print(f"  Generated {len(synthetic_data)} chars of synthetic data")
 
         # 2. SFT step (overridden in subclasses)
@@ -827,24 +963,26 @@ class ReplayLoRASEALLoop(SEALSelfEditLoop):
             print("-" * 60)
             
             # Generate synthetic data for current fact
-            current_passage = fact["passage"]
-            synthetic_mode = self.config.get("synthetic_mode", "passage")
+            synthetic_text = self.generate_synthetic_data(fact["passage"], fact["title"])
+            self.logger.log_synthetic_data(step_num, fact_id, synthetic_text)
             
-            if synthetic_mode == "passage":
-                synthetic_text = f"Title: {fact['title']}\n\n{current_passage}"
-            else:
-                raise ValueError(f"Unsupported synthetic_mode: {synthetic_mode}")
+            # Log self_edit metadata if available
+            if hasattr(self, "last_self_edit_meta") and self.last_self_edit_meta is not None:
+                meta = self.last_self_edit_meta
+                self.logger.log_step_metadata(step_num, fact_id, meta)
+                self.last_self_edit_meta = None  # Clear after logging
             
             print(f"  Generated {len(synthetic_text)} chars of synthetic data")
             
             # Prepare replay buffer: current fact only (replay added after eval)
-            current_passage_text = f"Title: {fact['title']}\n\n{current_passage}"
+            # Note: for passage mode, synthetic_text is already formatted with Title
+            # For self_edit mode, synthetic_text is the generated text (or fallback)
             
             # SFT step with replay
-            avg_loss = self._sft_step_with_replay(current_passage_text, fact_id, step_num, is_first=(step_num == 0))
+            avg_loss = self._sft_step_with_replay(synthetic_text, fact_id, step_num, is_first=(step_num == 0))
             
-            # Add current passage to replay buffer AFTER training
-            self.replay_buffer.append(current_passage_text)
+            # Add training text to replay buffer AFTER training
+            self.replay_buffer.append(synthetic_text)
             
             # Evaluate all facts studied so far WITH DETAILS
             print(f"  Evaluating after step {step_num}...")
