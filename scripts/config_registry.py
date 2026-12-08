@@ -162,11 +162,25 @@ CONFIGS_V3 = {
 }
 
 # ---------------------------------------------------------------------------
+# Protocol 4 configs (v4 experiments — replay baseline)
+# ---------------------------------------------------------------------------
+CONFIGS_V4 = {
+    "C11": {
+        "label": "C11 Replay Baseline",
+        "config_file": ROOT / "configs" / "v2" / "config_c11_replay.json",
+        "loop_type": "replay",
+        "curriculum": "planned",
+        "protocol": 4,
+    },
+}
+
+# ---------------------------------------------------------------------------
 # All seeds used in multi-seed runs
 # ---------------------------------------------------------------------------
 SEEDS_V1 = [42, 7, 123]
 SEEDS_V2 = [42, 7, 123]
 SEEDS_V3 = [42, 7, 123]
+SEEDS_V4 = [42, 7, 123]
 
 # ---------------------------------------------------------------------------
 # Folder prefix -> config id mapping (for auto-detecting runs)
@@ -187,6 +201,8 @@ FOLDER_PREFIX_TO_CONFIG = {
     "C4b_olora_selfgen_pertask": "C4b",
     "C7b_olora_random_pertask": "C7b",
     "C8b_olora_dispersed_pertask": "C8b",
+    # Protocol 4 (replay)
+    "C11_replay": "C11",
 }
 
 
@@ -207,7 +223,5 @@ def all_configs(protocol: int = 1) -> dict:
     elif protocol == 3:
         return CONFIGS_V3
     elif protocol == 4:
-        # Protocol 4 (replay): Use empty registry for now (configs TBD)
-        # Compile_results will only process runs found in results/
-        return {}
+        return CONFIGS_V4
     raise ValueError(f"Unknown protocol: {protocol}")

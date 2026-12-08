@@ -118,17 +118,20 @@ def fallback_rate(log: dict) -> float | None:
     return n_fallback / len(choices)
 
 
-def scan_results(protocol: int, pool_size: int) -> dict[str, dict[int, dict]]:
+def scan_results(protocol: int, pool_size: int, results_dir: Path = None) -> dict[str, dict[int, dict]]:
     """
     Scan results/ and return {config_id: {seed: {run_id, acc, fallback_rate, metrics}}}.
     Only includes complete, valid runs for the requested protocol.
     Warns when multiple complete runs exist for a (config, seed) and takes latest.
     Computes WP4 metrics (learned, final, forgetting) for all, new, and pre-known facts.
     """
+    if results_dir is None:
+        results_dir = RESULTS_DIR
+    
     baseline = load_baseline(protocol)
     found: dict[str, dict[int, list]] = {}
 
-    for entry in RESULTS_DIR.iterdir():
+    for entry in results_dir.iterdir():
         if not entry.is_dir() or entry.name == "archive":
             continue
         run_id = entry.name
@@ -252,7 +255,14 @@ def main():
         "--allow-high-fallback", action="store_true",
         help="Do not exit non-zero when fallback rate > 0.2 for self-gen runs.",
     )
+    parser.add_argument(
+        "--results-dir", type=str, default=None,
+        help="Results directory to scan (default: ROOT/results)",
+    )
     args = parser.parse_args()
+
+    # Set results directory
+    results_dir = Path(args.results_dir) if args.results_dir else RESULTS_DIR
 
     pool_size = load_pool_size(args.protocol)
     questions_per_fact = load_questions_per_fact(args.protocol)
@@ -285,7 +295,7 @@ def main():
         base_acc_all = base_acc_new = base_acc_pre = None
 
     # Scan results
-    found = scan_results(args.protocol, pool_size)
+    found = scan_results(args.protocol, pool_size, results_dir)
     exit_code = 0
 
     # ── Check completeness ────────────────────────────────────────────────────
@@ -534,7 +544,7 @@ def main():
             "pre": base_acc_pre,
         }
     # Save protocol-specific summary
-    out_path_protocol = RESULTS_DIR / f"final_results_summary_p{args.protocol}.json"
+    out_path_protocol = results_dir / f"results_summary_p{args.protocol}.json"
     with open(out_path_protocol, "w") as f:
         json.dump(out, f, indent=2)
     print(f"\n  Saved: {out_path_protocol}")

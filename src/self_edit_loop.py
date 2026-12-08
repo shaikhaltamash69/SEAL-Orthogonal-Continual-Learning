@@ -759,7 +759,7 @@ class ReplayLoRASEALLoop(SEALSelfEditLoop):
     (without orthogonality or per-task adapters) can reduce forgetting.
     """
     
-    CONFIG_NAME = "C9_replay"
+    CONFIG_NAME = "C11_replay"
     
     def __init__(self, config: dict):
         super().__init__(config)
