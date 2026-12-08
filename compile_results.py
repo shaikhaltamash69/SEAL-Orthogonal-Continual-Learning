@@ -533,10 +533,11 @@ def main():
             "new": base_acc_new,
             "pre": base_acc_pre,
         }
-    out_path = RESULTS_DIR / "final_results_summary.json"
-    with open(out_path, "w") as f:
+    # Save protocol-specific summary
+    out_path_protocol = RESULTS_DIR / f"final_results_summary_p{args.protocol}.json"
+    with open(out_path_protocol, "w") as f:
         json.dump(out, f, indent=2)
-    print(f"\n  Saved: {out_path}")
+    print(f"\n  Saved: {out_path_protocol}")
 
     sys.exit(exit_code)
 

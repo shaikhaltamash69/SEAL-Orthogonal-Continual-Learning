@@ -40,11 +40,11 @@ This repository systematically quantifies the **Curriculum Transfer Gap (CTG)**:
 - **C3b vs C8b (dispersed)**: +5.33pp, CI [-4.89, +16.44], not significant
 
 **Penalty Effect** (orthogonality lambda=0.1 vs lambda=0):
-- **C3b vs C3b0**: +15.11pp, CI [+7.11, +23.11], **SIGNIFICANT**
+- **C3b vs C3b0**: +15.11pp, CI [+7.11, +23.11], bootstrap CI excludes 0 (n=3 seeds per arm, pilot)
 - Penalty reduces adapter overlap 19.6× (0.00124 vs 0.02418)
 - Every lambda=0.1 run beats every lambda=0 run
 
-**Conclusion**: With n=3 seeds (underpowered pilot), no detectable curriculum effect. Orthogonality penalty has strong, significant effect on retention (+15.11pp mean, CI excludes 0).
+**Conclusion**: With n=3 seeds (underpowered pilot), no detectable curriculum effect. Orthogonality penalty: bootstrap CI excludes 0 (+15.11pp mean, n=3 seeds per arm, pilot).
 
 ---
 

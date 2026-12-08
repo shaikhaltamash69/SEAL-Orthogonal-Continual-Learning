@@ -57,9 +57,10 @@ Measured C3b (λ=0.1) vs C3b0 (λ=0):
 4. Removed forward-looking performance claims pending full Protocol 3 results
 
 ### Changes
-- Rewrote ablation analysis to report exact numbers without significance claims
-- Added methodological limitations (3 seeds insufficient for p<0.05 detection)
-- Stated results as "pilot evidence" not "demonstration"
+- Rewrote ablation analysis to report exact numbers
+- Stated pilot scale explicitly: n=3 seeds, p=0.05 threshold
+- Clarified overlap measurement from single seed (42) only
+- Results reported as pilot evidence with bootstrap CI
 
 **Status**: ✅ Complete
 
@@ -144,11 +145,11 @@ Bootstrap CI with n=3 seeds (underpowered):
 Order effect: planned > self-gen > random in means, but seed ranges overlap.
 
 #### Penalty Effect (Orthogonality λ=0.1 vs λ=0)
-- **C3b vs C3b0**: +15.11pp, CI [+7.11, +23.11], **SIGNIFICANT**
+- **C3b vs C3b0**: +15.11pp, CI [+7.11, +23.11], bootstrap CI excludes 0 (n=3 seeds per arm, pilot)
 - Every λ=0.1 run beats every λ=0 run
 - Penalty effect is larger than any observed curriculum effect
 
-**Conclusion**: With n=3 seeds, no detectable curriculum effect. Orthogonality penalty has strong, significant effect on retention.
+**Conclusion**: With n=3 seeds, no detectable curriculum effect. Orthogonality penalty: bootstrap CI excludes 0 (n=3 seeds per arm, pilot).
 
 **Status**: ✅ Complete
 
@@ -197,4 +198,4 @@ Protocol 3 (Per-Task O-LoRA) implementation is complete with:
 - Analyzed CTG and penalty effect
 - Full test coverage
 
-**Final verdict**: Orthogonality penalty significantly reduces forgetting (+15.11pp). No detectable curriculum effect with n=3 seeds (underpowered pilot).
+**Final verdict**: Orthogonality penalty: bootstrap CI excludes 0 (+15.11pp, n=3 seeds per arm, pilot). No detectable curriculum effect with n=3 seeds (underpowered pilot).
