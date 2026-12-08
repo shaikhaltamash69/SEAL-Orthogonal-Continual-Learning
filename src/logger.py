@@ -55,6 +55,14 @@ class RunLogger:
         step["synthetic_data"] = synthetic_text
         self._flush()
 
+    def log_step_metadata(self, step_num: int, fact_id: str, metadata: dict):
+        """Log step-specific metadata (e.g., self_edit generation details)."""
+        step = self._step(step_num)
+        if "metadata" not in step:
+            step["metadata"] = {}
+        step["metadata"].update(metadata)
+        self._flush()
+
     def log_sft_loss(self, step_num: int, fact_id: str, loss_info: dict):
         """
         loss_info for vanilla LoRA: {"sft_loss": float}
