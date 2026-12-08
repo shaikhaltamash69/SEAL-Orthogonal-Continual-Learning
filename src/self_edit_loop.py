@@ -851,7 +851,8 @@ class ReplayLoRASEALLoop(SEALSelfEditLoop):
             accuracy_matrix, qa_correct = evaluate_all_facts(
                 model=self.model,
                 tokenizer=self.tokenizer,
-                fact_pool=[fact_map[fid] for fid in ordered_fact_ids[:step_num+1]],
+                fact_pool=fact_pool,
+                evaluated_fact_ids=ordered_fact_ids[:step_num+1],
                 device=self.device,
                 eval_match=self.config.get("eval_match", "contains"),
                 return_details=True,
@@ -883,6 +884,7 @@ class ReplayLoRASEALLoop(SEALSelfEditLoop):
             model=self.model,
             tokenizer=self.tokenizer,
             fact_pool=fact_pool,
+            evaluated_fact_ids=ordered_fact_ids,
             device=self.device,
             eval_match=self.config.get("eval_match", "contains"),
         )
