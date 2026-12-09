@@ -1,33 +1,22 @@
 {
-  "model_name": "Qwen/Qwen2.5-1.5B-Instruct",
   "protocol_version": 5,
   "config_name": "C12_self_edit_smoke",
-  
-  "fact_pool_path": "data/fact_pool_original_19.json",
-  "num_facts": 3,
-  "baseline_path": "data/baseline_accuracy_qwen_qwen2.5_1.5b_instruct.json",
-  
-  "synthetic_mode": "self_edit",
-  "self_edit_max_new_tokens": 256,
-  "self_edit_include_passage": false,
-  "self_edit_min_chars": 20,
-  
+  "description": "Self-edit smoke test: replay loop, 3 facts, synthetic_mode self_edit",
+  "loop_type": "replay",
   "curriculum": "planned",
-  "order_seed": 7,
-  
+  "eval_match": "strict",
+  "synthetic_mode": "self_edit",
+  "learning_gate": false,
+  "model_name": "Qwen/Qwen2.5-1.5B-Instruct",
   "lora_r": 16,
   "lora_alpha": 32,
-  "lora_dropout": 0.1,
-  "lora_target_modules": ["q_proj", "k_proj", "v_proj", "o_proj"],
-  
-  "sft_epochs": 10,
   "lr": 0.001,
+  "sft_epochs": 10,
   "max_length": 512,
-  "per_device_train_batch_size": 4,
-  "gradient_accumulation_steps": 1,
-  
-  "save_checkpoints": true,
-  "checkpoint_interval": 5,
-  
-  "eval_match": "strict"
+  "results_dir": "results/",
+  "fact_pool_path": "data/fact_pool_smoke_3.json",
+  "baseline_accuracy_path": "data/baseline_accuracy_qwen_qwen2.5_1.5b_instruct.json",
+  "self_edit_max_new_tokens": 256,
+  "self_edit_include_passage": false,
+  "self_edit_min_chars": 20
 }

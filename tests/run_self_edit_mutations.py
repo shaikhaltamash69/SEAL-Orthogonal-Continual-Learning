@@ -1,195 +1,107 @@
-#!/usr/bin/env python3
 """
-Mutation tests for self_edit synthetic_mode implementation.
+tests/run_self_edit_mutations.py
 
-This script runs 8 mutations to verify that the behavior tests catch incorrect implementations:
-1. Use qa_pairs in prompt
-2. Use do_sample=True (sampling instead of greedy)
-3. Remove fallback logic
-4. Train on passage instead of generated
-5. Default include_passage=True
-6. Remove self_edit_raw logging
-7. Use max_new_tokens=128 instead of 256
-8. Remove repetition_penalty override
+Real mutation check. Works in a TEMPORARY COPY of the repo (the real tree is never edited).
+1. baseline: the behaviour tests must be fully green, otherwise abort.
+2. each mutation edits src/self_edit_loop.py in the copy; at least one test that is green
+   on the baseline must fail. Prints the failing test names per mutation.
+Exit code 0 only if baseline is green and every mutation is killed.
 
-Each mutation should cause at least one behavior test to fail.
+Usage: python tests/run_self_edit_mutations.py
 """
-
-import sys
-import subprocess
-import tempfile
+import re
 import shutil
+import subprocess
+import sys
+import tempfile
 from pathlib import Path
 
+ROOT = Path(__file__).resolve().parents[1]
+TARGET = "src/self_edit_loop.py"
+TESTS = "tests/test_self_edit_behavior.py"
 
-def run_tests():
-    """Run behavior tests and return True if all pass"""
-    result = subprocess.run(
-        ["python", "-m", "pytest", "tests/test_self_edit_behavior.py", "-v"],
-        capture_output=True,
-        text=True,
-    )
-    return result.returncode == 0
+CALL = 'self.generate_synthetic_data(fact["passage"], fact["title"])'
+
+# (name, old, new, expected_occurrences)
+# NOTE: removing the temperature/top_p/top_k=None overrides is an EQUIVALENT mutant: with
+# do_sample=False transformers ignores them, so no behaviour can differ. repetition_penalty
+# is different (it changes greedy output) and is covered by M8.
+MUTATIONS = [
+    ("M1 qa_pairs leaked into the prompt", CALL,
+     'self.generate_synthetic_data(fact["passage"] + " " + str(fact["qa_pairs"]), fact["title"])', 2),
+    ("M2 do_sample=True", "do_sample=False,  # greedy", "do_sample=True,", 1),
+    ("M3 fallback removed", "if len(raw_text) < min_chars:", "if False:", 1),
+    ("M4 SFT trains on passage, not generated text",
+     'return result["training_text"]', 'return f"Title: {title}\\n\\n{passage}"', 1),
+    ("M5 include_passage default True",
+     'self.config.get("self_edit_include_passage", False)',
+     'self.config.get("self_edit_include_passage", True)', 1),
+    ("M6 self_edit_raw not logged", '"self_edit_raw": result["raw_text"],',
+     '"self_edit_raw": "",', 1),
+    ("M7 default max_new_tokens 128",
+     'self.config.get("self_edit_max_new_tokens", 256)',
+     'self.config.get("self_edit_max_new_tokens", 128)', 1),
+    ("M8 repetition_penalty override removed", "repetition_penalty=1.0,\n", "", 1),
+    ("M10 replay buffer stores passage, not training text",
+     "self.replay_buffer.append(synthetic_text)",
+     "self.replay_buffer.append(f\"Title: {fact['title']}\\n\\n{fact['passage']}\")", 1),
+    ("M11 hit_limit uses > instead of >=", "hit_limit = (new_tokens >= max_new_tokens)",
+     "hit_limit = (new_tokens > max_new_tokens)", 1),
+    ("M12 train mode not restored", "if was_training:", "if False:", 1),
+    ("M13 chat template ignored", "if hasattr(self.tokenizer, 'chat_template') and self.tokenizer.chat_template is not None:",
+     "if False:", 1),
+    ("M14 fallback threshold off by one", "if len(raw_text) < min_chars:",
+     "if len(raw_text) <= min_chars:", 1),
+    ("M15 replay loop ignores self_edit (always passage)",
+     CALL, 'f"Title: {fact[\'title\']}\\n\\n{fact[\'passage\']}"', 2),
+]
 
 
-def apply_mutation(mutation_id, source_file):
-    """Apply a mutation to the source file"""
-    with open(source_file, 'r') as f:
-        content = f.read()
-    
-    original_content = content
-    
-    if mutation_id == 1:
-        # Mutation 1: Add qa_pairs to prompt
-        content = content.replace(
-            'f"Title: {title}\\n"',
-            'f"Title: {title}\\nQA: {qa_pairs}\\n"'
-        )
-    elif mutation_id == 2:
-        # Mutation 2: Use sampling instead of greedy
-        content = content.replace(
-            'do_sample=False,  # greedy',
-            'do_sample=True,  # MUTATED: sampling'
-        )
-    elif mutation_id == 3:
-        # Mutation 3: Remove fallback logic
-        content = content.replace(
-            'if len(raw_text) < min_chars:',
-            'if False:  # MUTATED: no fallback'
-        )
-    elif mutation_id == 4:
-        # Mutation 4: Train on passage instead of generated
-        content = content.replace(
-            'training_text = raw_text',
-            'training_text = f"Title: {title}\\n\\n{passage}"  # MUTATED: use passage'
-        )
-    elif mutation_id == 5:
-        # Mutation 5: Default include_passage=True
-        content = content.replace(
-            'include_passage = self.config.get("self_edit_include_passage", False)',
-            'include_passage = self.config.get("self_edit_include_passage", True)  # MUTATED: default True'
-        )
-    elif mutation_id == 6:
-        # Mutation 6: Remove self_edit_raw from metadata
-        content = content.replace(
-            '"self_edit_raw": result["raw_text"],',
-            '# MUTATED: removed self_edit_raw'
-        )
-    elif mutation_id == 7:
-        # Mutation 7: Use 128 tokens instead of 256
-        content = content.replace(
-            'max_new_tokens = self.config.get("self_edit_max_new_tokens", 256)',
-            'max_new_tokens = self.config.get("self_edit_max_new_tokens", 128)  # MUTATED: 128'
-        )
-    elif mutation_id == 8:
-        # Mutation 8: Remove repetition_penalty override
-        content = content.replace(
-            'repetition_penalty=1.0,',
-            '# MUTATED: removed repetition_penalty'
-        )
-    
-    if content == original_content:
-        print(f"WARNING: Mutation {mutation_id} did not change the file!")
-        return False
-    
-    with open(source_file, 'w') as f:
-        f.write(content)
-    
-    return True
+def run_pytest(cwd, extra=()):
+    p = subprocess.run([sys.executable, "-m", "pytest", TESTS, "-q", "--tb=no", "-rf", *extra],
+                       cwd=cwd, capture_output=True, text=True)
+    failed = re.findall(r"^FAILED\s+\S+::(\S+)", p.stdout, flags=re.M)
+    return p.returncode, failed, p.stdout
 
 
 def main():
-    source_file = Path("src/self_edit_loop.py")
-    
-    if not source_file.exists():
-        print(f"ERROR: {source_file} not found")
+    work = Path(tempfile.mkdtemp(prefix="selfedit_mut_"))
+    copy = work / "repo"
+    shutil.copytree(ROOT, copy, ignore=shutil.ignore_patterns(".git", "results", "__pycache__",
+                                                               ".pytest_cache"))
+    (copy / "results").mkdir(exist_ok=True)
+    original = (copy / TARGET).read_text(encoding="utf-8")
+
+    code, failed, out = run_pytest(copy)
+    print("BASELINE:", out.strip().splitlines()[-1])
+    if code != 0:
+        print("ABORT: baseline is not green.\n", out)
+        shutil.rmtree(work, ignore_errors=True)
+        return 2
+
+    survived = []
+    for name, old, new, n in MUTATIONS:
+        count = original.count(old)
+        if count != n:
+            print(f"[BAD MUTATION] {name}: pattern found {count}x, expected {n}x")
+            survived.append(name + " (pattern mismatch)")
+            continue
+        (copy / TARGET).write_text(original.replace(old, new), encoding="utf-8")
+        code, failed, _ = run_pytest(copy)
+        if code == 0:
+            print(f"[SURVIVED] {name}")
+            survived.append(name)
+        else:
+            print(f"[KILLED]   {name}  <- {', '.join(failed[:4])}{' ...' if len(failed) > 4 else ''}")
+    (copy / TARGET).write_text(original, encoding="utf-8")
+    shutil.rmtree(work, ignore_errors=True)
+
+    print()
+    if survived:
+        print("MUTATIONS NOT KILLED:", survived)
         return 1
-    
-    # Baseline: run tests with original code
-    print("=" * 70)
-    print("BASELINE: Running tests with original code")
-    print("=" * 70)
-    baseline_pass = run_tests()
-    
-    if not baseline_pass:
-        print("\nERROR: Baseline tests failed! Fix tests before running mutations.")
-        return 1
-    
-    print("\n[PASS] Baseline tests PASSED\n")
-    
-    # Backup original file
-    backup_file = source_file.with_suffix('.py.backup')
-    shutil.copy(source_file, backup_file)
-    
-    mutations = [
-        (1, "Add qa_pairs to prompt"),
-        (2, "Use do_sample=True (sampling)"),
-        (3, "Remove fallback logic"),
-        (4, "Train on passage instead of generated"),
-        (5, "Default include_passage=True"),
-        (6, "Remove self_edit_raw logging"),
-        (7, "Use max_new_tokens=128"),
-        (8, "Remove repetition_penalty override"),
-    ]
-    
-    results = []
-    
-    try:
-        for mutation_id, description in mutations:
-            print("=" * 70)
-            print(f"MUTATION {mutation_id}: {description}")
-            print("=" * 70)
-            
-            # Restore original
-            shutil.copy(backup_file, source_file)
-            
-            # Apply mutation
-            if not apply_mutation(mutation_id, source_file):
-                print(f"SKIPPED: Mutation {mutation_id} did not apply")
-                results.append((mutation_id, description, "SKIP"))
-                continue
-            
-            # Run tests
-            mutation_pass = run_tests()
-            
-            if mutation_pass:
-                print(f"\n[SURVIVED] MUTATION {mutation_id} SURVIVED (tests still pass - BAD)")
-                results.append((mutation_id, description, "SURVIVED"))
-            else:
-                print(f"\n[KILLED] MUTATION {mutation_id} KILLED (tests failed - GOOD)")
-                results.append((mutation_id, description, "KILLED"))
-        
-    finally:
-        # Restore original
-        shutil.copy(backup_file, source_file)
-        backup_file.unlink()
-    
-    # Summary
-    print("\n" + "=" * 70)
-    print("MUTATION TEST SUMMARY")
-    print("=" * 70)
-    
-    killed = sum(1 for r in results if r[2] == "KILLED")
-    survived = sum(1 for r in results if r[2] == "SURVIVED")
-    skipped = sum(1 for r in results if r[2] == "SKIP")
-    
-    for mutation_id, description, result in results:
-        status_symbol = "[KILL]" if result == "KILLED" else ("[SURV]" if result == "SURVIVED" else "[SKIP]")
-        print(f"{status_symbol} Mutation {mutation_id}: {description} -> {result}")
-    
-    print(f"\nKilled: {killed}/{len(mutations)}")
-    print(f"Survived: {survived}/{len(mutations)}")
-    print(f"Skipped: {skipped}/{len(mutations)}")
-    
-    if survived > 0:
-        print("\n[FAIL] Some mutations survived")
-        return 1
-    elif skipped > 0:
-        print("\n[WARNING] Some mutations were skipped")
-        return 1
-    else:
-        print("\n[SUCCESS] All mutations killed")
-        return 0
+    print(f"ALL {len(MUTATIONS)} MUTATIONS KILLED (baseline green)")
+    return 0
 
 
 if __name__ == "__main__":
