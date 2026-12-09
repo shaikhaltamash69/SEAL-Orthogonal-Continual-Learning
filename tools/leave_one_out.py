@@ -1,162 +1,301 @@
 """
 tools/leave_one_out.py
 
-Leave-one-out validation analysis for per-task adapter runs.
+Leave-one-out validation: For each adapter k, drop it from the forward pass and re-evaluate all facts.
 
-For each fact t in a completed per-task run:
-1. Load the model at checkpoint_step_(t-1) (before learning fact t)
-2. Temporarily add adapter t (trained)
-3. Evaluate accuracy on all facts
-4. Compare to the actual run's accuracy at step t
-
-This measures whether adapter t's learned knowledge can transfer back
-to earlier facts, testing true isolation vs. emergent cross-task transfer.
+Requirements:
+1. Load adapters from adapter_{id}.pt files in PerTaskOLoRA_* checkpoint directories
+2. Rebuild model (base + MultiAdapterLoRAModel with run config, all adapters loaded)
+3. For each k in 1..N, exclude adapter k from forward pass and re-evaluate all facts
+4. MANDATORY self-check: with NO adapter dropped, must reproduce final accuracy_matrix exactly
+5. Output per k: accuracy on fact k, mean accuracy on others
 
 Usage:
-    python tools/leave_one_out.py --run results/C3b_olora_planned_pertask_seed42_*/
-    python tools/leave_one_out.py --run results/C3b_olora_planned_pertask_seed42_*/ --output docs/status/leave_one_out.md
+    python tools/leave_one_out.py --run results/PerTaskOLoRA_20261209_*/
+    python tools/leave_one_out.py --run results/PerTaskOLoRA_20261209_*/ --output docs/status/leave_one_out.md
 """
 from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 import torch
 from pathlib import Path
-from typing import Dict, List, Tuple
+from typing import Dict, List
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-# Import needed modules (would normally import from src/)
-# For now, provide minimal interface
+# Import after path setup
+from transformers import AutoModelForCausalLM, AutoTokenizer
+from src.custom_lora import MultiAdapterLoRAModel
 
 
-def load_checkpoint_adapters(checkpoint_dir: Path) -> Dict[int, Dict[str, torch.Tensor]]:
+def load_all_adapters(run_dir: Path, num_facts: int) -> Dict[int, Dict]:
     """
-    Load all adapter weights from a checkpoint.
+    Load all adapter_{id}.pt files from checkpoints.
     
     Returns:
-        {adapter_id: {param_name: tensor}}
+        {adapter_id: {adapter_id, rank, alpha, state_dict}}
     """
     adapters = {}
-    
-    # Look for adapter_model.safetensors or model.safetensors
-    model_file = checkpoint_dir / "adapter_model.safetensors"
-    if not model_file.exists():
-        model_file = checkpoint_dir / "model.safetensors"
-    
-    if not model_file.exists():
-        return adapters
-    
-    # Load weights
-    from safetensors.torch import load_file
-    weights = load_file(str(model_file))
-    
-    # Group by adapter ID
-    for key, tensor in weights.items():
-        if "adapter" not in key:
-            continue
+    for adapter_id in range(1, num_facts + 1):
+        step_idx = adapter_id - 1
+        checkpoint_dir = run_dir / f"checkpoint_step_{step_idx:03d}"
+        adapter_path = checkpoint_dir / f"adapter_{adapter_id}.pt"
         
-        # Extract adapter ID
-        if ".adapters." in key:
-            adapter_id = int(key.split(".adapters.")[1].split(".")[0])
-        elif ".adapter_" in key:
-            adapter_id = int(key.split(".adapter_")[1].split(".")[0].split("_")[0])
-        else:
-            continue
-        
-        if adapter_id not in adapters:
-            adapters[adapter_id] = {}
-        
-        adapters[adapter_id][key] = tensor
+        if adapter_path.exists():
+            data = torch.load(adapter_path, map_location='cpu')
+            adapters[adapter_id] = data
     
     return adapters
 
 
-def analyze_leave_one_out(run_dir: Path) -> Dict:
+def rebuild_model_with_adapters(config: Dict, adapters: Dict[int, Dict], device: torch.device):
     """
-    Perform leave-one-out analysis on a completed per-task run.
-    
-    For each step t:
-    1. Load checkpoint at step t-1 (baseline before fact t)
-    2. Load adapter t from step t checkpoint
-    3. Evaluate what happens if we add adapter t to the t-1 checkpoint
-    4. Compare accuracy delta to actual run
+    Rebuild the full model with all adapters loaded.
     
     Returns:
-        {
-            "run_id": str,
-            "num_facts": int,
-            "steps": [
-                {
-                    "step": int,
-                    "fact_id": str,
-                    "actual_accuracy": {fact_id: float},
-                    "leave_one_out_analysis": {
-                        "adapter_id": int,
-                        "baseline_checkpoint": int,
-                        "can_load_adapter": bool,
-                        "note": str
-                    }
-                }
-            ]
-        }
+        (lora_wrapper, tokenizer)
     """
+    model_name = config.get("model_name", "Qwen/Qwen2.5-1.5B-Instruct")
+    
+    # Load base model
+    base_model = AutoModelForCausalLM.from_pretrained(
+        model_name,
+        torch_dtype=torch.bfloat16,
+        device_map=device,
+    )
+    
+    # Load tokenizer
+    tokenizer = AutoTokenizer.from_pretrained(model_name)
+    if tokenizer.pad_token is None:
+        tokenizer.pad_token = tokenizer.eos_token
+    
+    # Wrap with MultiAdapterLoRAModel
+    rank = config.get("lora_r", 16)
+    alpha = config.get("lora_alpha", 32)
+    target_modules = config.get("lora_target_modules", ["q_proj", "k_proj", "v_proj", "o_proj"])
+    
+    lora_wrapper = MultiAdapterLoRAModel(
+        model=base_model,
+        target_modules=target_modules,
+        rank=rank,
+        alpha=alpha
+    )
+    
+    # Load all adapters
+    for adapter_id, adapter_data in adapters.items():
+        lora_wrapper.add_adapter(adapter_id)
+        state_dict = adapter_data['state_dict']
+        
+        # Load weights into adapter
+        for key, tensor in state_dict.items():
+            # key format: 'model.layers.X.module.A' or 'model.layers.X.module.B'
+            if '.A' in key:
+                module_name = key[:-2]  # Remove '.A'
+                if module_name in lora_wrapper.lora_layers:
+                    lora_wrapper.lora_layers[module_name].adapters[adapter_id].A.data = tensor.to(device)
+            elif '.B' in key:
+                module_name = key[:-2]  # Remove '.B'
+                if module_name in lora_wrapper.lora_layers:
+                    lora_wrapper.lora_layers[module_name].adapters[adapter_id].B.data = tensor.to(device)
+    
+    # Set all adapters active by default
+    lora_wrapper.set_active_adapters(list(adapters.keys()))
+    
+    return lora_wrapper, tokenizer
+
+
+def evaluate_with_exclusions(
+    lora_wrapper: MultiAdapterLoRAModel,
+    tokenizer,
+    fact_pool: List[Dict],
+    fact_order: List[str],
+    exclude_adapters: List[int],
+    device: torch.device
+) -> Dict[str, float]:
+    """
+    Evaluate all facts with specified adapters excluded from forward pass.
+    
+    Returns:
+        {fact_id: accuracy}
+    """
+    # Set active adapters (all except excluded)
+    all_adapter_ids = list(range(1, len(fact_order) + 1))
+    active_adapters = [aid for aid in all_adapter_ids if aid not in exclude_adapters]
+    lora_wrapper.set_active_adapters(active_adapters)
+    
+    model = lora_wrapper.model
+    model.eval()
+    
+    accuracies = {}
+    
+    with torch.no_grad():
+        for fact_id in fact_order:
+            # Find fact in pool
+            fact = next((f for f in fact_pool if f['fact_id'] == fact_id), None)
+            if not fact:
+                accuracies[fact_id] = 0.0
+                continue
+            
+            # Evaluate questions
+            correct = 0
+            total = len(fact['questions'])
+            
+            for qa in fact['questions']:
+                question = qa['question']
+                answer = qa['answer']
+                
+                # Generate
+                inputs = tokenizer(question, return_tensors="pt").to(device)
+                outputs = model.generate(
+                    **inputs,
+                    max_new_tokens=50,
+                    do_sample=False,
+                    pad_token_id=tokenizer.pad_token_id
+                )
+                generated = tokenizer.decode(outputs[0], skip_special_tokens=True)
+                
+                # Check if answer in generated (strict substring match)
+                if answer.lower() in generated.lower():
+                    correct += 1
+            
+            accuracies[fact_id] = correct / total if total > 0 else 0.0
+    
+    return accuracies
+
+
+def analyze_leave_one_out(run_dir: Path) -> Dict:
+    """
+    Perform leave-one-out analysis.
+    
+    Returns dict with:
+        - run_id
+        - num_facts
+        - fact_order
+        - baseline_check (with NO exclusions, should match run_log exactly)
+        - leave_one_out_results (per adapter excluded)
+    """
+    # Find run_log.json
     run_log_path = run_dir / "run_log.json"
+    if not run_log_path.exists():
+        c13_dirs = list(run_dir.parent.glob("C13_*"))
+        for c13_dir in c13_dirs:
+            candidate = c13_dir / "run_log.json"
+            if candidate.exists():
+                run_log_path = candidate
+                break
     
     if not run_log_path.exists():
-        raise FileNotFoundError(f"No run_log.json in {run_dir}")
+        raise FileNotFoundError(f"No run_log.json found")
     
     with open(run_log_path) as f:
         run_log = json.load(f)
     
     run_id = run_log.get("run_id", run_dir.name)
+    config = run_log.get("config", {})
     steps = run_log.get("steps", {})
     num_facts = len(steps)
     
-    analysis = {
+    # Extract fact order
+    fact_order = []
+    for step_idx in range(num_facts):
+        step_data = steps.get(str(step_idx), {})
+        fact_id = step_data.get("fact_id", f"fact_{step_idx:03d}")
+        fact_order.append(fact_id)
+    
+    # Extract expected final accuracy (from last step)
+    final_step = steps.get(str(num_facts - 1), {})
+    expected_final_acc = final_step.get("accuracy_matrix", {})
+    
+    # Load fact pool
+    fact_pool_path = Path(config.get("fact_pool_path", "data/fact_pool.json"))
+    with open(ROOT / fact_pool_path) as f:
+        fact_pool = json.load(f)
+    
+    # Load all adapters
+    adapters = load_all_adapters(run_dir, num_facts)
+    
+    if not adapters:
+        raise ValueError(f"No adapters loaded from {run_dir}")
+    
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    
+    # Rebuild model with all adapters
+    lora_wrapper, tokenizer = rebuild_model_with_adapters(config, adapters, device)
+    
+    # MANDATORY SELF-CHECK: Evaluate with NO exclusions (should match run_log exactly)
+    print("Running baseline check (all adapters active)...")
+    baseline_acc = evaluate_with_exclusions(
+        lora_wrapper, tokenizer, fact_pool, fact_order, [], device
+    )
+    
+    # Check if baseline matches expected
+    baseline_match = True
+    max_diff = 0.0
+    for fact_id in fact_order:
+        expected = expected_final_acc.get(fact_id, 0.0)
+        actual = baseline_acc.get(fact_id, 0.0)
+        diff = abs(expected - actual)
+        max_diff = max(max_diff, diff)
+        if diff > 0.01:  # Allow small floating point error
+            baseline_match = False
+    
+    if not baseline_match:
+        raise RuntimeError(
+            f"Baseline check FAILED! Max diff: {max_diff:.4f}. "
+            f"Expected: {expected_final_acc}, Got: {baseline_acc}"
+        )
+    
+    print(f"Baseline check PASSED (max diff: {max_diff:.4f})")
+    
+    # Leave-one-out: Drop each adapter k and re-evaluate
+    loo_results = []
+    
+    for k in range(1, num_facts + 1):
+        print(f"Leave-one-out: Excluding adapter {k}...")
+        
+        acc_without_k = evaluate_with_exclusions(
+            lora_wrapper, tokenizer, fact_pool, fact_order, [k], device
+        )
+        
+        # Compute accuracy on fact k and mean on others
+        fact_k = fact_order[k - 1]
+        acc_on_k = acc_without_k.get(fact_k, 0.0)
+        
+        acc_on_others = [
+            acc_without_k.get(fid, 0.0) 
+            for i, fid in enumerate(fact_order) 
+            if i != (k - 1)
+        ]
+        mean_on_others = sum(acc_on_others) / len(acc_on_others) if acc_on_others else 0.0
+        
+        loo_results.append({
+            "excluded_adapter": k,
+            "fact_id": fact_k,
+            "acc_on_fact_k": acc_on_k,
+            "mean_acc_on_others": mean_on_others,
+            "all_accuracies": acc_without_k
+        })
+    
+    return {
         "run_id": run_id,
         "num_facts": num_facts,
-        "steps": []
+        "fact_order": fact_order,
+        "baseline_check": {
+            "passed": baseline_match,
+            "max_diff": max_diff,
+            "expected": expected_final_acc,
+            "actual": baseline_acc
+        },
+        "leave_one_out_results": loo_results
     }
-    
-    # For each step, analyze leave-one-out potential
-    for step_idx in range(num_facts):
-        step_key = str(step_idx)
-        step_data = steps.get(step_key, {})
-        
-        fact_id = step_data.get("fact_id", f"fact_{step_idx:03d}")
-        
-        # Get actual accuracy from run log
-        actual_accuracy = step_data.get("accuracy_matrix", {})
-        
-        # Determine which checkpoint to load (baseline before this fact)
-        baseline_checkpoint_idx = step_idx - 1 if step_idx > 0 else 0
-        
-        # Check if we can load adapter for this step
-        step_checkpoint_dir = run_dir / f"checkpoint_step_{step_idx:03d}"
-        adapter_available = step_checkpoint_dir.exists()
-        
-        step_analysis = {
-            "step": step_idx,
-            "fact_id": fact_id,
-            "actual_accuracy": actual_accuracy,
-            "leave_one_out_analysis": {
-                "adapter_id": step_idx + 1,  # Adapter IDs start at 1
-                "baseline_checkpoint": baseline_checkpoint_idx,
-                "can_load_adapter": adapter_available,
-                "note": "Full evaluation requires model loading - implementation deferred to real run"
-            }
-        }
-        
-        analysis["steps"].append(step_analysis)
-    
-    return analysis
 
 
 def print_analysis(analysis: Dict, output_file: Path | None = None):
-    """Print or write leave-one-out analysis report."""
+    """Print or write analysis report."""
     lines = []
     
     lines.append("# Leave-One-Out Validation Analysis")
@@ -164,29 +303,34 @@ def print_analysis(analysis: Dict, output_file: Path | None = None):
     lines.append(f"**Run:** {analysis['run_id']}")
     lines.append(f"**Num Facts:** {analysis['num_facts']}")
     lines.append("")
-    lines.append("## Per-Step Analysis")
+    
+    # Baseline check
+    baseline = analysis['baseline_check']
+    lines.append("## Baseline Check")
+    lines.append("")
+    lines.append(f"- **Status:** {'PASSED ✅' if baseline['passed'] else 'FAILED ❌'}")
+    lines.append(f"- **Max Diff:** {baseline['max_diff']:.4f}")
     lines.append("")
     
-    for step_data in analysis["steps"]:
-        step = step_data["step"]
-        fact_id = step_data["fact_id"]
-        loo = step_data["leave_one_out_analysis"]
+    if not baseline['passed']:
+        lines.append("**ERROR:** Baseline check failed. Results may be unreliable.")
+        lines.append("")
+    
+    # Leave-one-out results
+    lines.append("## Leave-One-Out Results")
+    lines.append("")
+    lines.append("| Excluded Adapter | Fact ID | Acc on Fact K | Mean Acc on Others |")
+    lines.append("|------------------|---------|---------------|--------------------|")
+    
+    for result in analysis['leave_one_out_results']:
+        k = result['excluded_adapter']
+        fact_id = result['fact_id']
+        acc_k = result['acc_on_fact_k']
+        mean_others = result['mean_acc_on_others']
         
-        lines.append(f"### Step {step}: {fact_id}")
-        lines.append(f"- Adapter ID: {loo['adapter_id']}")
-        lines.append(f"- Baseline checkpoint: {loo['baseline_checkpoint']}")
-        lines.append(f"- Can load adapter: {loo['can_load_adapter']}")
-        lines.append(f"- Note: {loo['note']}")
-        lines.append("")
-        
-        # Show actual accuracy matrix
-        lines.append("**Actual Accuracy Matrix:**")
-        lines.append("")
-        lines.append("| Fact | Accuracy |")
-        lines.append("|------|----------|")
-        for fact, acc in sorted(step_data["actual_accuracy"].items()):
-            lines.append(f"| {fact} | {acc:.3f} |")
-        lines.append("")
+        lines.append(f"| {k} | {fact_id} | {acc_k:.3f} | {mean_others:.3f} |")
+    
+    lines.append("")
     
     report = "\n".join(lines)
     
@@ -201,13 +345,13 @@ def print_analysis(analysis: Dict, output_file: Path | None = None):
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Leave-one-out validation analysis for per-task adapter runs"
+        description="Leave-one-out validation for per-task adapter runs"
     )
     parser.add_argument(
         "--run",
         type=str,
         required=True,
-        help="Path to run directory (e.g., results/C3b_olora_planned_pertask_seed42_*/)"
+        help="Path to PerTaskOLoRA_* directory"
     )
     parser.add_argument(
         "--output",
@@ -223,10 +367,15 @@ def main():
         print(f"Error: Run directory not found: {run_dir}", file=sys.stderr)
         sys.exit(1)
     
-    analysis = analyze_leave_one_out(run_dir)
-    
-    output_path = Path(args.output) if args.output else None
-    print_analysis(analysis, output_path)
+    try:
+        analysis = analyze_leave_one_out(run_dir)
+        output_path = Path(args.output) if args.output else None
+        print_analysis(analysis, output_path)
+    except Exception as e:
+        print(f"Error: {e}", file=sys.stderr)
+        import traceback
+        traceback.print_exc()
+        sys.exit(1)
 
 
 if __name__ == "__main__":

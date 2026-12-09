@@ -3,18 +3,15 @@ tools/overlap_vs_retention.py
 
 Analyze correlation between adapter subspace overlap and knowledge retention.
 
-For per-task runs (C3b, C13, C14):
-1. Compute pairwise adapter overlap (||A_i A_t^T||_F^2) for all adapter pairs
-2. Extract retention metrics: accuracy on fact i at all subsequent steps
-3. Correlate overlap with retention: does higher overlap between adapters i and t
-   predict better retention of fact i after learning fact t?
-
-Hypothesis: Higher overlap → worse retention (more interference)
-           Lower overlap → better retention (better isolation)
+Correct implementation requirements:
+1. Load adapter_{id}.pt files from PerTaskOLoRA_* checkpoint directories
+2. Take learning order from run_log (fact id by step index), not from id number
+3. Use Spearman rho and report n
+4. Pair each adapter's overlap with earlier adapters against that fact's FINAL accuracy
 
 Usage:
-    python tools/overlap_vs_retention.py --run results/C3b_olora_planned_pertask_seed42_*/
-    python tools/overlap_vs_retention.py --run results/C13_pertask_selfedit_seed42_*/ --output docs/status/overlap_vs_retention.md
+    python tools/overlap_vs_retention.py --run results/PerTaskOLoRA_20261209_*/
+    python tools/overlap_vs_retention.py --run results/PerTaskOLoRA_20261209_*/ --output docs/status/overlap_vs_retention.md
 """
 from __future__ import annotations
 
@@ -24,306 +21,226 @@ import sys
 import torch
 from pathlib import Path
 from typing import Dict, List, Tuple
-import math
+from scipy.stats import spearmanr
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 
-def load_adapters_from_checkpoint(checkpoint_dir: Path) -> Dict[int, Dict[str, torch.Tensor]]:
+def load_adapter_from_checkpoint(adapter_path: Path) -> Dict[str, torch.Tensor]:
     """
-    Load all adapter A matrices from a checkpoint.
+    Load adapter_{id}.pt file.
+    
+    Format: {adapter_id, rank, alpha, state_dict: {module.A: ..., module.B: ...}}
     
     Returns:
-        {adapter_id: {module_name: A_tensor}}
+        {module_name: A_tensor}
     """
-    adapters = {}
+    if not adapter_path.exists():
+        return {}
     
-    # Look for adapter_model.safetensors or model.safetensors
-    model_file = checkpoint_dir / "adapter_model.safetensors"
-    if not model_file.exists():
-        model_file = checkpoint_dir / "model.safetensors"
+    data = torch.load(adapter_path, map_location='cpu')
+    state_dict = data['state_dict']
     
-    if not model_file.exists():
-        return adapters
+    # Extract A matrices only
+    A_matrices = {}
+    for key, tensor in state_dict.items():
+        if key.endswith('.A'):
+            module_name = key[:-2]  # Remove '.A'
+            A_matrices[module_name] = tensor.float()
     
-    # Load weights
-    from safetensors.torch import load_file
-    weights = load_file(str(model_file))
-    
-    # Group by adapter ID and extract A matrices
-    for key, tensor in weights.items():
-        if "adapter" not in key or not (key.endswith("_A") or key.endswith(".A")):
-            continue
-        
-        # Extract adapter ID and module name
-        if ".adapters." in key:
-            adapter_id = int(key.split(".adapters.")[1].split(".")[0])
-            module_name = key.split(".adapters.")[0]
-        elif ".adapter_" in key and "_A" in key:
-            parts = key.split(".adapter_")
-            module_name = parts[0]
-            adapter_id = int(parts[1].split("_")[0])
-        else:
-            continue
-        
-        if adapter_id not in adapters:
-            adapters[adapter_id] = {}
-        
-        adapters[adapter_id][module_name] = tensor.float()
-    
-    return adapters
+    return A_matrices
 
 
 def compute_adapter_overlap(A_i: torch.Tensor, A_t: torch.Tensor) -> float:
     """
-    Compute ||A_i A_t^T||_F^2 for a single pair of A matrices.
+    Compute ||A_i A_t^T||_F^2 for a single pair.
     
     Args:
         A_i: (rank, in_features)
         A_t: (rank, in_features)
     
     Returns:
-        Overlap value (Frobenius norm squared)
+        Frobenius norm squared
     """
-    # A_i @ A_t^T -> (rank, rank)
-    cross_product = A_i @ A_t.T
-    
-    # Frobenius norm squared
+    cross_product = A_i @ A_t.T  # (rank, rank)
     overlap = (torch.norm(cross_product, p='fro') ** 2).item()
-    
     return overlap
-
-
-def compute_pairwise_overlaps(adapters: Dict[int, Dict[str, torch.Tensor]]) -> Dict[Tuple[int, int], float]:
-    """
-    Compute overlap for all pairs (i, t) where i < t.
-    
-    Returns:
-        {(adapter_i, adapter_t): mean_overlap_across_modules}
-    """
-    overlaps = {}
-    adapter_ids = sorted(adapters.keys())
-    
-    for t_idx, t_id in enumerate(adapter_ids):
-        for i_id in adapter_ids[:t_idx]:
-            # Compute mean overlap across all target modules
-            module_overlaps = []
-            
-            # Find common modules
-            common_modules = set(adapters[i_id].keys()) & set(adapters[t_id].keys())
-            
-            for module_name in common_modules:
-                A_i = adapters[i_id][module_name]
-                A_t = adapters[t_id][module_name]
-                
-                overlap = compute_adapter_overlap(A_i, A_t)
-                module_overlaps.append(overlap)
-            
-            if module_overlaps:
-                overlaps[(i_id, t_id)] = sum(module_overlaps) / len(module_overlaps)
-    
-    return overlaps
-
-
-def extract_retention_metrics(run_log: Dict) -> Dict[Tuple[int, int], float]:
-    """
-    Extract retention metrics: accuracy of fact i at step t (where t > i).
-    
-    Returns:
-        {(fact_step_i, eval_step_t): accuracy}
-    """
-    retention = {}
-    steps = run_log.get("steps", {})
-    
-    for step_idx in range(len(steps)):
-        step_key = str(step_idx)
-        step_data = steps.get(step_key, {})
-        
-        accuracy_matrix = step_data.get("accuracy_matrix", {})
-        
-        # For each fact evaluated at this step
-        for fact_id, acc in accuracy_matrix.items():
-            # Determine fact's original step (assume fact_id format: "fact_NNN")
-            try:
-                if fact_id.startswith("fact_"):
-                    fact_step = int(fact_id.split("_")[1])
-                else:
-                    continue
-            except (ValueError, IndexError):
-                continue
-            
-            # Only record if this is a retention measurement (eval_step > learning_step)
-            if step_idx > fact_step:
-                retention[(fact_step, step_idx)] = acc
-    
-    return retention
-
-
-def compute_correlation(x: List[float], y: List[float]) -> Tuple[float, int]:
-    """
-    Compute Pearson correlation coefficient.
-    
-    Returns:
-        (correlation, n_samples)
-    """
-    if len(x) != len(y) or len(x) < 2:
-        return 0.0, len(x)
-    
-    n = len(x)
-    mean_x = sum(x) / n
-    mean_y = sum(y) / n
-    
-    numerator = sum((x[i] - mean_x) * (y[i] - mean_y) for i in range(n))
-    denom_x = math.sqrt(sum((x[i] - mean_x) ** 2 for i in range(n)))
-    denom_y = math.sqrt(sum((y[i] - mean_y) ** 2 for i in range(n)))
-    
-    if denom_x == 0 or denom_y == 0:
-        return 0.0, n
-    
-    correlation = numerator / (denom_x * denom_y)
-    return correlation, n
 
 
 def analyze_overlap_vs_retention(run_dir: Path) -> Dict:
     """
-    Analyze correlation between adapter overlap and knowledge retention.
+    Analyze correlation between adapter overlap and retention.
     
-    Returns:
-        {
-            "run_id": str,
-            "num_adapters": int,
-            "pairwise_overlaps": {(i, t): overlap},
-            "retention_metrics": {(i, t): accuracy},
-            "correlation": {
-                "r": float,
-                "n": int,
-                "interpretation": str
-            },
-            "pairs": [
-                {
-                    "adapter_i": int,
-                    "adapter_t": int,
-                    "overlap": float,
-                    "retention": float | None
-                }
-            ]
-        }
+    Returns dict with:
+        - run_id
+        - fact_order (from run_log)
+        - pairwise_overlaps
+        - final_accuracies
+        - spearman_rho
+        - n_pairs
     """
+    # Find run_log.json (might be in C13_* subdirectory or run_dir itself)
     run_log_path = run_dir / "run_log.json"
+    if not run_log_path.exists():
+        # Try finding it in C13_* subdirectories
+        c13_dirs = list(run_dir.parent.glob("C13_*"))
+        for c13_dir in c13_dirs:
+            candidate = c13_dir / "run_log.json"
+            if candidate.exists():
+                run_log_path = candidate
+                break
     
     if not run_log_path.exists():
-        raise FileNotFoundError(f"No run_log.json in {run_dir}")
+        raise FileNotFoundError(f"No run_log.json found in {run_dir} or C13_* dirs")
     
     with open(run_log_path) as f:
         run_log = json.load(f)
     
     run_id = run_log.get("run_id", run_dir.name)
+    steps = run_log.get("steps", {})
+    num_facts = len(steps)
     
-    # Load adapters from final checkpoint
-    checkpoint_dirs = sorted([d for d in run_dir.iterdir() if d.is_dir() and d.name.startswith("checkpoint_step_")])
-    if not checkpoint_dirs:
-        raise FileNotFoundError(f"No checkpoints found in {run_dir}")
+    # Extract fact order from run_log (step index -> fact_id)
+    fact_order = []
+    for step_idx in range(num_facts):
+        step_data = steps.get(str(step_idx), {})
+        fact_id = step_data.get("fact_id", f"fact_{step_idx:03d}")
+        fact_order.append(fact_id)
     
-    final_checkpoint = checkpoint_dirs[-1]
-    adapters = load_adapters_from_checkpoint(final_checkpoint)
+    # Extract FINAL accuracies (last step's accuracy_matrix)
+    final_step = steps.get(str(num_facts - 1), {})
+    final_accuracies = final_step.get("accuracy_matrix", {})
     
-    if not adapters:
-        raise ValueError(f"Could not load adapters from {final_checkpoint}")
+    # Load all adapters from checkpoints
+    all_adapters = {}  # {adapter_id: {module_name: A_tensor}}
+    for adapter_id in range(1, num_facts + 1):
+        # adapter_id corresponds to step_idx + 1
+        step_idx = adapter_id - 1
+        checkpoint_dir = run_dir / f"checkpoint_step_{step_idx:03d}"
+        adapter_path = checkpoint_dir / f"adapter_{adapter_id}.pt"
+        
+        if adapter_path.exists():
+            all_adapters[adapter_id] = load_adapter_from_checkpoint(adapter_path)
     
-    # Compute pairwise overlaps
-    overlaps = compute_pairwise_overlaps(adapters)
+    if not all_adapters:
+        raise ValueError(f"No adapters loaded from {run_dir}")
     
-    # Extract retention metrics
-    retention = extract_retention_metrics(run_log)
-    
-    # Match overlaps with retention
+    # Compute pairwise overlaps and pair with retention
     pairs = []
     overlap_values = []
     retention_values = []
     
-    for (i, t), overlap in overlaps.items():
-        # Map adapter IDs to fact steps (adapter ID starts at 1, step starts at 0)
-        fact_i = i - 1
-        eval_t = t - 1
+    for t_id in range(2, num_facts + 1):  # Start from adapter 2 (step 1)
+        t_adapters = all_adapters.get(t_id, {})
+        if not t_adapters:
+            continue
         
-        retention_key = (fact_i, eval_t)
-        retention_acc = retention.get(retention_key, None)
+        # For adapter t, compute mean overlap with all previous adapters
+        overlaps_with_prev = []
+        for i_id in range(1, t_id):
+            i_adapters = all_adapters.get(i_id, {})
+            if not i_adapters:
+                continue
+            
+            # Compute mean overlap across all common modules
+            module_overlaps = []
+            common_modules = set(i_adapters.keys()) & set(t_adapters.keys())
+            
+            for module_name in common_modules:
+                A_i = i_adapters[module_name]
+                A_t = t_adapters[module_name]
+                overlap = compute_adapter_overlap(A_i, A_t)
+                module_overlaps.append(overlap)
+            
+            if module_overlaps:
+                mean_overlap = sum(module_overlaps) / len(module_overlaps)
+                overlaps_with_prev.append((i_id, mean_overlap))
+        
+        # Mean overlap of adapter t with all previous
+        if overlaps_with_prev:
+            mean_overlap_t = sum(ov for _, ov in overlaps_with_prev) / len(overlaps_with_prev)
+        else:
+            mean_overlap_t = 0.0
+        
+        # Get final accuracy for fact learned at step t-1
+        step_idx = t_id - 1
+        fact_id = fact_order[step_idx]
+        final_acc = final_accuracies.get(fact_id, 0.0)
         
         pairs.append({
-            "adapter_i": i,
-            "adapter_t": t,
-            "overlap": overlap,
-            "retention": retention_acc
+            "adapter_id": t_id,
+            "step_idx": step_idx,
+            "fact_id": fact_id,
+            "mean_overlap": mean_overlap_t,
+            "final_accuracy": final_acc
         })
         
-        if retention_acc is not None:
-            overlap_values.append(overlap)
-            retention_values.append(retention_acc)
+        overlap_values.append(mean_overlap_t)
+        retention_values.append(final_acc)
     
-    # Compute correlation
-    r, n = compute_correlation(overlap_values, retention_values)
-    
-    # Interpret correlation
-    if n < 2:
-        interpretation = "Insufficient data"
-    elif abs(r) < 0.3:
-        interpretation = "Weak/no correlation"
-    elif abs(r) < 0.7:
-        interpretation = "Moderate correlation"
+    # Compute Spearman correlation
+    if len(overlap_values) >= 2:
+        rho, p_value = spearmanr(overlap_values, retention_values)
     else:
-        interpretation = "Strong correlation"
+        rho, p_value = 0.0, 1.0
     
-    if n >= 2 and r < 0:
-        interpretation += " (negative: higher overlap → lower retention)"
-    elif n >= 2 and r > 0:
-        interpretation += " (positive: higher overlap → higher retention)"
+    n_pairs = len(pairs)
     
     return {
         "run_id": run_id,
-        "num_adapters": len(adapters),
-        "pairwise_overlaps": {f"{i},{t}": v for (i, t), v in overlaps.items()},
-        "retention_metrics": {f"{i},{t}": v for (i, t), v in retention.items()},
-        "correlation": {
-            "r": r,
-            "n": n,
-            "interpretation": interpretation
-        },
-        "pairs": pairs
+        "num_facts": num_facts,
+        "fact_order": fact_order,
+        "pairs": pairs,
+        "spearman_rho": rho,
+        "p_value": p_value,
+        "n_pairs": n_pairs
     }
 
 
 def print_analysis(analysis: Dict, output_file: Path | None = None):
-    """Print or write overlap vs retention analysis report."""
+    """Print or write analysis report."""
     lines = []
     
     lines.append("# Overlap vs Retention Correlation Analysis")
     lines.append("")
     lines.append(f"**Run:** {analysis['run_id']}")
-    lines.append(f"**Num Adapters:** {analysis['num_adapters']}")
+    lines.append(f"**Num Facts:** {analysis['num_facts']}")
     lines.append("")
     
-    corr = analysis["correlation"]
-    lines.append("## Correlation Results")
+    lines.append("## Spearman Correlation")
     lines.append("")
-    lines.append(f"- **Pearson r:** {corr['r']:.3f}")
-    lines.append(f"- **Sample size:** {corr['n']} pairs")
-    lines.append(f"- **Interpretation:** {corr['interpretation']}")
+    lines.append(f"- **ρ (rho):** {analysis['spearman_rho']:.3f}")
+    lines.append(f"- **p-value:** {analysis['p_value']:.4f}")
+    lines.append(f"- **n:** {analysis['n_pairs']} pairs")
+    lines.append("")
+    
+    # Interpret
+    rho = analysis['spearman_rho']
+    if analysis['n_pairs'] < 2:
+        interp = "Insufficient data"
+    elif abs(rho) < 0.3:
+        interp = "Weak/no correlation"
+    elif abs(rho) < 0.7:
+        interp = "Moderate correlation"
+    else:
+        interp = "Strong correlation"
+    
+    if analysis['n_pairs'] >= 2 and rho < 0:
+        interp += " (negative: higher overlap → lower retention)"
+    elif analysis['n_pairs'] >= 2 and rho > 0:
+        interp += " (positive: higher overlap → higher retention)"
+    
+    lines.append(f"**Interpretation:** {interp}")
     lines.append("")
     
     lines.append("## Pairwise Data")
     lines.append("")
-    lines.append("| Adapter i | Adapter t | Overlap | Retention (acc at t) |")
-    lines.append("|-----------|-----------|---------|----------------------|")
+    lines.append("| Adapter | Step | Fact ID | Mean Overlap | Final Accuracy |")
+    lines.append("|---------|------|---------|--------------|----------------|")
     
-    for pair in analysis["pairs"]:
-        i = pair["adapter_i"]
-        t = pair["adapter_t"]
-        overlap = pair["overlap"]
-        retention = pair["retention"]
-        
-        retention_str = f"{retention:.3f}" if retention is not None else "N/A"
-        lines.append(f"| {i} | {t} | {overlap:.4f} | {retention_str} |")
+    for pair in analysis['pairs']:
+        lines.append(f"| {pair['adapter_id']} | {pair['step_idx']} | {pair['fact_id']} | {pair['mean_overlap']:.4f} | {pair['final_accuracy']:.3f} |")
     
     lines.append("")
     
@@ -340,13 +257,13 @@ def print_analysis(analysis: Dict, output_file: Path | None = None):
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Analyze correlation between adapter overlap and knowledge retention"
+        description="Analyze correlation between adapter overlap and retention"
     )
     parser.add_argument(
         "--run",
         type=str,
         required=True,
-        help="Path to run directory (e.g., results/C3b_olora_planned_pertask_seed42_*/)"
+        help="Path to PerTaskOLoRA_* directory with checkpoint_step_* folders"
     )
     parser.add_argument(
         "--output",
@@ -368,6 +285,8 @@ def main():
         print_analysis(analysis, output_path)
     except Exception as e:
         print(f"Error: {e}", file=sys.stderr)
+        import traceback
+        traceback.print_exc()
         sys.exit(1)
 
 
