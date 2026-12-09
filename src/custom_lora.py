@@ -72,6 +72,9 @@ class MultiAdapterLoRALayer(nn.Module):
         # Dictionary of adapters: {adapter_id: LoRAAdapter}
         self.adapters: Dict[int, LoRAAdapter] = {}
         self.current_adapter_id: Optional[int] = None
+        
+        # Excluded adapters (for leave-one-out analysis)
+        self.excluded_adapters: set = set()
     
     def add_adapter(self, adapter_id: int) -> LoRAAdapter:
         """
@@ -128,16 +131,17 @@ class MultiAdapterLoRALayer(nn.Module):
     
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         """
-        Forward pass: base output + sum of all adapter outputs.
+        Forward pass: base output + sum of all adapter outputs (except excluded).
         
-        All adapters are active (contribute to output), but only current
-        adapter has requires_grad=True.
+        All adapters are active (contribute to output) unless in excluded_adapters set.
+        Only current adapter has requires_grad=True.
         """
         result = self.base_layer(x)
         
-        # Add contributions from all adapters
-        for adapter in self.adapters.values():
-            result = result + adapter.forward(x)
+        # Add contributions from all non-excluded adapters
+        for adapter_id, adapter in self.adapters.items():
+            if adapter_id not in self.excluded_adapters:
+                result = result + adapter.forward(x)
         
         return result
     
@@ -205,6 +209,11 @@ class MultiAdapterLoRAModel:
         """Set which adapter is trainable (others frozen but active)."""
         for layer in self.lora_layers.values():
             layer.set_current_adapter(adapter_id)
+    
+    def set_excluded_adapters(self, excluded: List[int]):
+        """Set which adapters to exclude from forward pass (for leave-one-out)."""
+        for layer in self.lora_layers.values():
+            layer.excluded_adapters = set(excluded)
     
     def get_all_adapter_A_matrices(self) -> Dict[str, Dict[int, torch.Tensor]]:
         """
