@@ -253,8 +253,8 @@ def main():
     
     parser = argparse.ArgumentParser(description="Compile SEAL multi-seed results.")
     parser.add_argument(
-        "--protocol", type=int, default=1, choices=[1, 2, 3, 4],
-        help="Protocol version to filter on (default: 1). Protocols 2/3/4 use P2 pool and baseline.",
+        "--protocol", type=int, default=1, choices=[1, 2, 3, 4, 5],
+        help="Protocol version to filter on (default: 1). Protocols 2/3/4/5 use P2 pool and baseline.",
     )
     parser.add_argument(
         "--allow-high-fallback", action="store_true",

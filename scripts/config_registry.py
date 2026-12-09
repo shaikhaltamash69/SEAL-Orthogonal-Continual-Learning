@@ -175,12 +175,40 @@ CONFIGS_V4 = {
 }
 
 # ---------------------------------------------------------------------------
+# Protocol 5 configs (v5 experiments — self-edit synthetic mode)
+# ---------------------------------------------------------------------------
+CONFIGS_V5 = {
+    "C12": {
+        "label": "C12 Replay Self-Edit",
+        "config_file": ROOT / "configs" / "v5" / "config_c12_replay_selfedit.json",
+        "loop_type": "replay",
+        "curriculum": "planned",
+        "protocol": 5,
+    },
+    "C13": {
+        "label": "C13 Per-Task Self-Edit (λ=0.1)",
+        "config_file": ROOT / "configs" / "v5" / "config_c13_pertask_selfedit.json",
+        "loop_type": "pertask_olora",
+        "curriculum": "planned",
+        "protocol": 5,
+    },
+    "C14": {
+        "label": "C14 Per-Task Self-Edit (λ=0, ablation)",
+        "config_file": ROOT / "configs" / "v5" / "config_c14_pertask_selfedit_l0.json",
+        "loop_type": "pertask_olora",
+        "curriculum": "planned",
+        "protocol": 5,
+    },
+}
+
+# ---------------------------------------------------------------------------
 # All seeds used in multi-seed runs
 # ---------------------------------------------------------------------------
 SEEDS_V1 = [42, 7, 123]
 SEEDS_V2 = [42, 7, 123]
 SEEDS_V3 = [42, 7, 123]
 SEEDS_V4 = [42, 7, 123]
+SEEDS_V5 = [42, 7, 123]
 
 # ---------------------------------------------------------------------------
 # Folder prefix -> config id mapping (for auto-detecting runs)
@@ -203,6 +231,10 @@ FOLDER_PREFIX_TO_CONFIG = {
     "C8b_olora_dispersed_pertask": "C8b",
     # Protocol 4 (replay)
     "C11_replay": "C11",
+    # Protocol 5 (self-edit)
+    "C12_replay_selfedit": "C12",
+    "C13_pertask_selfedit": "C13",
+    "C14_pertask_selfedit_l0": "C14",
 }
 
 
@@ -224,4 +256,6 @@ def all_configs(protocol: int = 1) -> dict:
         return CONFIGS_V3
     elif protocol == 4:
         return CONFIGS_V4
+    elif protocol == 5:
+        return CONFIGS_V5
     raise ValueError(f"Unknown protocol: {protocol}")
