@@ -26,7 +26,7 @@ import torch
 from datetime import datetime
 from typing import List, Dict, Optional, Callable, Union
 from transformers import AutoModelForCausalLM, AutoTokenizer
-from peft import get_peft_model, LoraConfig, TaskType
+from peft import get_peft_model, LoraConfig, TaskType, PeftModel
 from torch.optim import AdamW
 
 from .evaluator import evaluate_all_facts
@@ -142,39 +142,51 @@ class SEALSelfEditLoop:
         
         # Exclude all adapters if generator_mode is "base"
         excluded_adapters_before = None
-        if generator_mode == "base":
-            if hasattr(self, 'lora_wrapper'):
-                # PerTaskOLoRA: use set_excluded_adapters
-                excluded_adapters_before = getattr(self.lora_wrapper.lora_layers[list(self.lora_wrapper.lora_layers.keys())[0]], 'excluded_adapters', set()).copy() if self.lora_wrapper.lora_layers else set()
-                all_adapter_ids = list(self.lora_wrapper.lora_layers[list(self.lora_wrapper.lora_layers.keys())[0]].adapters.keys()) if self.lora_wrapper.lora_layers else []
-                self.lora_wrapper.set_excluded_adapters(all_adapter_ids)
-            elif hasattr(self, 'peft_model'):
-                # Replay LoRA: use disable_adapter_layers
-                self.peft_model.disable_adapter_layers()
+        adapters_disabled = False
         
-        # Generate with greedy decoding
-        with torch.no_grad():
-            outputs = self.model.generate(
-                **inputs,
-                max_new_tokens=max_new_tokens,
-                do_sample=False,  # greedy
-                repetition_penalty=1.0,
-                temperature=None,
-                top_p=None,
-                top_k=None,
-                pad_token_id=self.tokenizer.eos_token_id,
-            )
+        try:
+            if generator_mode == "base":
+                if hasattr(self, 'lora_wrapper'):
+                    # PerTaskOLoRA: use set_excluded_adapters
+                    first_layer = list(self.lora_wrapper.lora_layers.values())[0] if self.lora_wrapper.lora_layers else None
+                    if first_layer:
+                        excluded_adapters_before = first_layer.excluded_adapters.copy()
+                        all_adapter_ids = list(first_layer.adapters.keys())
+                        self.lora_wrapper.set_excluded_adapters(all_adapter_ids)
+                elif isinstance(self.model, PeftModel):
+                    # Replay LoRA: self.model is the PEFT model, use disable_adapter_layers
+                    self.model.disable_adapter_layers()
+                    adapters_disabled = True
+                else:
+                    raise RuntimeError(
+                        f"self_edit_generator='base' requires either lora_wrapper (PerTaskOLoRA) "
+                        f"or PeftModel (Replay), but neither found. model type: {type(self.model)}"
+                    )
+            
+            # Generate with greedy decoding
+            with torch.no_grad():
+                outputs = self.model.generate(
+                    **inputs,
+                    max_new_tokens=max_new_tokens,
+                    do_sample=False,  # greedy
+                    repetition_penalty=1.0,
+                    temperature=None,
+                    top_p=None,
+                    top_k=None,
+                    pad_token_id=self.tokenizer.eos_token_id,
+                )
         
-        # Restore adapter state
-        if generator_mode == "base":
-            if hasattr(self, 'lora_wrapper') and excluded_adapters_before is not None:
-                self.lora_wrapper.set_excluded_adapters(list(excluded_adapters_before))
-            elif hasattr(self, 'peft_model'):
-                self.peft_model.enable_adapter_layers()
-        
-        # Restore model state
-        if was_training:
-            self.model.train()
+        finally:
+            # Always restore adapter state, even if generation throws
+            if generator_mode == "base":
+                if hasattr(self, 'lora_wrapper') and excluded_adapters_before is not None:
+                    self.lora_wrapper.set_excluded_adapters(list(excluded_adapters_before))
+                elif adapters_disabled:
+                    self.model.enable_adapter_layers()
+            
+            # Restore model state
+            if was_training:
+                self.model.train()
         
         # Decode generated tokens only
         generated_ids = outputs[0][inputs["input_ids"].shape[1]:]

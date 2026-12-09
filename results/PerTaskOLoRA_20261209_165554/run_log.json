@@ -1,0 +1,19 @@
+{
+  "run_id": "PerTaskOLoRA_20261209_165554",
+  "start_time": "2026-12-09T16:55:54.998801",
+  "config": {
+    "model_name": "Qwen/Qwen2.5-1.5B-Instruct",
+    "device": "cpu",
+    "synthetic_mode": "self_edit",
+    "self_edit_generator": "base",
+    "self_edit_max_new_tokens": 10,
+    "lora": {
+      "r": 4,
+      "alpha": 8,
+      "target_modules": [
+        "q_proj"
+      ]
+    }
+  },
+  "steps": {}
+}
