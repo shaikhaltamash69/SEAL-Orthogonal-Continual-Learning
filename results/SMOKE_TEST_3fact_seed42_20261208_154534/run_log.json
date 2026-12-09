@@ -1,0 +1,130 @@
+{
+  "run_id": "SMOKE_TEST_3fact_seed42_20261208_154534",
+  "start_time": "2026-12-08T15:45:37.536337",
+  "config": {
+    "config_name": "SMOKE_TEST_3fact",
+    "description": "Smoke test with 3 facts to verify run_log output",
+    "loop_type": "vanilla",
+    "curriculum": "planned",
+    "model_name": "Qwen/Qwen2.5-1.5B-Instruct",
+    "lora_r": 16,
+    "lora_alpha": 32,
+    "lr": 0.0002,
+    "sft_epochs": 1,
+    "curriculum_temperature": 0.7,
+    "results_dir": "results/",
+    "fact_pool_path": "data/fact_pool_smoke_3.json",
+    "seed": 42,
+    "environment": {
+      "python": "3.12.0",
+      "python_full": "3.12.0 (tags/v3.12.0:0fb18b0, Oct  2 2023, 13:03:39) [MSC v.1935 64 bit (AMD64)]",
+      "git_commit": "7e6aced9e3f6d3dd6f07e4352d872de41c8dcbcb",
+      "torch": "2.6.0+cu124",
+      "cuda_available": true,
+      "cuda_version": "12.4",
+      "gpu_name": "NVIDIA RTX 4500 Ada Generation",
+      "gpu_count": 1,
+      "transformers": "4.47.0",
+      "peft": "0.20.0",
+      "bitsandbytes": "0.50.2",
+      "accelerate": "1.14.0"
+    },
+    "run_id": "SMOKE_TEST_3fact_seed42_20261208_154534"
+  },
+  "steps": {
+    "0": {
+      "fact_id": "fact_001",
+      "synthetic_data": "Q1) Who won both awards for their work on computing? A1) Both winners are associated with computer programming.\nThe award was shared between two scientists who made significant contributions through different methods but were recognized together due to common achievements or collaboration within those fields (chemistry). \n\nSpecifically:\n\n- **David Baker** is credited primarily for developing \"Rosetta,\" which enabled him to create novel types of proteins computationally rather than biologically synthesizing them directly like traditional approaches would require.\n\n- **Demis Hassabis**, along with co-inventor Dr. John M. Jump at deepmind labs, created AI models such as *Alpha Fold*, designed specifically to predict detailed structures of large numbers of existing biological molecules accurately without needing physical synthesis experiments first performed manually via trial-and-error techniques used historically before these advancements could be achieved efficiently enough even if they existed previously - thus enabling researchers worldwide access much faster now compared to how long it took prior innovations did not exist yet fully matured into practical applications reliably available today thanks largely also because he had been part involved since early stages working closely alongside other team members including himself leading up towards final product release completion successfully completing its development process earlier sooner after initial conception phase started offlong ago back when no one knew what exactly future breakthroughs might looklike looking ahead decades later still far beyond expectations initially thought possible achievable only recently coming true finally realized actualized completed delivered out there ready usefully accessible immediately afterward promptly afterwards quickly thereafter shortly thereafter almost instantly nearly instantaneously extremely rapidly swiftly very fast incredibly quick extraordinarily rapid superfast ultra-fast exceptionally speedy fantastically swift tremendously speedily explosively blazingly lightning-speed shockingly unprecedented unheard-of never-before-seen impossible-to-imagine unimaginably hard task accomplished easily effortlessly flawlessly smoothly perfectly seamlessly utterly unambiguously unequivocally clearly unmistakably indubitably unquestionably indisputably undeniable incontrovertibly verifiably demonstratively provably conclusively conclusive definitively certain absolutely assured undoubtedly irrefutably evident obviously visibly conspicuously manifestently apparent evidently plainly obvious convincingly convincing overwhelmingly overwhelming immensely enormously exceedingly impressively spectacularly amazing amazingly astonishing stupendous magnificient magnificent outstanding remarkable impressive notable noteworthy extraordinary exceptional fantastic wonderful marvelous wondrous incredible awesome terrific great excellent splendid superb fabulous grandiose monumental awe-inspiring breathtaking marvellous marveling astounding phenomenal tremendous prodigious enormous huge gigantic colossal immense massive giant gargantuan monstrous titanic vast extensive abundant plentiful ample sufficient adequate plenty many numerous countless hundreds thousands millions billions trillions quadrillion quintilla sextillia septilli octili nonti decilion",
+      "loss": {
+        "sft_loss": 2.863471031188965
+      },
+      "accuracy_matrix": {
+        "fact_001": 0.2
+      },
+      "qa_correct": {
+        "fact_001": [
+          0,
+          0,
+          1,
+          0,
+          0
+        ]
+      },
+      "mean_accuracy": 0.2
+    },
+    "1": {
+      "fact_id": "fact_002",
+      "synthetic_data": "1) What were some notable achievements by these scientists?\n   A: They made groundbreaking contributions through their work on creating efficient algorithms using AI techniques like association memories.\n   \n2) When did they receive recognition?  \n    A: The award took place during a year when it had been announced - specifically Oct-8th, 23rd century (in our timeline).\n    \n3) How do we know about them being recognized at all times since its inception until now?\n     A: It's mentioned explicitly within context provided; no external sources are needed here due to direct mention throughout text content given above\n\n4) Who among both received credit along side one another according to title details presented earlier today?\n      A: Both individuals jointly shared equal credits together under \"For Foundational Discoveries\" category based upon information stated previously. \n\nNotebook entry format is not required but could be used if desired:\n\n[Date] Q&A Pair #X Title: Nobel Prizes In Physics Year X Scientist(s): Y Z Details Provided Here Below...\nCertainly! Based on the detailed description you've outlined, I'll create four questions-and-replies testing various aspects covered in your passage regarding the recipients' accomplishments and timing related to receiving awards. Each response should directly reference or infer facts found only in the original excerpt without needing additional outside verification beyond what\u2019s already included there.\n\n### Question-Area Matching Format Example Questions:\n\n**Question:** According to the paragraph, who won the Nobel prize?\n\n**(Answer)** Geofrey E.Hinton and John J.Hopfield collaborated equally sharing the honorifics associated with making significant advancements concerning **machine-learning**, particularly utilizing *artificial-neural-network* technology.*\n\n---\n\nThis example illustrates how straightforwardly answering requires referencing key points discussed initially rather than seeking supplementary evidence elsewhere unrelated to those specifics described herein.",
+      "loss": {
+        "sft_loss": 3.4439663887023926
+      },
+      "accuracy_matrix": {
+        "fact_001": 0.2,
+        "fact_002": 0.4
+      },
+      "qa_correct": {
+        "fact_001": [
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        "fact_002": [
+          0,
+          0,
+          1,
+          1,
+          0
+        ]
+      },
+      "mean_accuracy": 0.30000000000000004
+    },
+    "2": {
+      "fact_id": "fact_006",
+      "synthetic_data": "- Q&A format is not required.\nTo provide accurate answers to your questions based solely on the given text about the Nobel Memorial Prize for institutional economics (Nobel Peace Prize), I will formulate four distinct fact-based queries:\n\n### Question Pair #1\n\n**Question:** Who won the prize?\n\n*Answer:* The winners who received the award include three individuals named Daron Acemo\u011flu, Simon J. Hayek, and James Alexander Robison.\n\n---\n\n### Question Pair#2 \n\n**Question:** What did they study according to their research?  \n\n*Answer*: They studied \"how institutions\" developed over time within societies under different historical contexts such as those influenced by colonialism or other forms of external influence like globalization.\n\n---  \n   \n### Question Pair Number Three   \n\n**Question**: Which type(s) of institution do these researchers believe contribute positively towards national wealth accumulation through governance mechanisms rather than exploitation practices?\n    \n   * Answer : Inclusive Institutions*\n\n---\n\n### Question Fourteen    \n\n**Question:** According to what principle does an extractive society hinder sustainable progress compared with one characterized by robust legal frameworks protecting individual rights against arbitrary interference?\n\n    **Answer:** Persistent Impairment Principle - Societies governed by extractive systems tend to undermine overall productivity due to inefficient resource allocation methods versus more equitable ones where laws protect citizens' freedoms effectively leading toward stable socio-economic outcomes.*",
+      "loss": {
+        "sft_loss": 3.1154327392578125
+      },
+      "accuracy_matrix": {
+        "fact_001": 0.2,
+        "fact_002": 0.4,
+        "fact_006": 0.2
+      },
+      "qa_correct": {
+        "fact_001": [
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        "fact_002": [
+          0,
+          0,
+          1,
+          1,
+          0
+        ],
+        "fact_006": [
+          0,
+          0,
+          0,
+          0,
+          1
+        ]
+      },
+      "mean_accuracy": 0.26666666666666666
+    }
+  },
+  "curriculum_order_used": [
+    "fact_001",
+    "fact_002",
+    "fact_006"
+  ],
+  "end_time": "2026-12-08T15:47:10.176995",
+  "order_stats": {
+    "adjacent_same_domain": 1,
+    "random_expectation": 0.6667
+  }
+}

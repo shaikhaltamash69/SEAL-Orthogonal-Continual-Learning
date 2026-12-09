@@ -1,0 +1,205 @@
+{
+  "run_id": "C13_pertask_selfedit_smoke_seed42_20261209_143833",
+  "start_time": "2026-12-09T14:38:38.561967",
+  "config": {
+    "protocol_version": 5,
+    "config_name": "C13_pertask_selfedit_smoke",
+    "description": "SMOKE TEST: C13 Per-task O-LoRA + self-edit on 3-fact pool",
+    "loop_type": "pertask_olora",
+    "olora_mode": "per_task",
+    "curriculum": "planned",
+    "lambda_orth": 0.1,
+    "eval_match": "strict",
+    "synthetic_mode": "self_edit",
+    "self_edit_max_new_tokens": 256,
+    "self_edit_include_passage": false,
+    "self_edit_min_chars": 20,
+    "learning_gate": false,
+    "model_name": "Qwen/Qwen2.5-1.5B-Instruct",
+    "lora_r": 16,
+    "lora_alpha": 32,
+    "lora_target_modules": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj"
+    ],
+    "lr": 0.001,
+    "sft_epochs": 10,
+    "results_dir": "results/",
+    "fact_pool_path": "data/fact_pool_smoke_3.json",
+    "baseline_accuracy_path": "data/baseline_accuracy_qwen_qwen2.5_1.5b_instruct.json",
+    "seed": 42,
+    "environment": {
+      "python": "3.12.0",
+      "python_full": "3.12.0 (tags/v3.12.0:0fb18b0, Oct  2 2023, 13:03:39) [MSC v.1935 64 bit (AMD64)]",
+      "git_commit": "e2c469d82d74f0d7352295375c78c68f3e5d2ce3",
+      "torch": "2.6.0+cu124",
+      "cuda_available": true,
+      "cuda_version": "12.4",
+      "gpu_name": "NVIDIA RTX 4500 Ada Generation",
+      "gpu_count": 1,
+      "transformers": "4.47.0",
+      "peft": "0.20.0",
+      "bitsandbytes": "0.50.2",
+      "accelerate": "1.14.0"
+    },
+    "run_id": "C13_pertask_selfedit_smoke_seed42_20261209_143833"
+  },
+  "steps": {
+    "0": {
+      "fact_id": "fact_001",
+      "synthetic_data": "- David Baker was awarded the 2024 Nobel Prize in Chemistry for his work on computational protein design.\n- Demis Hassabis and John M. Jumper were awarded the 2024 Nobel Prize in Chemistry for their development of AlphaFold2, an artificial intelligence model that solved a 50-year-old challenge in protein structure prediction.\n- Rosetta is a software suite developed by David Baker that allowed him to construct entirely new kinds of proteins.\n- AlphaFold2 is an artificial intelligence model that uses deep learning to predict the complex three-dimensional structure of proteins, solving a 50-year-old challenge in the field.",
+      "metadata": {
+        "self_edit_raw": "- David Baker was awarded the 2024 Nobel Prize in Chemistry for his work on computational protein design.\n- Demis Hassabis and John M. Jumper were awarded the 2024 Nobel Prize in Chemistry for their development of AlphaFold2, an artificial intelligence model that solved a 50-year-old challenge in protein structure prediction.\n- Rosetta is a software suite developed by David Baker that allowed him to construct entirely new kinds of proteins.\n- AlphaFold2 is an artificial intelligence model that uses deep learning to predict the complex three-dimensional structure of proteins, solving a 50-year-old challenge in the field.",
+        "self_edit_fallback": false,
+        "self_edit_fallback_reason": null,
+        "self_edit_new_tokens": 130,
+        "self_edit_hit_limit": false,
+        "self_edit_include_passage": false,
+        "self_edit_prompt_hash": "f87d0b95e0ab5a22b6e0e61260a8d7acf83640af8c4a04b3fd9b13a6f637e0d8",
+        "self_edit_train_truncated": false
+      },
+      "loss": {
+        "sft_loss": 0.4285313680768013,
+        "orth_penalty": 0.0,
+        "total_loss": 0.4285313680768013,
+        "unweighted_overlap": 0.0,
+        "num_prev_adapters": 0,
+        "current_adapter_id": 1,
+        "trainable_params": 4358144
+      },
+      "orthogonality": {
+        "penalty_value": 0.0,
+        "num_prev_adapters": 0
+      },
+      "accuracy_matrix": {
+        "fact_001": 0.0
+      },
+      "qa_correct": {
+        "fact_001": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "mean_accuracy": 0.0
+    },
+    "1": {
+      "fact_id": "fact_002",
+      "synthetic_data": "- John J. Hopfield was awarded the 2024 Nobel Prize in Physics for his work on associative memory networks.\n- Geoffrey E. Hinton was awarded the 2024 Nobel Prize in Physics for his invention of the Boltzmann machine, a deep neural network that can autonomously find properties in data.\n- Artificial neural networks are a type of machine learning that uses artificial representations of the structure and function of biological neural networks to recognize features and patterns in data.",
+      "metadata": {
+        "self_edit_raw": "- John J. Hopfield was awarded the 2024 Nobel Prize in Physics for his work on associative memory networks.\n- Geoffrey E. Hinton was awarded the 2024 Nobel Prize in Physics for his invention of the Boltzmann machine, a deep neural network that can autonomously find properties in data.\n- Artificial neural networks are a type of machine learning that uses artificial representations of the structure and function of biological neural networks to recognize features and patterns in data.",
+        "self_edit_fallback": false,
+        "self_edit_fallback_reason": null,
+        "self_edit_new_tokens": 99,
+        "self_edit_hit_limit": false,
+        "self_edit_include_passage": false,
+        "self_edit_prompt_hash": "fa9ae663ec0b5d4a0523fb3e59304ab80bfec0fc99fd64642bac1016765306af",
+        "self_edit_train_truncated": false
+      },
+      "loss": {
+        "sft_loss": 0.5947878934442997,
+        "orth_penalty": 0.03910356499254704,
+        "total_loss": 0.633891461417079,
+        "unweighted_overlap": 0.0011250581581927171,
+        "num_prev_adapters": 1,
+        "current_adapter_id": 2,
+        "trainable_params": 4358144
+      },
+      "orthogonality": {
+        "penalty_value": 0.03910356499254704,
+        "num_prev_adapters": 1
+      },
+      "accuracy_matrix": {
+        "fact_001": 0.4,
+        "fact_002": 0.6
+      },
+      "qa_correct": {
+        "fact_001": [
+          1,
+          0,
+          1,
+          0,
+          0
+        ],
+        "fact_002": [
+          0,
+          1,
+          1,
+          1,
+          0
+        ]
+      },
+      "mean_accuracy": 0.5
+    },
+    "2": {
+      "fact_id": "fact_006",
+      "synthetic_data": "- Daron Acemoglu, Simon Johnson, and James A. Robinson were awarded the 2024 Nobel Memorial Prize in Economic Sciences in Memory of Alfred Nobel 'for studies of how institutions are formed and affect prosperity'.\n- Extractive institutions impair long-term growth, whereas inclusive institutions that defend rule of law and democracy promote sustained economic prosperity.\n- On October 14, 2024, Daron Acemoglu, Simon Johnson, and James A. Robinson were awarded the 2024 Nobel Memorial Prize in Economic Sciences in Memory of Alfred Nobel 'for studies of how institutions are formed and affect prosperity'.",
+      "metadata": {
+        "self_edit_raw": "- Daron Acemoglu, Simon Johnson, and James A. Robinson were awarded the 2024 Nobel Memorial Prize in Economic Sciences in Memory of Alfred Nobel 'for studies of how institutions are formed and affect prosperity'.\n- Extractive institutions impair long-term growth, whereas inclusive institutions that defend rule of law and democracy promote sustained economic prosperity.\n- On October 14, 2024, Daron Acemoglu, Simon Johnson, and James A. Robinson were awarded the 2024 Nobel Memorial Prize in Economic Sciences in Memory of Alfred Nobel 'for studies of how institutions are formed and affect prosperity'.",
+        "self_edit_fallback": false,
+        "self_edit_fallback_reason": null,
+        "self_edit_new_tokens": 131,
+        "self_edit_hit_limit": false,
+        "self_edit_include_passage": false,
+        "self_edit_prompt_hash": "55a20574cc1dc1a82c00908569a000517fd6c8a86f8db1d54a81ca9a8858f261",
+        "self_edit_train_truncated": false
+      },
+      "loss": {
+        "sft_loss": 0.6464857380837202,
+        "orth_penalty": 0.08741440623998642,
+        "total_loss": 0.7339001461863518,
+        "unweighted_overlap": 0.0009837397526228284,
+        "num_prev_adapters": 2,
+        "current_adapter_id": 3,
+        "trainable_params": 4358144
+      },
+      "orthogonality": {
+        "penalty_value": 0.08741440623998642,
+        "num_prev_adapters": 2
+      },
+      "accuracy_matrix": {
+        "fact_001": 0.0,
+        "fact_002": 0.2,
+        "fact_006": 0.4
+      },
+      "qa_correct": {
+        "fact_001": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_002": [
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        "fact_006": [
+          0,
+          0,
+          1,
+          0,
+          1
+        ]
+      },
+      "mean_accuracy": 0.20000000000000004
+    }
+  },
+  "curriculum_order_used": [
+    "fact_001",
+    "fact_002",
+    "fact_006"
+  ],
+  "end_time": "2026-12-09T14:40:11.234938",
+  "order_stats": {
+    "adjacent_same_domain": 1,
+    "random_expectation": 0.6667
+  }
+}

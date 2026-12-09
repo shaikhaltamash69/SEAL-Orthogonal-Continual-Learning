@@ -1,0 +1,58 @@
+{
+  "run_id": "C12_self_edit_smoke_seed42_20261208_174709",
+  "start_time": "2026-12-08T17:47:12.720165",
+  "config": {
+    "model_name": "Qwen/Qwen2.5-1.5B-Instruct",
+    "protocol_version": 5,
+    "config_name": "C12_self_edit_smoke",
+    "fact_pool_path": "data/fact_pool_original_19.json",
+    "num_facts": 3,
+    "baseline_path": "data/baseline_accuracy_qwen_qwen2.5_1.5b_instruct.json",
+    "synthetic_mode": "self_edit",
+    "self_edit_max_new_tokens": 256,
+    "self_edit_include_passage": false,
+    "self_edit_min_chars": 20,
+    "curriculum": "planned",
+    "order_seed": 7,
+    "lora_r": 16,
+    "lora_alpha": 32,
+    "lora_dropout": 0.1,
+    "lora_target_modules": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj"
+    ],
+    "sft_epochs": 10,
+    "lr": 0.001,
+    "max_length": 512,
+    "per_device_train_batch_size": 4,
+    "gradient_accumulation_steps": 1,
+    "save_checkpoints": true,
+    "checkpoint_interval": 5,
+    "eval_match": "strict",
+    "seed": 42,
+    "environment": {
+      "python": "3.12.0",
+      "python_full": "3.12.0 (tags/v3.12.0:0fb18b0, Oct  2 2023, 13:03:39) [MSC v.1935 64 bit (AMD64)]",
+      "git_commit": "4e0137e0c3f0fdaca8e6a1acd05b5051287e7b7a",
+      "torch": "2.6.0+cu124",
+      "cuda_available": true,
+      "cuda_version": "12.4",
+      "gpu_name": "NVIDIA RTX 4500 Ada Generation",
+      "gpu_count": 1,
+      "transformers": "4.47.0",
+      "peft": "0.20.0",
+      "bitsandbytes": "0.50.2",
+      "accelerate": "1.14.0"
+    },
+    "run_id": "C12_self_edit_smoke_seed42_20261208_174709",
+    "results_dir": "results/"
+  },
+  "steps": {
+    "0": {
+      "fact_id": "fact_001",
+      "synthetic_data": "- David Baker was awarded the 2024 Nobel Prize in Chemistry for his work on computational protein design.\n- Demis Hassabis and John M. Jumper were awarded the 2024 Nobel Prize in Chemistry for their development of AlphaFold2, an artificial intelligence model that solved a 50-year-old challenge in protein structure prediction.\n- Rosetta is a software suite developed by David Baker that allowed him to construct entirely new kinds of proteins.\n- AlphaFold2 is an artificial intelligence model that uses deep learning to predict the complex three-dimensional structure of proteins, solving a 50-year-old challenge in the field."
+    }
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "run_id": "C7b_olora_random_pertask_seed7_20261205_144916",
+  "start_time": "2026-12-05T14:49:19.434042",
+  "config": {
+    "protocol_version": 3,
+    "config_name": "C7b_olora_random_pertask",
+    "description": "Config C7b (v3): Per-task O-LoRA with seeded random curriculum under protocol 3",
+    "loop_type": "pertask_olora",
+    "olora_mode": "per_task",
+    "curriculum": "random",
+    "lambda_orth": 0.1,
+    "eval_match": "strict",
+    "synthetic_mode": "passage",
+    "learning_gate": false,
+    "model_name": "Qwen/Qwen2.5-1.5B-Instruct",
+    "lora_r": 16,
+    "lora_alpha": 32,
+    "lora_target_modules": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj"
+    ],
+    "lr": 0.001,
+    "sft_epochs": 10,
+    "results_dir": "results/",
+    "fact_pool_path": "data/fact_pool.json",
+    "baseline_accuracy_path": "data/baseline_accuracy_qwen_qwen2.5_1.5b_instruct.json",
+    "seed": 7,
+    "environment": {
+      "python": "3.12.0",
+      "python_full": "3.12.0 (tags/v3.12.0:0fb18b0, Oct  2 2023, 13:03:39) [MSC v.1935 64 bit (AMD64)]",
+      "git_commit": "22e8952412daec9961a748650d8d041663df9e5a",
+      "torch": "2.6.0+cu124",
+      "cuda_available": true,
+      "cuda_version": "12.4",
+      "gpu_name": "NVIDIA RTX 4500 Ada Generation",
+      "gpu_count": 1,
+      "transformers": "4.47.0",
+      "peft": "0.20.0",
+      "bitsandbytes": "0.50.2",
+      "accelerate": "1.14.0"
+    },
+    "run_id": "C7b_olora_random_pertask_seed7_20261205_144916"
+  },
+  "steps": {
+    "0": {
+      "fact_id": "fact_007",
+      "synthetic_data": "Title: Paris 2024 Olympics \u00e2\u20ac\u201d Armand Duplantis Pole Vault World Record\n\nOn August 5, 2024, at the Stade de France during the Paris 2024 Olympic Games, Swedish pole vaulter Armand 'Mondo' Duplantis retained his Olympic gold medal and set a new world record of 6.25 meters. Duplantis cleared the height on his third attempt in front of 80,000 spectators. This marked the ninth time in his career that he broke the pole vault world record, eclipsing his previous mark of 6.24 meters set earlier in April 2024."
+    }
+  }
+}

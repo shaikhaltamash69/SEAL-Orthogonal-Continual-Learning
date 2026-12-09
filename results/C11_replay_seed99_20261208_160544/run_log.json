@@ -1,0 +1,132 @@
+{
+  "run_id": "C11_replay_seed99_20261208_160544",
+  "start_time": "2026-12-08T16:05:47.572613",
+  "config": {
+    "protocol_version": 4,
+    "config_name": "C11_replay",
+    "description": "Config C11 Smoke Test: Replay baseline with 3 facts for verification",
+    "loop_type": "replay",
+    "curriculum": "planned",
+    "eval_match": "strict",
+    "synthetic_mode": "passage",
+    "learning_gate": false,
+    "model_name": "Qwen/Qwen2.5-1.5B-Instruct",
+    "lora_r": 16,
+    "lora_alpha": 32,
+    "lr": 0.001,
+    "sft_epochs": 10,
+    "max_length": 512,
+    "results_dir": "results/",
+    "fact_pool_path": "data/fact_pool_smoke_3.json",
+    "baseline_accuracy_path": "data/baseline_accuracy_qwen_qwen2.5_1.5b_instruct.json",
+    "seed": 99,
+    "environment": {
+      "python": "3.12.0",
+      "python_full": "3.12.0 (tags/v3.12.0:0fb18b0, Oct  2 2023, 13:03:39) [MSC v.1935 64 bit (AMD64)]",
+      "git_commit": "2242fdcb2e99a7bf80ceff293ab1482275bfa0c9",
+      "torch": "2.6.0+cu124",
+      "cuda_available": true,
+      "cuda_version": "12.4",
+      "gpu_name": "NVIDIA RTX 4500 Ada Generation",
+      "gpu_count": 1,
+      "transformers": "4.47.0",
+      "peft": "0.20.0",
+      "bitsandbytes": "0.50.2",
+      "accelerate": "1.14.0"
+    },
+    "run_id": "C11_replay_seed99_20261208_160544"
+  },
+  "steps": {
+    "0": {
+      "loss": {
+        "sft_loss": 0.539237767830491,
+        "replay": true
+      },
+      "accuracy_matrix": {
+        "fact_001": 1.0
+      },
+      "qa_correct": {
+        "fact_001": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "mean_accuracy": 1.0
+    },
+    "1": {
+      "loss": {
+        "sft_loss": 0.37292954572476444,
+        "replay": true
+      },
+      "accuracy_matrix": {
+        "fact_001": 0.4,
+        "fact_002": 0.8
+      },
+      "qa_correct": {
+        "fact_001": [
+          1,
+          1,
+          0,
+          0,
+          0
+        ],
+        "fact_002": [
+          0,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "mean_accuracy": 0.6000000000000001
+    },
+    "2": {
+      "loss": {
+        "sft_loss": 0.4938518453389406,
+        "replay": true
+      },
+      "accuracy_matrix": {
+        "fact_001": 0.6,
+        "fact_002": 0.8,
+        "fact_006": 0.2
+      },
+      "qa_correct": {
+        "fact_001": [
+          1,
+          1,
+          0,
+          1,
+          0
+        ],
+        "fact_002": [
+          0,
+          1,
+          1,
+          1,
+          1
+        ],
+        "fact_006": [
+          0,
+          0,
+          1,
+          0,
+          0
+        ]
+      },
+      "mean_accuracy": 0.5333333333333333
+    }
+  },
+  "curriculum_order_used": [
+    "fact_001",
+    "fact_002",
+    "fact_006"
+  ],
+  "end_time": "2026-12-08T16:06:54.804411",
+  "order_stats": {
+    "adjacent_same_domain": 1,
+    "random_expectation": 4.2667
+  }
+}

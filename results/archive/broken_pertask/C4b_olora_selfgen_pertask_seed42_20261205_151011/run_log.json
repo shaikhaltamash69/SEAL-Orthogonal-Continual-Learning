@@ -1,0 +1,103 @@
+{
+  "run_id": "C4b_olora_selfgen_pertask_seed42_20261205_151011",
+  "start_time": "2026-12-05T15:10:15.305077",
+  "config": {
+    "protocol_version": 3,
+    "config_name": "C4b_olora_selfgen_pertask",
+    "description": "Config C4b (v3): Per-task O-LoRA with self-generated curriculum under protocol 3",
+    "loop_type": "pertask_olora",
+    "olora_mode": "per_task",
+    "curriculum": "self_generated",
+    "selection_mode": "online",
+    "selection_method": "logprob",
+    "shuffle_candidates": true,
+    "fallback_policy": "random",
+    "curriculum_temperature": 0.7,
+    "lambda_orth": 0.1,
+    "eval_match": "strict",
+    "synthetic_mode": "passage",
+    "learning_gate": false,
+    "model_name": "Qwen/Qwen2.5-1.5B-Instruct",
+    "lora_r": 16,
+    "lora_alpha": 32,
+    "lora_target_modules": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj"
+    ],
+    "lr": 0.001,
+    "sft_epochs": 10,
+    "results_dir": "results/",
+    "fact_pool_path": "data/fact_pool.json",
+    "baseline_accuracy_path": "data/baseline_accuracy_qwen_qwen2.5_1.5b_instruct.json",
+    "seed": 42,
+    "environment": {
+      "python": "3.12.0",
+      "python_full": "3.12.0 (tags/v3.12.0:0fb18b0, Oct  2 2023, 13:03:39) [MSC v.1935 64 bit (AMD64)]",
+      "git_commit": "22e8952412daec9961a748650d8d041663df9e5a",
+      "torch": "2.6.0+cu124",
+      "cuda_available": true,
+      "cuda_version": "12.4",
+      "gpu_name": "NVIDIA RTX 4500 Ada Generation",
+      "gpu_count": 1,
+      "transformers": "4.47.0",
+      "peft": "0.20.0",
+      "bitsandbytes": "0.50.2",
+      "accelerate": "1.14.0"
+    },
+    "run_id": "C4b_olora_selfgen_pertask_seed42_20261205_151011",
+    "curriculum_order_used": "online"
+  },
+  "steps": {
+    "0": {
+      "curriculum_choice": {
+        "remaining_candidates": [
+          "fact_015",
+          "fact_001",
+          "fact_008",
+          "fact_017",
+          "fact_007",
+          "fact_006",
+          "fact_014",
+          "fact_013",
+          "fact_002",
+          "fact_009"
+        ],
+        "model_chose": "fact_006",
+        "model_reasoning": "Logprob selection (temp=0.7): {'fact_015': -1.125, 'fact_001': -1.0703125, 'fact_008': -0.8671875, 'fact_017': -0.84375, 'fact_007': -0.91796875, 'fact_006': -1.25, 'fact_014': -1.1171875, 'fact_013': -0.87109375, 'fact_002': -1.25, 'fact_009': -1.0234375}",
+        "fallback_used": false,
+        "timestamp": "2026-12-05T15:10:16.120673",
+        "displayed_order": [
+          "fact_015",
+          "fact_001",
+          "fact_008",
+          "fact_017",
+          "fact_007",
+          "fact_006",
+          "fact_014",
+          "fact_013",
+          "fact_002",
+          "fact_009"
+        ],
+        "displayed_position": 6,
+        "parse_strategy": "logprob",
+        "selection_method": "logprob",
+        "scores": {
+          "fact_015": -1.125,
+          "fact_001": -1.0703125,
+          "fact_008": -0.8671875,
+          "fact_017": -0.84375,
+          "fact_007": -0.91796875,
+          "fact_006": -1.25,
+          "fact_014": -1.1171875,
+          "fact_013": -0.87109375,
+          "fact_002": -1.25,
+          "fact_009": -1.0234375
+        }
+      },
+      "fact_id": "fact_006",
+      "synthetic_data": "Title: Nobel Memorial Prize in Economic Sciences 2024 \u00e2\u20ac\u201d Institutional Economics\n\nOn October 14, 2024, Daron Acemoglu, Simon Johnson, and James A. Robinson were awarded the Sveriges Riksbank Prize in Economic Sciences in Memory of Alfred Nobel 'for studies of how institutions are formed and affect prosperity'. Their work demonstrated that societal institutions established during European colonization created a persistent impact on economic development. Extractive institutions impair long-term growth, whereas inclusive institutions that defend rule of law and democracy promote sustained economic prosperity."
+    }
+  }
+}

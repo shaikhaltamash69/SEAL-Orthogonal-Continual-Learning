@@ -1,0 +1,18 @@
+{
+  "run_id": "TEST_RUN",
+  "start_time": "2026-12-08T17:07:25.793949",
+  "config": {
+    "model_name": "Qwen/Qwen2.5-1.5B-Instruct",
+    "synthetic_mode": "self_edit",
+    "self_edit_max_new_tokens": 256,
+    "self_edit_include_passage": false,
+    "self_edit_min_chars": 20,
+    "max_length": 512,
+    "lora_r": 16,
+    "lora_alpha": 32,
+    "device": "cpu",
+    "run_id": "TEST_RUN",
+    "results_dir": "results/test"
+  },
+  "steps": {}
+}

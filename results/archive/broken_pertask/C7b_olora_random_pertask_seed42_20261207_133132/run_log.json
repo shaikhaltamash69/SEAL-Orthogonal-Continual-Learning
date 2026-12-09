@@ -1,0 +1,233 @@
+{
+  "run_id": "C7b_olora_random_pertask_seed42_20261207_133132",
+  "start_time": "2026-12-07T13:31:36.919837",
+  "config": {
+    "protocol_version": 3,
+    "config_name": "C7b_olora_random_pertask",
+    "description": "Config C7b (v3): Per-task O-LoRA with seeded random curriculum under protocol 3",
+    "loop_type": "pertask_olora",
+    "olora_mode": "per_task",
+    "curriculum": "random",
+    "lambda_orth": 0.1,
+    "eval_match": "strict",
+    "synthetic_mode": "passage",
+    "learning_gate": false,
+    "model_name": "Qwen/Qwen2.5-1.5B-Instruct",
+    "lora_r": 16,
+    "lora_alpha": 32,
+    "lora_target_modules": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj"
+    ],
+    "lr": 0.001,
+    "sft_epochs": 10,
+    "results_dir": "results/",
+    "fact_pool_path": "data/fact_pool.json",
+    "baseline_accuracy_path": "data/baseline_accuracy_qwen_qwen2.5_1.5b_instruct.json",
+    "seed": 42,
+    "environment": {
+      "python": "3.12.0",
+      "python_full": "3.12.0 (tags/v3.12.0:0fb18b0, Oct  2 2023, 13:03:39) [MSC v.1935 64 bit (AMD64)]",
+      "git_commit": "085dec85c09de1f3b5772703a0bcc1316fe6d5a7",
+      "torch": "2.6.0+cu124",
+      "cuda_available": true,
+      "cuda_version": "12.4",
+      "gpu_name": "NVIDIA RTX 4500 Ada Generation",
+      "gpu_count": 1,
+      "transformers": "4.47.0",
+      "peft": "0.20.0",
+      "bitsandbytes": "0.50.2",
+      "accelerate": "1.14.0"
+    },
+    "run_id": "C7b_olora_random_pertask_seed42_20261207_133132"
+  },
+  "steps": {
+    "0": {
+      "fact_id": "fact_012",
+      "synthetic_data": "Title: JWST Discovery \u00e2\u20ac\u201d JADES-GS-z14-0 Most Distant Galaxy\n\nIn May 2024, astronomers using the James Webb Space Telescope (JWST) confirmed the discovery of JADES-GS-z14-0, the most distant galaxy ever observed. The galaxy is seen as it existed just 290 million years after the Big Bang, at an extraordinary redshift of 14.32. Spectroscopic measurements by JWST's NIRSpec instrument revealed that the galaxy is unexpectedly bright and large, spanning over 1,600 light-years across and containing strong oxygen signatures.",
+      "loss": {
+        "sft_loss": 0.614703836478293,
+        "orth_penalty": 0.0,
+        "total_loss": 0.614703836478293,
+        "unweighted_overlap": 0.0,
+        "num_prev_adapters": 0,
+        "current_adapter_id": 1,
+        "trainable_params": 4358144
+      },
+      "orthogonality": {
+        "penalty_value": 0.0,
+        "num_prev_adapters": 0
+      },
+      "accuracy_matrix": {
+        "fact_012": 0.2
+      },
+      "qa_correct": {
+        "fact_012": [
+          0,
+          0,
+          1,
+          0,
+          0
+        ]
+      },
+      "mean_accuracy": 0.2
+    },
+    "1": {
+      "fact_id": "fact_018",
+      "synthetic_data": "Title: 2024 US Presidential Election \u00e2\u20ac\u201d Electoral Victory of Donald Trump\n\nOn November 5, 2024, the 60th quadrennial United States presidential election was held. Former President Donald Trump defeated incumbent Vice President Kamala Harris, securing 312 electoral votes to Harris's 226 electoral votes. Trump won all seven battleground swing states\u00e2\u20ac\u201dPennsylvania, Georgia, North Carolina, Michigan, Arizona, Wisconsin, and Nevada\u00e2\u20ac\u201dand became only the second president in U.S. history to serve non-consecutive terms after Grover Cleveland.",
+      "loss": {
+        "sft_loss": 0.3180514303734526,
+        "orth_penalty": 0.04151277979835868,
+        "total_loss": 0.35956420870497824,
+        "unweighted_overlap": 0.0007658188096684171,
+        "num_prev_adapters": 1,
+        "current_adapter_id": 2,
+        "trainable_params": 4358144
+      },
+      "orthogonality": {
+        "penalty_value": 0.04151277979835868,
+        "num_prev_adapters": 1
+      },
+      "accuracy_matrix": {
+        "fact_012": 0.2,
+        "fact_018": 0.6
+      },
+      "qa_correct": {
+        "fact_012": [
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        "fact_018": [
+          1,
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      "mean_accuracy": 0.4
+    },
+    "2": {
+      "fact_id": "fact_011",
+      "synthetic_data": "Title: NASA Europa Clipper Launch \u00e2\u20ac\u201d Exploring Jupiter's Ocean Moon\n\nOn October 14, 2024, NASA successfully launched the Europa Clipper spacecraft aboard a SpaceX Falcon Heavy rocket from Launch Complex 39A at Kennedy Space Center, Florida. Europa Clipper is NASA's largest planetary exploration spacecraft ever built. Designed to investigate Jupiter's icy moon Europa, the mission will travel 1.8 billion miles and is targeted to enter Jupiter orbit in April 2030, where it will perform 49 close flybys to search for signs of conditions suitable for life.",
+      "loss": {
+        "sft_loss": 0.7642344523221254,
+        "orth_penalty": 0.0866326667368412,
+        "total_loss": 0.8508671445772051,
+        "unweighted_overlap": 0.0006730253478183711,
+        "num_prev_adapters": 2,
+        "current_adapter_id": 3,
+        "trainable_params": 4358144
+      },
+      "orthogonality": {
+        "penalty_value": 0.0866326667368412,
+        "num_prev_adapters": 2
+      },
+      "accuracy_matrix": {
+        "fact_012": 0.0,
+        "fact_018": 0.4,
+        "fact_011": 0.6
+      },
+      "qa_correct": {
+        "fact_012": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_018": [
+          1,
+          0,
+          0,
+          1,
+          0
+        ],
+        "fact_011": [
+          1,
+          1,
+          1,
+          0,
+          0
+        ]
+      },
+      "mean_accuracy": 0.3333333333333333
+    },
+    "3": {
+      "fact_id": "fact_010",
+      "synthetic_data": "Title: China's Chang'e 6 Lunar Mission \u00e2\u20ac\u201d Far Side Sample Return\n\nOn June 25, 2024, China's Chang'e 6 return capsule successfully landed in Siziwang Banner, Inner Mongolia, carrying 1,935.3 grams of lunar samples. Launched on May 3, 2024, Chang'e 6 became the first spacecraft in human history to retrieve surface and subsurface samples from the far side of the Moon. The lander touched down inside the Apollo Basin within the massive South Pole-Aitken (SPA) Basin at coordinates 42\u00c2\u00b0S, 206\u00c2\u00b0E.",
+      "loss": {
+        "sft_loss": 0.7056493893731386,
+        "orth_penalty": 0.14724557623267173,
+        "total_loss": 0.8528949409723282,
+        "unweighted_overlap": 0.0013957895476085554,
+        "num_prev_adapters": 3,
+        "current_adapter_id": 4,
+        "trainable_params": 4358144
+      },
+      "orthogonality": {
+        "penalty_value": 0.14724557623267173,
+        "num_prev_adapters": 3
+      },
+      "accuracy_matrix": {
+        "fact_012": 0.0,
+        "fact_018": 0.6,
+        "fact_011": 0.6,
+        "fact_010": 0.4
+      },
+      "qa_correct": {
+        "fact_012": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_018": [
+          1,
+          1,
+          0,
+          1,
+          0
+        ],
+        "fact_011": [
+          1,
+          0,
+          1,
+          1,
+          0
+        ],
+        "fact_010": [
+          0,
+          1,
+          1,
+          0,
+          0
+        ]
+      },
+      "mean_accuracy": 0.4
+    },
+    "4": {
+      "fact_id": "fact_020",
+      "synthetic_data": "Title: Australian Open 2024 \u00e2\u20ac\u201d Men's Singles Champion Jannik Sinner\n\nOn January 28, 2024, 22-year-old Italian tennis player Jannik Sinner won his first Grand Slam title at the Australian Open in Melbourne. Sinner came back from two sets down to defeat Daniil Medvedev 3\u00e2\u20ac\u201c6, 3\u00e2\u20ac\u201c6, 6\u00e2\u20ac\u201c4, 6\u00e2\u20ac\u201c4, 6\u00e2\u20ac\u201c3 in a thrilling five-set final lasting 3 hours and 44 minutes. Sinner became the first Italian player in history to win the Australian Open singles title.",
+      "loss": {
+        "sft_loss": 0.329584729205817,
+        "orth_penalty": 0.20674795061349868,
+        "total_loss": 0.5363326802849769,
+        "unweighted_overlap": 0.0023932491074966883,
+        "num_prev_adapters": 4,
+        "current_adapter_id": 5,
+        "trainable_params": 4358144
+      },
+      "orthogonality": {
+        "penalty_value": 0.20674795061349868,
+        "num_prev_adapters": 4
+      }
+    }
+  }
+}

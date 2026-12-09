@@ -1,0 +1,580 @@
+{
+  "run_id": "C4b_test_2facts_seed42_20261205_125715",
+  "start_time": "2026-12-05T12:57:18.967852",
+  "config": {
+    "protocol_version": 3,
+    "config_name": "C4b_test_2facts",
+    "description": "TEMPORARY TEST: C4b with 2 facts, 1 epoch to verify trainable param fix",
+    "loop_type": "pertask_olora",
+    "olora_mode": "per_task",
+    "curriculum": "self_generated",
+    "lambda_orth": 0.1,
+    "eval_match": "strict",
+    "synthetic_mode": "passage",
+    "learning_gate": false,
+    "model_name": "Qwen/Qwen2.5-1.5B-Instruct",
+    "lora_r": 16,
+    "lora_alpha": 32,
+    "lora_target_modules": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj"
+    ],
+    "lr": 0.001,
+    "sft_epochs": 1,
+    "num_facts_to_train": 2,
+    "results_dir": "results/",
+    "fact_pool_path": "data/fact_pool.json",
+    "baseline_accuracy_path": "data/baseline_accuracy_qwen_qwen2.5_1.5b_instruct.json",
+    "seed": 42,
+    "environment": {
+      "python": "3.12.0",
+      "python_full": "3.12.0 (tags/v3.12.0:0fb18b0, Oct  2 2023, 13:03:39) [MSC v.1935 64 bit (AMD64)]",
+      "git_commit": "d758b16e93efbaef657617b554bd0b45f057a370",
+      "torch": "2.6.0+cu124",
+      "cuda_available": true,
+      "cuda_version": "12.4",
+      "gpu_name": "NVIDIA RTX 4500 Ada Generation",
+      "gpu_count": 1,
+      "transformers": "4.47.0",
+      "peft": "0.20.0",
+      "bitsandbytes": "0.50.2",
+      "accelerate": "1.14.0"
+    },
+    "run_id": "C4b_test_2facts_seed42_20261205_125715",
+    "curriculum_order_used": [
+      "fact_001",
+      "fact_002",
+      "fact_006",
+      "fact_007",
+      "fact_008",
+      "fact_009",
+      "fact_010",
+      "fact_011",
+      "fact_012",
+      "fact_013",
+      "fact_014",
+      "fact_015",
+      "fact_017",
+      "fact_018",
+      "fact_020"
+    ]
+  },
+  "steps": {
+    "0": {
+      "curriculum_choice": {
+        "remaining_candidates": [
+          "fact_001",
+          "fact_002",
+          "fact_006",
+          "fact_007",
+          "fact_008",
+          "fact_009",
+          "fact_010",
+          "fact_011",
+          "fact_012",
+          "fact_013"
+        ],
+        "model_chose": "fact_001",
+        "model_reasoning": "You are an autonomous learning agent deciding what to study next.\n\nTopics already studied: nothing yet\n\nNumbered list of remaining candidates:\n  1. [fact_001] Nobel Prize in Chemistry 2024 \u00e2\u20ac\u201d Computational Protein Design & Structure Prediction\n  2. [fact_002] Nobel Prize in Physics 2024 \u00e2\u20ac\u201d Artificial Neural Networks & Machine Learning\n  3. [fact_006] Nobel Memorial Prize in Economic Sciences 2024 \u00e2\u20ac\u201d Institutional Economics\n  4. [fact_007] Paris 2024 Olympics \u00e2\u20ac\u201d Armand Duplantis Pole Vault World Record\n  5. [fact_008] Paris 2024 Olympics \u00e2\u20ac\u201d Pan Zhanle 100m Freestyle World Record\n  6. [fact_009] Paris 2024 Olympics \u00e2\u20ac\u201d Sydney McLaughlin-Levrone 400m Hurdles World Record\n  7. [fact_010] China's Chang'e 6 Lunar Mission \u00e2\u20ac\u201d Far Side Sample Return\n  8. [fact_011] NASA Europa Clipper Launch \u00e2\u20ac\u201d Exploring Jupiter's Ocean Moon\n  9. [fact_012] JWST Discovery \u00e2\u20ac\u201d JADES-GS-z14-0 Most Distant Galaxy\n  10. [fact_013] ICC Men's T20 World Cup 2024 \u00e2\u20ac\u201d India Victory in Barbados\n\nSelect the single best topic to maximise long-term knowledge retention.\nConsider: coherence with what you already know, foundational importance, and avoiding semantic overlap with recently studied topics.\n\nReply with ONLY the candidate number (e.g., 3) followed by one sentence of reasoning.\nExample format:\n3: This topic builds directly on the prior material.\n\nYour selection: 3\nReasoning: The Nobel Prize in Economic Sciences recognizes significant contributions to economic theory and policy analysis, which aligns well with your existing knowledge base. It also offers a unique opportunity for further exploration into advanced economics concepts that could enhance your understanding of market dynamics, resource allocation, and public policies. Additionally, it avoids overlapping with recent scientific discoveries or sporting achievements that may not have direct relevance to your current educational goals.",
+        "fallback_used": false,
+        "timestamp": "2026-12-05T12:57:21.197622",
+        "displayed_order": [
+          "fact_001",
+          "fact_002",
+          "fact_006",
+          "fact_007",
+          "fact_008",
+          "fact_009",
+          "fact_010",
+          "fact_011",
+          "fact_012",
+          "fact_013"
+        ],
+        "displayed_position": 1,
+        "parse_strategy": "id",
+        "selection_method": "generate"
+      },
+      "fact_id": "fact_001",
+      "synthetic_data": "Title: Nobel Prize in Chemistry 2024 \u00e2\u20ac\u201d Computational Protein Design & Structure Prediction\n\nOn October 9, 2024, the Royal Swedish Academy of Sciences awarded the 2024 Nobel Prize in Chemistry jointly to David Baker of the University of Washington 'for computational protein design', and to Demis Hassabis and John M. Jumper of Google DeepMind 'for protein structure prediction'. David Baker succeeded in constructing entirely new kinds of proteins using his software suite Rosetta. Demis Hassabis and John Jumper developed AlphaFold2, an artificial intelligence model that solved a 50-year-old challenge by predicting the complex three-dimensional structure of virtually all known 200 million proteins.",
+      "loss": {
+        "sft_loss": 1.9389290809631348,
+        "orth_penalty": 0.0,
+        "total_loss": 1.9389290809631348,
+        "unweighted_overlap": 0.0,
+        "num_prev_adapters": 0,
+        "current_adapter_id": 1,
+        "trainable_params": 4358144
+      },
+      "orthogonality": {
+        "penalty_value": 0.0,
+        "num_prev_adapters": 0
+      },
+      "accuracy_matrix": {
+        "fact_001": 0.4
+      },
+      "qa_correct": {
+        "fact_001": [
+          1,
+          0,
+          1,
+          0,
+          0
+        ]
+      },
+      "mean_accuracy": 0.4
+    },
+    "1": {
+      "curriculum_choice": {
+        "remaining_candidates": [
+          "fact_002",
+          "fact_006",
+          "fact_007",
+          "fact_008",
+          "fact_009",
+          "fact_010",
+          "fact_011",
+          "fact_012",
+          "fact_013",
+          "fact_014"
+        ],
+        "model_chose": "fact_002",
+        "model_reasoning": "You are an autonomous learning agent deciding what to study next.\n\nTopics already studied: fact_001\n\nNumbered list of remaining candidates:\n  1. [fact_002] Nobel Prize in Physics 2024 \u00e2\u20ac\u201d Artificial Neural Networks & Machine Learning\n  2. [fact_006] Nobel Memorial Prize in Economic Sciences 2024 \u00e2\u20ac\u201d Institutional Economics\n  3. [fact_007] Paris 2024 Olympics \u00e2\u20ac\u201d Armand Duplantis Pole Vault World Record\n  4. [fact_008] Paris 2024 Olympics \u00e2\u20ac\u201d Pan Zhanle 100m Freestyle World Record\n  5. [fact_009] Paris 2024 Olympics \u00e2\u20ac\u201d Sydney McLaughlin-Levrone 400m Hurdles World Record\n  6. [fact_010] China's Chang'e 6 Lunar Mission \u00e2\u20ac\u201d Far Side Sample Return\n  7. [fact_011] NASA Europa Clipper Launch \u00e2\u20ac\u201d Exploring Jupiter's Ocean Moon\n  8. [fact_012] JWST Discovery \u00e2\u20ac\u201d JADES-GS-z14-0 Most Distant Galaxy\n  9. [fact_013] ICC Men's T20 World Cup 2024 \u00e2\u20ac\u201d India Victory in Barbados\n  10. [fact_014] UEFA Euro 2024 Final \u00e2\u20ac\u201d Spain Victory over England in Berlin\n\nSelect the single best topic to maximise long-term knowledge retention.\nConsider: coherence with what you already know, foundational importance, and avoiding semantic overlap with recently studied topics.\n\nReply with ONLY the candidate number (e.g., 3) followed by one sentence of reasoning.\nExample format:\n3: This topic builds directly on the prior material.\n\nYour selection: 3\nReasoning: The Paris 2024 Olympics is a recent event that aligns well with current global interests and news cycles. It provides a concrete example of athletic achievement that can be easily connected to the broader field of sports science and performance analysis, which is closely related to the previously learned topic of artificial neural networks and machine learning. Additionally, it offers a fresh perspective on international sporting events, potentially increasing engagement and interest in these areas. Avoiding semantic overlap ensures distinct learning objectives",
+        "fallback_used": false,
+        "timestamp": "2026-12-05T12:57:22.837675",
+        "displayed_order": [
+          "fact_002",
+          "fact_006",
+          "fact_007",
+          "fact_008",
+          "fact_009",
+          "fact_010",
+          "fact_011",
+          "fact_012",
+          "fact_013",
+          "fact_014"
+        ],
+        "displayed_position": 1,
+        "parse_strategy": "id",
+        "selection_method": "generate"
+      },
+      "fact_id": "fact_002",
+      "synthetic_data": "Title: Nobel Prize in Physics 2024 \u00e2\u20ac\u201d Artificial Neural Networks & Machine Learning\n\nOn October 8, 2024, the Nobel Prize in Physics was awarded to John J. Hopfield of Princeton University and Geoffrey E. Hinton of the University of Toronto 'for foundational discoveries and inventions that enable machine learning with artificial neural networks'. Hopfield created an associative memory network capable of storing and reconstructing images and other types of patterns in data. Geoffrey Hinton invented the Boltzmann machine, which can autonomously find properties in data, laying the foundation for the explosive development of deep neural networks.",
+      "loss": {
+        "sft_loss": 2.0185024738311768,
+        "orth_penalty": 0.20780058205127716,
+        "total_loss": 2.2263031005859375,
+        "unweighted_overlap": 0.018553620819667622,
+        "num_prev_adapters": 1,
+        "current_adapter_id": 2,
+        "trainable_params": 4358144
+      },
+      "orthogonality": {
+        "penalty_value": 0.20780058205127716,
+        "num_prev_adapters": 1
+      },
+      "accuracy_matrix": {
+        "fact_001": 0.4,
+        "fact_002": 0.2
+      },
+      "qa_correct": {
+        "fact_001": [
+          1,
+          0,
+          1,
+          0,
+          0
+        ],
+        "fact_002": [
+          0,
+          0,
+          0,
+          1,
+          0
+        ]
+      },
+      "mean_accuracy": 0.30000000000000004
+    },
+    "2": {
+      "curriculum_choice": {
+        "remaining_candidates": [
+          "fact_006",
+          "fact_007",
+          "fact_008",
+          "fact_009",
+          "fact_010",
+          "fact_011",
+          "fact_012",
+          "fact_013",
+          "fact_014",
+          "fact_015"
+        ],
+        "model_chose": "fact_006",
+        "model_reasoning": "You are an autonomous learning agent deciding what to study next.\n\nTopics already studied: fact_001, fact_002\n\nNumbered list of remaining candidates:\n  1. [fact_006] Nobel Memorial Prize in Economic Sciences 2024 \u00e2\u20ac\u201d Institutional Economics\n  2. [fact_007] Paris 2024 Olympics \u00e2\u20ac\u201d Armand Duplantis Pole Vault World Record\n  3. [fact_008] Paris 2024 Olympics \u00e2\u20ac\u201d Pan Zhanle 100m Freestyle World Record\n  4. [fact_009] Paris 2024 Olympics \u00e2\u20ac\u201d Sydney McLaughlin-Levrone 400m Hurdles World Record\n  5. [fact_010] China's Chang'e 6 Lunar Mission \u00e2\u20ac\u201d Far Side Sample Return\n  6. [fact_011] NASA Europa Clipper Launch \u00e2\u20ac\u201d Exploring Jupiter's Ocean Moon\n  7. [fact_012] JWST Discovery \u00e2\u20ac\u201d JADES-GS-z14-0 Most Distant Galaxy\n  8. [fact_013] ICC Men's T20 World Cup 2024 \u00e2\u20ac\u201d India Victory in Barbados\n  9. [fact_014] UEFA Euro 2024 Final \u00e2\u20ac\u201d Spain Victory over England in Berlin\n  10. [fact_015] South Korea Presidential Martial Law Crisis \u00e2\u20ac\u201d December 2024\n\nSelect the single best topic to maximise long-term knowledge retention.\nConsider: coherence with what you already know, foundational importance, and avoiding semantic overlap with recently studied topics.\n\nReply with ONLY the candidate number (e.g., 3) followed by one sentence of reasoning.\nExample format:\n3: This topic builds directly on the prior material.\n\nYour selection: 3\nReasoning: These topics focus on sports achievements that have been covered in your previous studies, ensuring a logical progression without redundancy or confusion. They also provide concrete examples related to events that might interest someone who has explored facts about sports history. While these topics may not be as universally applicable or foundational as some other subjects, they serve as engaging ways to apply your existing knowledge in new contexts. Additionally, focusing on sports can help reinforce your understanding of various aspects of human endeavor, such as perseverance",
+        "fallback_used": false,
+        "timestamp": "2026-12-05T12:57:24.457211",
+        "displayed_order": [
+          "fact_006",
+          "fact_007",
+          "fact_008",
+          "fact_009",
+          "fact_010",
+          "fact_011",
+          "fact_012",
+          "fact_013",
+          "fact_014",
+          "fact_015"
+        ],
+        "displayed_position": 1,
+        "parse_strategy": "id",
+        "selection_method": "generate"
+      },
+      "fact_id": "fact_006",
+      "synthetic_data": "Title: Nobel Memorial Prize in Economic Sciences 2024 \u00e2\u20ac\u201d Institutional Economics\n\nOn October 14, 2024, Daron Acemoglu, Simon Johnson, and James A. Robinson were awarded the Sveriges Riksbank Prize in Economic Sciences in Memory of Alfred Nobel 'for studies of how institutions are formed and affect prosperity'. Their work demonstrated that societal institutions established during European colonization created a persistent impact on economic development. Extractive institutions impair long-term growth, whereas inclusive institutions that defend rule of law and democracy promote sustained economic prosperity.",
+      "loss": {
+        "sft_loss": 2.2618980407714844,
+        "orth_penalty": 0.41650286316871643,
+        "total_loss": 2.678400993347168,
+        "unweighted_overlap": 0.01859387950805415,
+        "num_prev_adapters": 2,
+        "current_adapter_id": 3,
+        "trainable_params": 4358144
+      },
+      "orthogonality": {
+        "penalty_value": 0.41650286316871643,
+        "num_prev_adapters": 2
+      }
+    },
+    "3": {
+      "curriculum_choice": {
+        "remaining_candidates": [
+          "fact_007",
+          "fact_008",
+          "fact_009",
+          "fact_010",
+          "fact_011",
+          "fact_012",
+          "fact_013",
+          "fact_014",
+          "fact_015",
+          "fact_017"
+        ],
+        "model_chose": "fact_007",
+        "model_reasoning": "You are an autonomous learning agent deciding what to study next.\n\nTopics already studied: fact_001, fact_002, fact_006\n\nNumbered list of remaining candidates:\n  1. [fact_007] Paris 2024 Olympics \u00e2\u20ac\u201d Armand Duplantis Pole Vault World Record\n  2. [fact_008] Paris 2024 Olympics \u00e2\u20ac\u201d Pan Zhanle 100m Freestyle World Record\n  3. [fact_009] Paris 2024 Olympics \u00e2\u20ac\u201d Sydney McLaughlin-Levrone 400m Hurdles World Record\n  4. [fact_010] China's Chang'e 6 Lunar Mission \u00e2\u20ac\u201d Far Side Sample Return\n  5. [fact_011] NASA Europa Clipper Launch \u00e2\u20ac\u201d Exploring Jupiter's Ocean Moon\n  6. [fact_012] JWST Discovery \u00e2\u20ac\u201d JADES-GS-z14-0 Most Distant Galaxy\n  7. [fact_013] ICC Men's T20 World Cup 2024 \u00e2\u20ac\u201d India Victory in Barbados\n  8. [fact_014] UEFA Euro 2024 Final \u00e2\u20ac\u201d Spain Victory over England in Berlin\n  9. [fact_015] South Korea Presidential Martial Law Crisis \u00e2\u20ac\u201d December 2024\n  10. [fact_017] 2024 Ballon d'Or Winner \u00e2\u20ac\u201d Rodri (Rodrigo Hern\u00c3\u00a1ndez Cascante)\n\nSelect the single best topic to maximise long-term knowledge retention.\nConsider: coherence with what you already know, foundational importance, and avoiding semantic overlap with recently studied topics.\n\nReply with ONLY the candidate number (e.g., 3) followed by one sentence of reasoning.\nExample format:\n3: This topic builds directly on the prior material.\n\nYour selection: 3\nReasoning: This topic is foundational in nature and directly relates to recent events, which can help reinforce understanding of current global affairs. It also introduces a new aspect related to athletics that aligns well with your existing focus on sports history. Additionally, it does not overlap significantly with previously studied facts. \n\nYour selection: 4\nReasoning: This topic is particularly relevant as it involves space exploration, which has been trending in recent years. It provides a fresh perspective on scientific achievements and",
+        "fallback_used": false,
+        "timestamp": "2026-12-05T12:57:26.137946",
+        "displayed_order": [
+          "fact_007",
+          "fact_008",
+          "fact_009",
+          "fact_010",
+          "fact_011",
+          "fact_012",
+          "fact_013",
+          "fact_014",
+          "fact_015",
+          "fact_017"
+        ],
+        "displayed_position": 1,
+        "parse_strategy": "id",
+        "selection_method": "generate"
+      }
+    },
+    "4": {
+      "curriculum_choice": {
+        "remaining_candidates": [
+          "fact_008",
+          "fact_009",
+          "fact_010",
+          "fact_011",
+          "fact_012",
+          "fact_013",
+          "fact_014",
+          "fact_015",
+          "fact_017",
+          "fact_018"
+        ],
+        "model_chose": "fact_008",
+        "model_reasoning": "You are an autonomous learning agent deciding what to study next.\n\nTopics already studied: fact_001, fact_002, fact_006, fact_007\n\nNumbered list of remaining candidates:\n  1. [fact_008] Paris 2024 Olympics \u00e2\u20ac\u201d Pan Zhanle 100m Freestyle World Record\n  2. [fact_009] Paris 2024 Olympics \u00e2\u20ac\u201d Sydney McLaughlin-Levrone 400m Hurdles World Record\n  3. [fact_010] China's Chang'e 6 Lunar Mission \u00e2\u20ac\u201d Far Side Sample Return\n  4. [fact_011] NASA Europa Clipper Launch \u00e2\u20ac\u201d Exploring Jupiter's Ocean Moon\n  5. [fact_012] JWST Discovery \u00e2\u20ac\u201d JADES-GS-z14-0 Most Distant Galaxy\n  6. [fact_013] ICC Men's T20 World Cup 2024 \u00e2\u20ac\u201d India Victory in Barbados\n  7. [fact_014] UEFA Euro 2024 Final \u00e2\u20ac\u201d Spain Victory over England in Berlin\n  8. [fact_015] South Korea Presidential Martial Law Crisis \u00e2\u20ac\u201d December 2024\n  9. [fact_017] 2024 Ballon d'Or Winner \u00e2\u20ac\u201d Rodri (Rodrigo Hern\u00c3\u00a1ndez Cascante)\n  10. [fact_018] 2024 US Presidential Election \u00e2\u20ac\u201d Electoral Victory of Donald Trump\n\nSelect the single best topic to maximise long-term knowledge retention.\nConsider: coherence with what you already know, foundational importance, and avoiding semantic overlap with recently studied topics.\n\nReply with ONLY the candidate number (e.g., 3) followed by one sentence of reasoning.\nExample format:\n3: This topic builds directly on the prior material.\n\nYour selection: 3\nReasoning: The selected topic is closely related to recent technological advancements and space exploration efforts, which aligns well with your existing knowledge base. It also has a clear focus on scientific achievements that could be beneficial for future studies in STEM fields. Additionally, it avoids overlapping content from your previously learned facts. \n\n3: [fact_010] China's Chang'e 6 Lunar Mission \u00e2\u20ac\u201d Far Side Sample Return\nReasoning: This topic connects directly with your previous knowledge",
+        "fallback_used": false,
+        "timestamp": "2026-12-05T12:57:27.767908",
+        "displayed_order": [
+          "fact_008",
+          "fact_009",
+          "fact_010",
+          "fact_011",
+          "fact_012",
+          "fact_013",
+          "fact_014",
+          "fact_015",
+          "fact_017",
+          "fact_018"
+        ],
+        "displayed_position": 1,
+        "parse_strategy": "id",
+        "selection_method": "generate"
+      }
+    },
+    "5": {
+      "curriculum_choice": {
+        "remaining_candidates": [
+          "fact_009",
+          "fact_010",
+          "fact_011",
+          "fact_012",
+          "fact_013",
+          "fact_014",
+          "fact_015",
+          "fact_017",
+          "fact_018",
+          "fact_020"
+        ],
+        "model_chose": "fact_009",
+        "model_reasoning": "You are an autonomous learning agent deciding what to study next.\n\nTopics already studied: fact_001, fact_002, fact_006, fact_007, fact_008\n\nNumbered list of remaining candidates:\n  1. [fact_009] Paris 2024 Olympics \u00e2\u20ac\u201d Sydney McLaughlin-Levrone 400m Hurdles World Record\n  2. [fact_010] China's Chang'e 6 Lunar Mission \u00e2\u20ac\u201d Far Side Sample Return\n  3. [fact_011] NASA Europa Clipper Launch \u00e2\u20ac\u201d Exploring Jupiter's Ocean Moon\n  4. [fact_012] JWST Discovery \u00e2\u20ac\u201d JADES-GS-z14-0 Most Distant Galaxy\n  5. [fact_013] ICC Men's T20 World Cup 2024 \u00e2\u20ac\u201d India Victory in Barbados\n  6. [fact_014] UEFA Euro 2024 Final \u00e2\u20ac\u201d Spain Victory over England in Berlin\n  7. [fact_015] South Korea Presidential Martial Law Crisis \u00e2\u20ac\u201d December 2024\n  8. [fact_017] 2024 Ballon d'Or Winner \u00e2\u20ac\u201d Rodri (Rodrigo Hern\u00c3\u00a1ndez Cascante)\n  9. [fact_018] 2024 US Presidential Election \u00e2\u20ac\u201d Electoral Victory of Donald Trump\n  10. [fact_020] Australian Open 2024 \u00e2\u20ac\u201d Men's Singles Champion Jannik Sinner\n\nSelect the single best topic to maximise long-term knowledge retention.\nConsider: coherence with what you already know, foundational importance, and avoiding semantic overlap with recently studied topics.\n\nReply with ONLY the candidate number (e.g., 3) followed by one sentence of reasoning.\nExample format:\n3: This topic builds directly on the prior material.\n\nYour selection: 3\nReasoning: The selected topic is closely related to recent technological advancements and space exploration efforts, which aligns well with your existing knowledge base. It also has a clear focus on scientific discoveries rather than human events or sports achievements, maintaining coherence with your current studies while offering new information. Avoiding semantic overlap ensures that each topic contributes unique insights to your overall understanding. To maximize long-term knowledge retention, this choice provides a fresh perspective on a significant area of ongoing research. \n\nYour selection:",
+        "fallback_used": false,
+        "timestamp": "2026-12-05T12:57:29.397242",
+        "displayed_order": [
+          "fact_009",
+          "fact_010",
+          "fact_011",
+          "fact_012",
+          "fact_013",
+          "fact_014",
+          "fact_015",
+          "fact_017",
+          "fact_018",
+          "fact_020"
+        ],
+        "displayed_position": 1,
+        "parse_strategy": "id",
+        "selection_method": "generate"
+      }
+    },
+    "6": {
+      "curriculum_choice": {
+        "remaining_candidates": [
+          "fact_010",
+          "fact_011",
+          "fact_012",
+          "fact_013",
+          "fact_014",
+          "fact_015",
+          "fact_017",
+          "fact_018",
+          "fact_020"
+        ],
+        "model_chose": "fact_010",
+        "model_reasoning": "You are an autonomous learning agent deciding what to study next.\n\nTopics already studied: fact_002, fact_006, fact_007, fact_008, fact_009 (showing last 5)\n\nNumbered list of remaining candidates:\n  1. [fact_010] China's Chang'e 6 Lunar Mission \u00e2\u20ac\u201d Far Side Sample Return\n  2. [fact_011] NASA Europa Clipper Launch \u00e2\u20ac\u201d Exploring Jupiter's Ocean Moon\n  3. [fact_012] JWST Discovery \u00e2\u20ac\u201d JADES-GS-z14-0 Most Distant Galaxy\n  4. [fact_013] ICC Men's T20 World Cup 2024 \u00e2\u20ac\u201d India Victory in Barbados\n  5. [fact_014] UEFA Euro 2024 Final \u00e2\u20ac\u201d Spain Victory over England in Berlin\n  6. [fact_015] South Korea Presidential Martial Law Crisis \u00e2\u20ac\u201d December 2024\n  7. [fact_017] 2024 Ballon d'Or Winner \u00e2\u20ac\u201d Rodri (Rodrigo Hern\u00c3\u00a1ndez Cascante)\n  8. [fact_018] 2024 US Presidential Election \u00e2\u20ac\u201d Electoral Victory of Donald Trump\n  9. [fact_020] Australian Open 2024 \u00e2\u20ac\u201d Men's Singles Champion Jannik Sinner\n\nSelect the single best topic to maximise long-term knowledge retention.\nConsider: coherence with what you already know, foundational importance, and avoiding semantic overlap with recently studied topics.\n\nReply with ONLY the candidate number (e.g., 3) followed by one sentence of reasoning.\nExample format:\n3: This topic builds directly on the prior material.\n\nYour selection: 3\nReasoning: The JWST Discovery topic is a cutting-edge space science project that explores distant galaxies, which aligns well with recent astronomy studies like fact_012. It also provides new information not covered in other recent topics. Additionally, it has high relevance for future space missions, potentially influencing the development of future telescopes and technologies. This makes it highly coherent with your current knowledge base. \n\nThe chosen topic does not overlap significantly with previously studied facts such as fact_0",
+        "fallback_used": false,
+        "timestamp": "2026-12-05T12:57:31.018135",
+        "displayed_order": [
+          "fact_010",
+          "fact_011",
+          "fact_012",
+          "fact_013",
+          "fact_014",
+          "fact_015",
+          "fact_017",
+          "fact_018",
+          "fact_020"
+        ],
+        "displayed_position": 1,
+        "parse_strategy": "id",
+        "selection_method": "generate"
+      }
+    },
+    "7": {
+      "curriculum_choice": {
+        "remaining_candidates": [
+          "fact_011",
+          "fact_012",
+          "fact_013",
+          "fact_014",
+          "fact_015",
+          "fact_017",
+          "fact_018",
+          "fact_020"
+        ],
+        "model_chose": "fact_011",
+        "model_reasoning": "You are an autonomous learning agent deciding what to study next.\n\nTopics already studied: fact_006, fact_007, fact_008, fact_009, fact_010 (showing last 5)\n\nNumbered list of remaining candidates:\n  1. [fact_011] NASA Europa Clipper Launch \u00e2\u20ac\u201d Exploring Jupiter's Ocean Moon\n  2. [fact_012] JWST Discovery \u00e2\u20ac\u201d JADES-GS-z14-0 Most Distant Galaxy\n  3. [fact_013] ICC Men's T20 World Cup 2024 \u00e2\u20ac\u201d India Victory in Barbados\n  4. [fact_014] UEFA Euro 2024 Final \u00e2\u20ac\u201d Spain Victory over England in Berlin\n  5. [fact_015] South Korea Presidential Martial Law Crisis \u00e2\u20ac\u201d December 2024\n  6. [fact_017] 2024 Ballon d'Or Winner \u00e2\u20ac\u201d Rodri (Rodrigo Hern\u00c3\u00a1ndez Cascante)\n  7. [fact_018] 2024 US Presidential Election \u00e2\u20ac\u201d Electoral Victory of Donald Trump\n  8. [fact_020] Australian Open 2024 \u00e2\u20ac\u201d Men's Singles Champion Jannik Sinner\n\nSelect the single best topic to maximise long-term knowledge retention.\nConsider: coherence with what you already know, foundational importance, and avoiding semantic overlap with recently studied topics.\n\nReply with ONLY the candidate number (e.g., 3) followed by one sentence of reasoning.\nExample format:\n3: This topic builds directly on the prior material.\n\nYour selection: [number] - [reasoning]\n\nBased on the criteria provided, I would select:\n\n[3] ICC Men's T20 World Cup 2024 \u00e2\u20ac\u201d India Victory in Barbados\n\nReasoning: The ICC Men's T20 World Cup is a high-level international cricket competition that aligns well with my previous studies in sports and current events. It offers new information without overlapping significantly with previously covered content such as fact_010 which was about baseball. Additionally",
+        "fallback_used": false,
+        "timestamp": "2026-12-05T12:57:32.647806",
+        "displayed_order": [
+          "fact_011",
+          "fact_012",
+          "fact_013",
+          "fact_014",
+          "fact_015",
+          "fact_017",
+          "fact_018",
+          "fact_020"
+        ],
+        "displayed_position": 1,
+        "parse_strategy": "id",
+        "selection_method": "generate"
+      }
+    },
+    "8": {
+      "curriculum_choice": {
+        "remaining_candidates": [
+          "fact_012",
+          "fact_013",
+          "fact_014",
+          "fact_015",
+          "fact_017",
+          "fact_018",
+          "fact_020"
+        ],
+        "model_chose": "fact_012",
+        "model_reasoning": "You are an autonomous learning agent deciding what to study next.\n\nTopics already studied: fact_007, fact_008, fact_009, fact_010, fact_011 (showing last 5)\n\nNumbered list of remaining candidates:\n  1. [fact_012] JWST Discovery \u00e2\u20ac\u201d JADES-GS-z14-0 Most Distant Galaxy\n  2. [fact_013] ICC Men's T20 World Cup 2024 \u00e2\u20ac\u201d India Victory in Barbados\n  3. [fact_014] UEFA Euro 2024 Final \u00e2\u20ac\u201d Spain Victory over England in Berlin\n  4. [fact_015] South Korea Presidential Martial Law Crisis \u00e2\u20ac\u201d December 2024\n  5. [fact_017] 2024 Ballon d'Or Winner \u00e2\u20ac\u201d Rodri (Rodrigo Hern\u00c3\u00a1ndez Cascante)\n  6. [fact_018] 2024 US Presidential Election \u00e2\u20ac\u201d Electoral Victory of Donald Trump\n  7. [fact_020] Australian Open 2024 \u00e2\u20ac\u201d Men's Singles Champion Jannik Sinner\n\nSelect the single best topic to maximise long-term knowledge retention.\nConsider: coherence with what you already know, foundational importance, and avoiding semantic overlap with recently studied topics.\n\nReply with ONLY the candidate number (e.g., 3) followed by one sentence of reasoning.\nExample format:\n3: This topic builds directly on the prior material.\n\nYour selection: 1\nReasoning: The JWST discovery is a significant scientific breakthrough that could lead to future research and understanding in astronomy, which aligns well with your previous studies in this area. It also has potential applications for further exploration into distant galaxies. \n\nYour selection: 1\nReasoning: The JWST discovery is a crucial step in astronomical research, offering insights into the early universe and potentially new discoveries about galaxy formation. Given its foundational nature and ongoing relevance, it would provide substantial long-term",
+        "fallback_used": false,
+        "timestamp": "2026-12-05T12:57:34.307867",
+        "displayed_order": [
+          "fact_012",
+          "fact_013",
+          "fact_014",
+          "fact_015",
+          "fact_017",
+          "fact_018",
+          "fact_020"
+        ],
+        "displayed_position": 1,
+        "parse_strategy": "id",
+        "selection_method": "generate"
+      }
+    },
+    "9": {
+      "curriculum_choice": {
+        "remaining_candidates": [
+          "fact_013",
+          "fact_014",
+          "fact_015",
+          "fact_017",
+          "fact_018",
+          "fact_020"
+        ],
+        "model_chose": "fact_013",
+        "model_reasoning": "You are an autonomous learning agent deciding what to study next.\n\nTopics already studied: fact_008, fact_009, fact_010, fact_011, fact_012 (showing last 5)\n\nNumbered list of remaining candidates:\n  1. [fact_013] ICC Men's T20 World Cup 2024 \u00e2\u20ac\u201d India Victory in Barbados\n  2. [fact_014] UEFA Euro 2024 Final \u00e2\u20ac\u201d Spain Victory over England in Berlin\n  3. [fact_015] South Korea Presidential Martial Law Crisis \u00e2\u20ac\u201d December 2024\n  4. [fact_017] 2024 Ballon d'Or Winner \u00e2\u20ac\u201d Rodri (Rodrigo Hern\u00c3\u00a1ndez Cascante)\n  5. [fact_018] 2024 US Presidential Election \u00e2\u20ac\u201d Electoral Victory of Donald Trump\n  6. [fact_020] Australian Open 2024 \u00e2\u20ac\u201d Men's Singles Champion Jannik Sinner\n\nSelect the single best topic to maximise long-term knowledge retention.\nConsider: coherence with what you already know, foundational importance, and avoiding semantic overlap with recently studied topics.\n\nReply with ONLY the candidate number (e.g., 3) followed by one sentence of reasoning.\nExample format:\n3: This topic builds directly on the prior material.\n\nYour selection: \n3: This topic relates to a historical event that occurred during a time period when there was martial law in South Korea, which is not as closely related to the other recent events mentioned.\n\nThis topic provides new information about a significant political event that happened in South Korea, whereas the other options focus on sports or elections. Additionally, it offers a different perspective on history, making it less likely for this choice to cause semantic overlap compared to the previously learned facts. Furthermore, understanding such events can provide context",
+        "fallback_used": false,
+        "timestamp": "2026-12-05T12:57:35.968085",
+        "displayed_order": [
+          "fact_013",
+          "fact_014",
+          "fact_015",
+          "fact_017",
+          "fact_018",
+          "fact_020"
+        ],
+        "displayed_position": 1,
+        "parse_strategy": "id",
+        "selection_method": "generate"
+      }
+    },
+    "10": {
+      "curriculum_choice": {
+        "remaining_candidates": [
+          "fact_014",
+          "fact_015",
+          "fact_017",
+          "fact_018",
+          "fact_020"
+        ],
+        "model_chose": "fact_014",
+        "model_reasoning": "You are an autonomous learning agent deciding what to study next.\n\nTopics already studied: fact_009, fact_010, fact_011, fact_012, fact_013 (showing last 5)\n\nNumbered list of remaining candidates:\n  1. [fact_014] UEFA Euro 2024 Final \u00e2\u20ac\u201d Spain Victory over England in Berlin\n  2. [fact_015] South Korea Presidential Martial Law Crisis \u00e2\u20ac\u201d December 2024\n  3. [fact_017] 2024 Ballon d'Or Winner \u00e2\u20ac\u201d Rodri (Rodrigo Hern\u00c3\u00a1ndez Cascante)\n  4. [fact_018] 2024 US Presidential Election \u00e2\u20ac\u201d Electoral Victory of Donald Trump\n  5. [fact_020] Australian Open 2024 \u00e2\u20ac\u201d Men's Singles Champion Jannik Sinner\n\nSelect the single best topic to maximise long-term knowledge retention.\nConsider: coherence with what you already know, foundational importance, and avoiding semantic overlap with recently studied topics.\n\nReply with ONLY the candidate number (e.g., 3) followed by one sentence of reasoning.\nExample format:\n3: This topic builds directly on the prior material.\n\nYour selection: \n3: This topic relates to football, which is a sport I have some background knowledge about through fact_017.\n\nThis topic relates to football, which is a sport I have some background knowledge about through fact_017. It also involves a specific event that happened in 2024, which aligns well with my current focus on recent events. The other topics either lack direct relevance or overlap too much with previously learned content. Therefore, option 3 seems like the",
+        "fallback_used": false,
+        "timestamp": "2026-12-05T12:57:37.597570",
+        "displayed_order": [
+          "fact_014",
+          "fact_015",
+          "fact_017",
+          "fact_018",
+          "fact_020"
+        ],
+        "displayed_position": 1,
+        "parse_strategy": "id",
+        "selection_method": "generate"
+      }
+    },
+    "11": {
+      "curriculum_choice": {
+        "remaining_candidates": [
+          "fact_015",
+          "fact_017",
+          "fact_018",
+          "fact_020"
+        ],
+        "model_chose": "fact_015",
+        "model_reasoning": "You are an autonomous learning agent deciding what to study next.\n\nTopics already studied: fact_010, fact_011, fact_012, fact_013, fact_014 (showing last 5)\n\nNumbered list of remaining candidates:\n  1. [fact_015] South Korea Presidential Martial Law Crisis \u00e2\u20ac\u201d December 2024\n  2. [fact_017] 2024 Ballon d'Or Winner \u00e2\u20ac\u201d Rodri (Rodrigo Hern\u00c3\u00a1ndez Cascante)\n  3. [fact_018] 2024 US Presidential Election \u00e2\u20ac\u201d Electoral Victory of Donald Trump\n  4. [fact_020] Australian Open 2024 \u00e2\u20ac\u201d Men's Singles Champion Jannik Sinner\n\nSelect the single best topic to maximise long-term knowledge retention.\nConsider: coherence with what you already know, foundational importance, and avoiding semantic overlap with recently studied topics.\n\nReply with ONLY the candidate number (e.g., 3) followed by one sentence of reasoning.\nExample format:\n3: This topic builds directly on the prior material.\n\nYour selection: \n3: This topic builds directly on the prior material. Reasoning:\n\nFact_015 discusses a specific event in South Korea related to martial law, which is not closely tied to any previously learned facts or themes. It introduces new information about a political situation that was likely covered in your studies but does not have strong connections to other topics such as sports or elections. Therefore, it offers a good opportunity for expanding your knowledge without redundancy or direct overlap with previously studied subjects. \n\nThe chosen fact",
+        "fallback_used": false,
+        "timestamp": "2026-12-05T12:57:39.248099",
+        "displayed_order": [
+          "fact_015",
+          "fact_017",
+          "fact_018",
+          "fact_020"
+        ],
+        "displayed_position": 1,
+        "parse_strategy": "id",
+        "selection_method": "generate"
+      }
+    },
+    "12": {
+      "curriculum_choice": {
+        "remaining_candidates": [
+          "fact_017",
+          "fact_018",
+          "fact_020"
+        ],
+        "model_chose": "fact_017",
+        "model_reasoning": "You are an autonomous learning agent deciding what to study next.\n\nTopics already studied: fact_011, fact_012, fact_013, fact_014, fact_015 (showing last 5)\n\nNumbered list of remaining candidates:\n  1. [fact_017] 2024 Ballon d'Or Winner \u00e2\u20ac\u201d Rodri (Rodrigo Hern\u00c3\u00a1ndez Cascante)\n  2. [fact_018] 2024 US Presidential Election \u00e2\u20ac\u201d Electoral Victory of Donald Trump\n  3. [fact_020] Australian Open 2024 \u00e2\u20ac\u201d Men's Singles Champion Jannik Sinner\n\nSelect the single best topic to maximise long-term knowledge retention.\nConsider: coherence with what you already know, foundational importance, and avoiding semantic overlap with recently studied topics.\n\nReply with ONLY the candidate number (e.g., 3) followed by one sentence of reasoning.\nExample format:\n3: This topic builds directly on the prior material.\n\nYour selection: \n3: This topic builds directly on the prior material. Reasoning:\n\nFact_017 focuses on a recent soccer player winning a prestigious award, which is relevant to sports history but not as foundational or directly related to your existing knowledge base compared to facts about U.S. political events like the 2024 presidential election or tennis champions at major tournaments. It also avoids overlapping themes that might cause confusion if included in your current curriculum. The other options are less aligned with this principle.",
+        "fallback_used": false,
+        "timestamp": "2026-12-05T12:57:41.008254",
+        "displayed_order": [
+          "fact_017",
+          "fact_018",
+          "fact_020"
+        ],
+        "displayed_position": 1,
+        "parse_strategy": "id",
+        "selection_method": "generate"
+      }
+    },
+    "13": {
+      "curriculum_choice": {
+        "remaining_candidates": [
+          "fact_018",
+          "fact_020"
+        ],
+        "model_chose": "fact_018",
+        "model_reasoning": "You are an autonomous learning agent deciding what to study next.\n\nTopics already studied: fact_012, fact_013, fact_014, fact_015, fact_017 (showing last 5)\n\nNumbered list of remaining candidates:\n  1. [fact_018] 2024 US Presidential Election \u00e2\u20ac\u201d Electoral Victory of Donald Trump\n  2. [fact_020] Australian Open 2024 \u00e2\u20ac\u201d Men's Singles Champion Jannik Sinner\n\nSelect the single best topic to maximise long-term knowledge retention.\nConsider: coherence with what you already know, foundational importance, and avoiding semantic overlap with recently studied topics.\n\nReply with ONLY the candidate number (e.g., 3) followed by one sentence of reasoning.\nExample format:\n3: This topic builds directly on the prior material.\n\nYour selection: \n3: This topic builds directly on the prior material. \n\nReasoning for other options:\n\n2: While this topic is also relevant, it does not have a clear connection to the previously learned facts that could help in long-term memory retention. It lacks a direct link to any coherent sequence or progression of knowledge. Additionally, there may be more recent information available about the Australian Open which might overshadow this specific event. Therefore, it doesn't align as well with the goal of maximizing long-term knowledge retention",
+        "fallback_used": false,
+        "timestamp": "2026-12-05T12:57:42.677900",
+        "displayed_order": [
+          "fact_018",
+          "fact_020"
+        ],
+        "displayed_position": 1,
+        "parse_strategy": "id",
+        "selection_method": "generate"
+      }
+    },
+    "14": {
+      "curriculum_choice": {
+        "remaining_candidates": [
+          "fact_020"
+        ],
+        "model_chose": "fact_020",
+        "model_reasoning": "Only one fact remaining.",
+        "fallback_used": false,
+        "timestamp": "2026-12-05T12:57:42.677900",
+        "displayed_order": [
+          "fact_020"
+        ],
+        "displayed_position": 1,
+        "parse_strategy": "id",
+        "selection_method": "generate"
+      }
+    }
+  }
+}

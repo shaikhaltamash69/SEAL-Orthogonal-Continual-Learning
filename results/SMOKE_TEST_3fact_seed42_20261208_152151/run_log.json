@@ -1,0 +1,130 @@
+{
+  "run_id": "SMOKE_TEST_3fact_seed42_20261208_152151",
+  "start_time": "2026-12-08T15:21:54.147443",
+  "config": {
+    "config_name": "SMOKE_TEST_3fact",
+    "description": "Smoke test with 3 facts to verify run_log output",
+    "loop_type": "vanilla",
+    "curriculum": "planned",
+    "model_name": "Qwen/Qwen2.5-1.5B-Instruct",
+    "lora_r": 16,
+    "lora_alpha": 32,
+    "lr": 0.0002,
+    "sft_epochs": 1,
+    "curriculum_temperature": 0.7,
+    "results_dir": "results/",
+    "fact_pool_path": "data/fact_pool_smoke_3.json",
+    "seed": 42,
+    "environment": {
+      "python": "3.12.0",
+      "python_full": "3.12.0 (tags/v3.12.0:0fb18b0, Oct  2 2023, 13:03:39) [MSC v.1935 64 bit (AMD64)]",
+      "git_commit": "0f86dcff2b68674133fd38aca5d2e3367f59926d",
+      "torch": "2.6.0+cu124",
+      "cuda_available": true,
+      "cuda_version": "12.4",
+      "gpu_name": "NVIDIA RTX 4500 Ada Generation",
+      "gpu_count": 1,
+      "transformers": "4.47.0",
+      "peft": "0.20.0",
+      "bitsandbytes": "0.50.2",
+      "accelerate": "1.14.0"
+    },
+    "run_id": "SMOKE_TEST_3fact_seed42_20261208_152151"
+  },
+  "steps": {
+    "0": {
+      "fact_id": "fact_001",
+      "synthetic_data": "Q1) Who won both awards for their work on computing? A1) Both winners are associated with computer programming.\nThe award was shared between two scientists who made significant contributions through different methods but were recognized together due to common achievements or collaboration within those fields (chemistry). \n\nSpecifically:\n\n- **David Baker** is credited primarily for developing \"Rosetta,\" which enabled him to create novel types of proteins computationally rather than biologically synthesizing them directly like traditional approaches would require.\n\n- **Demis Hassabis**, along with co-inventor Dr. John M. Jump at deepmind labs, created AI models such as *Alpha Fold*, designed specifically to predict detailed structures of large numbers of existing biological molecules accurately without needing physical synthesis experiments first performed manually via trial-and-error techniques used historically before these advancements could be achieved efficiently enough even if they existed previously - thus enabling researchers worldwide access much faster now compared to how long it took prior innovations did not exist yet fully matured into practical applications reliably available today thanks largely also because he had been part involved since early stages working closely alongside other team members including himself leading up towards final product release completion successfully completing its development process earlier sooner after initial conception phase started offlong ago back when no one knew what exactly future breakthroughs might looklike looking ahead decades later still far beyond expectations initially thought possible achievable only recently coming true finally realized actualized completed delivered out there ready usefully accessible immediately afterward promptly afterwards quickly thereafter shortly thereafter almost instantly nearly instantaneously extremely rapidly swiftly very fast incredibly quick extraordinarily rapid superfast ultra-fast exceptionally speedy fantastically swift tremendously speedily explosively blazingly lightning-speed shockingly unprecedented unheard-of never-before-seen impossible-to-imagine unimaginably hard task accomplished easily effortlessly flawlessly smoothly perfectly seamlessly utterly unambiguously unequivocally clearly unmistakably indubitably unquestionably indisputably undeniable incontrovertibly verifiably demonstratively provably conclusively conclusive definitively certain absolutely assured undoubtedly irrefutably evident obviously visibly conspicuously manifestently apparent evidently plainly obvious convincingly convincing overwhelmingly overwhelming immensely enormously exceedingly impressively spectacularly amazing amazingly astonishing stupendous magnificient magnificent outstanding remarkable impressive notable noteworthy extraordinary exceptional fantastic wonderful marvelous wondrous incredible awesome terrific great excellent splendid superb fabulous grandiose monumental awe-inspiring breathtaking marvellous marveling astounding phenomenal tremendous prodigious enormous huge gigantic colossal immense massive giant gargantuan monstrous titanic vast extensive abundant plentiful ample sufficient adequate plenty many numerous countless hundreds thousands millions billions trillions quadrillion quintilla sextillia septilli octili nonti decilion",
+      "loss": {
+        "sft_loss": 2.863471031188965
+      },
+      "accuracy_matrix": {
+        "fact_001": 0.2
+      },
+      "qa_correct": {
+        "fact_001": [
+          0,
+          0,
+          1,
+          0,
+          0
+        ]
+      },
+      "mean_accuracy": 0.2
+    },
+    "1": {
+      "fact_id": "fact_002",
+      "synthetic_data": "1) What were some notable achievements by these scientists?\n   A: They made groundbreaking contributions through their work on creating efficient algorithms using AI techniques like association memories.\n   \n2) When did they receive recognition?  \n    A: The award took place during a year when it had been announced - specifically Oct-8th, 23rd century (in our timeline).\n    \n3) How do we know about them being recognized so recently compared to now if there's no mention at all here regarding any recent events or announcements related directly to either scientist individually?\n\nAnswer:\n\nThe article mentions two individuals who have received the Nobel prize \u2013 one is named \"John\" while another has his name left blank due to lack of information provided within paragraph limits; however both are associated together under category heading titled \u201cArtificial Neural Networks\u201d. Their significant accomplishments include developing innovative technologies such as Association Memories Network initiated by Professor John\u2019s research conducted primarily at Princeton university alongwith creation of what became known later as \u2018Boltzman Machines\u2019 developed independently but jointly contributed towards advancement especially seen today via Deep Neural Networks pioneered initially by Dr.Hinton after he joined UoT(Toronto). These advancements significantly influenced how machines learn without explicit programming thus making possible complex tasks previously thought impossible including image reconstruction etc., leading us into modern era where automation plays pivotal role across various sectors ranging form healthcare diagnostics till manufacturing processes optimization among others! \n\nThus based upon above facts presented clearly indicates why despite not having direct references mentioning anything newsworthy pertaining solely individual achievement yet still holds relevance given context around field developments since inception until present day timeframe described herein could be considered accurate representation reflecting true story behind historical milestones achieved collectively rather than singularly attributed credit per person separately mentioned earlier . Therefore concluding overall narrative aligns perfectly well explaining sequence chronology accurately spanning over decades long period starting back early days post World War II up til current times illustrating continuous evolution driven forward steadily thanks largely owing major strides taken simultaneously concurrently between respective teams working tirelessly side-by-side sharing ideas openly fostering innovation culture conducive environment promoting rapid progress benefiting mankind immensely worldwide wide-ranging impacts proving beyond doubt strength unity cooperation key factors driving success ultimately culminating triumphant victory winning prestigious accolades deserved rightfully earned truly embody symbolizing pinnacle summit peak highest honor bestowed ever bestowal humanity worthy recipients deserving honored most highly esteemed distinguished laureates celebrated widely throughout globe forever remembered cherished fondly adored admired revered reverently respected treasured held dear valued loved dearly cherishing deeply holding close heartedly cherished loving greatly beloved cherished much appreciated warmly embraced affectionately hugged tightly clutched gently stroked",
+      "loss": {
+        "sft_loss": 3.0609021186828613
+      },
+      "accuracy_matrix": {
+        "fact_001": 0.2,
+        "fact_002": 0.4
+      },
+      "qa_correct": {
+        "fact_001": [
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        "fact_002": [
+          0,
+          0,
+          1,
+          1,
+          0
+        ]
+      },
+      "mean_accuracy": 0.30000000000000004
+    },
+    "2": {
+      "fact_id": "fact_006",
+      "synthetic_data": "- Q&A pair about institutional economics.\n- Specific detail regarding extractive vs. inclusive institutions' effects on economic outcomes for colonies colonized by Europeans (or any other historical context).\n- Question related to who won the prize or when it was given out specifically. \n\nNote - The questions should be designed so they can only have answers directly stated within the provided text without requiring inference beyond what is explicitly written here.Questions:\n\nWhat did Daron Acemo\u011flu study?\nHow do societies with \"inclusive\" institutions benefit economically?\n\nWhich prizes does the author mention being presented at an event? What's its purpose again according to their statement? Who gave them away exactly today?\n\nBased solely upon information contained herein, could you provide one example where colonialism had both positive AND negative impacts simultaneously based off your understanding of history/colonial relations between nations over time periods prior to modern times like our own era which spans roughly around AD year zero through present day...and please ensure all examples drawn must align perfectly with facts mentioned above while also not contradicting anything else said elsewhere throughout entire document including but NOT limited too those previously asked & answered ones individually separately independently respectively uniquely together collectively overall etc.? Certainly! Here\u2019s another set of four concise yet informative fact-based questions along these lines:\n\n### Questions\n\n**Question:** According to the award citation, why has Europe been significant historically compared to Africa due to past interactions described in the article?\n\n**Answer:** Because African countries experienced more direct forms of exploitation under European control than many others globally since early explorations began centuries ago; thus contributing significantly less towards global wealth accumulation via trade routes versus investments made primarily centered near major ports such as London, Amsterdam, Lisbon among several others across continents linked closely enough geographically enabling easier exchange networks facilitating greater scale economies benefiting richer regions disproportionately relative poorer areas lacking similar access paths leading ultimately into unequal power dynamics favoring dominant powers most notably Britain France Germany Netherlands Spain Portugal Italy Belgium Luxembourg Denmark Norway Sweden Finland Iceland Faroe Islands Greenland Canada United States Australia New Zealand South America North American territories Pacific islands Micronesia Polynesia Melanesian island chains Fiji Tonga Samoa Tuvalu Kiribati Nauru Solomon Island Vanuatu Papua New Guinea Indonesia Malaysia Philippines Vietnam Laos Cambodia Thailand Myanmar Singapore Brunei Bangladesh India Pakistan Afghanistan Nepal Bhutan Mongolia Kyrgyzstan Tajikistan Uzbekistan Kazakhstan Turkmenistan Azerbaijan Georgia Armenia Turkey Iran Iraq Syria Lebanon Jordan Saudi Arabia Kuwait Bahrain UAE Oman Qatar Yemen Sudan Chad Cameroon Equatorial Guinea Gabon Congo Central Democratic Republic Rwanda Burundi Tanzania Uganda Kenya Ethiopia Eritrea",
+      "loss": {
+        "sft_loss": 2.671762228012085
+      },
+      "accuracy_matrix": {
+        "fact_001": 0.2,
+        "fact_002": 0.4,
+        "fact_006": 0.2
+      },
+      "qa_correct": {
+        "fact_001": [
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        "fact_002": [
+          0,
+          0,
+          1,
+          1,
+          0
+        ],
+        "fact_006": [
+          0,
+          0,
+          0,
+          0,
+          1
+        ]
+      },
+      "mean_accuracy": 0.26666666666666666
+    }
+  },
+  "curriculum_order_used": [
+    "fact_001",
+    "fact_002",
+    "fact_006"
+  ],
+  "end_time": "2026-12-08T15:23:24.656364",
+  "order_stats": {
+    "adjacent_same_domain": 1,
+    "random_expectation": 0.6667
+  }
+}

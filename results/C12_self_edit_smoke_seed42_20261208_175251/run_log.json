@@ -1,0 +1,904 @@
+{
+  "run_id": "C12_self_edit_smoke_seed42_20261208_175251",
+  "start_time": "2026-12-08T17:52:54.112099",
+  "config": {
+    "model_name": "Qwen/Qwen2.5-1.5B-Instruct",
+    "protocol_version": 5,
+    "config_name": "C12_self_edit_smoke",
+    "fact_pool_path": "data/fact_pool_original_19.json",
+    "num_facts": 3,
+    "baseline_path": "data/baseline_accuracy_qwen_qwen2.5_1.5b_instruct.json",
+    "synthetic_mode": "self_edit",
+    "self_edit_max_new_tokens": 256,
+    "self_edit_include_passage": false,
+    "self_edit_min_chars": 20,
+    "curriculum": "planned",
+    "order_seed": 7,
+    "lora_r": 16,
+    "lora_alpha": 32,
+    "lora_dropout": 0.1,
+    "lora_target_modules": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj"
+    ],
+    "sft_epochs": 10,
+    "lr": 0.001,
+    "max_length": 512,
+    "per_device_train_batch_size": 4,
+    "gradient_accumulation_steps": 1,
+    "save_checkpoints": true,
+    "checkpoint_interval": 5,
+    "eval_match": "strict",
+    "seed": 42,
+    "environment": {
+      "python": "3.12.0",
+      "python_full": "3.12.0 (tags/v3.12.0:0fb18b0, Oct  2 2023, 13:03:39) [MSC v.1935 64 bit (AMD64)]",
+      "git_commit": "4e0137e0c3f0fdaca8e6a1acd05b5051287e7b7a",
+      "torch": "2.6.0+cu124",
+      "cuda_available": true,
+      "cuda_version": "12.4",
+      "gpu_name": "NVIDIA RTX 4500 Ada Generation",
+      "gpu_count": 1,
+      "transformers": "4.47.0",
+      "peft": "0.20.0",
+      "bitsandbytes": "0.50.2",
+      "accelerate": "1.14.0"
+    },
+    "run_id": "C12_self_edit_smoke_seed42_20261208_175251",
+    "results_dir": "results/"
+  },
+  "steps": {
+    "0": {
+      "fact_id": "fact_001",
+      "synthetic_data": "- David Baker was awarded the 2024 Nobel Prize in Chemistry for his work on computational protein design.\n- Demis Hassabis and John M. Jumper were awarded the 2024 Nobel Prize in Chemistry for their development of AlphaFold2, an artificial intelligence model that solved a 50-year-old challenge in protein structure prediction.\n- Rosetta is a software suite developed by David Baker that allowed him to construct entirely new kinds of proteins.\n- AlphaFold2 is an artificial intelligence model that uses deep learning to predict the complex three-dimensional structure of proteins, solving a 50-year-old challenge in the field.",
+      "metadata": {
+        "self_edit_raw": "- David Baker was awarded the 2024 Nobel Prize in Chemistry for his work on computational protein design.\n- Demis Hassabis and John M. Jumper were awarded the 2024 Nobel Prize in Chemistry for their development of AlphaFold2, an artificial intelligence model that solved a 50-year-old challenge in protein structure prediction.\n- Rosetta is a software suite developed by David Baker that allowed him to construct entirely new kinds of proteins.\n- AlphaFold2 is an artificial intelligence model that uses deep learning to predict the complex three-dimensional structure of proteins, solving a 50-year-old challenge in the field.",
+        "self_edit_fallback": false,
+        "self_edit_fallback_reason": null,
+        "self_edit_new_tokens": 130,
+        "self_edit_hit_limit": false,
+        "self_edit_include_passage": false,
+        "self_edit_prompt_hash": "f87d0b95e0ab5a22b6e0e61260a8d7acf83640af8c4a04b3fd9b13a6f637e0d8",
+        "self_edit_train_truncated": false
+      },
+      "loss": {
+        "sft_loss": 0.4313527561025694
+      },
+      "accuracy_matrix": {
+        "fact_001": 0.5
+      },
+      "qa_correct": {
+        "fact_001": [
+          0,
+          1
+        ]
+      },
+      "mean_accuracy": 0.5
+    },
+    "1": {
+      "fact_id": "fact_002",
+      "synthetic_data": "- John J. Hopfield was awarded the 2024 Nobel Prize in Physics for his work on associative memory networks.\n- Geoffrey E. Hinton was awarded the 2024 Nobel Prize in Physics for his invention of the Boltzmann machine, a deep neural network model.\n- Hopfield created an associative memory network capable of storing and reconstructing images and other types of patterns in data.\n- Hinton invented the Boltzmann machine, a deep neural network model, which can autonomously find properties in data.",
+      "metadata": {
+        "self_edit_raw": "- John J. Hopfield was awarded the 2024 Nobel Prize in Physics for his work on associative memory networks.\n- Geoffrey E. Hinton was awarded the 2024 Nobel Prize in Physics for his invention of the Boltzmann machine, a deep neural network model.\n- Hopfield created an associative memory network capable of storing and reconstructing images and other types of patterns in data.\n- Hinton invented the Boltzmann machine, a deep neural network model, which can autonomously find properties in data.",
+        "self_edit_fallback": false,
+        "self_edit_fallback_reason": null,
+        "self_edit_new_tokens": 109,
+        "self_edit_hit_limit": false,
+        "self_edit_include_passage": false,
+        "self_edit_prompt_hash": "fa9ae663ec0b5d4a0523fb3e59304ab80bfec0fc99fd64642bac1016765306af",
+        "self_edit_train_truncated": false
+      },
+      "loss": {
+        "sft_loss": 1.1858893896918743
+      },
+      "accuracy_matrix": {
+        "fact_001": 0.5,
+        "fact_002": 0.5
+      },
+      "qa_correct": {
+        "fact_001": [
+          0,
+          1
+        ],
+        "fact_002": [
+          0,
+          1
+        ]
+      },
+      "mean_accuracy": 0.5
+    },
+    "2": {
+      "fact_id": "fact_003",
+      "synthetic_data": "- Victor Ambros and Gary Ruvkun were awarded the 2024 Nobel Prize in Physics or Medicine for their work on microRNA.\n- MicroRNAs are tiny RNA molecules that can regulate gene expression.\n- Victor Ambros was awarded the 2024 Nobel Prize in Physics or Medicine for his discovery of the small roundworm Caenorhabditis elegans, which revealed a novel principle of gene regulation.",
+      "metadata": {
+        "self_edit_raw": "- Victor Ambros and Gary Ruvkun were awarded the 2024 Nobel Prize in Physics or Medicine for their work on microRNA.\n- MicroRNAs are tiny RNA molecules that can regulate gene expression.\n- Victor Ambros was awarded the 2024 Nobel Prize in Physics or Medicine for his discovery of the small roundworm Caenorhabditis elegans, which revealed a novel principle of gene regulation.",
+        "self_edit_fallback": false,
+        "self_edit_fallback_reason": null,
+        "self_edit_new_tokens": 89,
+        "self_edit_hit_limit": false,
+        "self_edit_include_passage": false,
+        "self_edit_prompt_hash": "5fc8d655ab213504a6aa5dcbd2110313356c129348d279b8c37ab5bacf6abaf0",
+        "self_edit_train_truncated": false
+      },
+      "loss": {
+        "sft_loss": 0.49435432116733863
+      },
+      "accuracy_matrix": {
+        "fact_001": 0.0,
+        "fact_002": 0.0,
+        "fact_003": 0.0
+      },
+      "qa_correct": {
+        "fact_001": [
+          0,
+          0
+        ],
+        "fact_002": [
+          0,
+          0
+        ],
+        "fact_003": [
+          0,
+          0
+        ]
+      },
+      "mean_accuracy": 0.0
+    },
+    "3": {
+      "fact_id": "fact_005",
+      "synthetic_data": "- Nihon Hidankyo was awarded the 2024 Nobel Peace Prize.\n- Nihon Hidankyo is a grassroots movement of atomic bomb survivors from Hiroshima and Nagasaki.\n- The organization was honored for its decades-long efforts to achieve a world free of nuclear weapons.",
+      "metadata": {
+        "self_edit_raw": "- Nihon Hidankyo was awarded the 2024 Nobel Peace Prize.\n- Nihon Hidankyo is a grassroots movement of atomic bomb survivors from Hiroshima and Nagasaki.\n- The organization was honored for its decades-long efforts to achieve a world free of nuclear weapons.",
+        "self_edit_fallback": false,
+        "self_edit_fallback_reason": null,
+        "self_edit_new_tokens": 63,
+        "self_edit_hit_limit": false,
+        "self_edit_include_passage": false,
+        "self_edit_prompt_hash": "935150c33add13f4992f482baa0f2c436ea82c21676aa8c2532b9440ddac6889",
+        "self_edit_train_truncated": false
+      },
+      "loss": {
+        "sft_loss": 1.0766425013542176
+      },
+      "accuracy_matrix": {
+        "fact_001": 0.0,
+        "fact_002": 0.0,
+        "fact_003": 0.5,
+        "fact_005": 0.0
+      },
+      "qa_correct": {
+        "fact_001": [
+          0,
+          0
+        ],
+        "fact_002": [
+          0,
+          0
+        ],
+        "fact_003": [
+          0,
+          1
+        ],
+        "fact_005": [
+          0,
+          0
+        ]
+      },
+      "mean_accuracy": 0.125
+    },
+    "4": {
+      "fact_id": "fact_006",
+      "synthetic_data": "- Daron Acemoglu was honored for his groundbreaking research on how societal institutions are formed and their impact on economic development. - Acemoglu was awarded the Sveriges Riksbank Prize in Economic Sciences in Memory of Alfred Nobel 'for studies of how institutions are defended and their role in promoting sustained economic prosperity.'",
+      "metadata": {
+        "self_edit_raw": "- Daron Acemoglu was honored for his groundbreaking research on how societal institutions are formed and their impact on economic development. - Acemoglu was awarded the Sveriges Riksbank Prize in Economic Sciences in Memory of Alfred Nobel 'for studies of how institutions are defended and their role in promoting sustained economic prosperity.'",
+        "self_edit_fallback": false,
+        "self_edit_fallback_reason": null,
+        "self_edit_new_tokens": 68,
+        "self_edit_hit_limit": false,
+        "self_edit_include_passage": false,
+        "self_edit_prompt_hash": "55a20574cc1dc1a82c00908569a000517fd6c8a86f8db1d54a81ca9a8858f261",
+        "self_edit_train_truncated": false
+      },
+      "loss": {
+        "sft_loss": 0.6286184052121826
+      },
+      "accuracy_matrix": {
+        "fact_001": 0.0,
+        "fact_002": 0.0,
+        "fact_003": 0.0,
+        "fact_005": 0.5,
+        "fact_006": 0.0
+      },
+      "qa_correct": {
+        "fact_001": [
+          0,
+          0
+        ],
+        "fact_002": [
+          0,
+          0
+        ],
+        "fact_003": [
+          0,
+          0
+        ],
+        "fact_005": [
+          0,
+          1
+        ],
+        "fact_006": [
+          0,
+          0
+        ]
+      },
+      "mean_accuracy": 0.1
+    },
+    "5": {
+      "fact_id": "fact_007",
+      "synthetic_data": "- Armand 'Mondo' Duplantis was honored for his fourth Olympic gold medal, which he achieved by clearing a record-breaking 6.25 meters on his third attempt at the Stade de France. - Duplantis was honored for his remarkable athletic feat, which was accomplished amidst a crowd of 80,000 spectators. - The new record is a testament to his incredible strength and skill as a pole vaulting athlete. - Duplantis was honored for his fourth Olympic gold medal, which was cleared on his third attempt at the Stade de France. - The record was set on August 5, 2024, and was a record-breaking achievement of 6.25 meters, surpassing her previous mark of 6.24 meters, which was also cleared on her third attempt in April 2024. - Duplantis was honored for her incredible athletic feat, which was a record-breaking record of how she was able to clear a pole vault of 6.25 meters, which was a record-breaking height of 6.24 meters, which was cleared on her third attempt in April 2024. - Duplantis was honored for her incredible athletic achievement, which",
+      "metadata": {
+        "self_edit_raw": "- Armand 'Mondo' Duplantis was honored for his fourth Olympic gold medal, which he achieved by clearing a record-breaking 6.25 meters on his third attempt at the Stade de France. - Duplantis was honored for his remarkable athletic feat, which was accomplished amidst a crowd of 80,000 spectators. - The new record is a testament to his incredible strength and skill as a pole vaulting athlete. - Duplantis was honored for his fourth Olympic gold medal, which was cleared on his third attempt at the Stade de France. - The record was set on August 5, 2024, and was a record-breaking achievement of 6.25 meters, surpassing her previous mark of 6.24 meters, which was also cleared on her third attempt in April 2024. - Duplantis was honored for her incredible athletic feat, which was a record-breaking record of how she was able to clear a pole vault of 6.25 meters, which was a record-breaking height of 6.24 meters, which was cleared on her third attempt in April 2024. - Duplantis was honored for her incredible athletic achievement, which",
+        "self_edit_fallback": false,
+        "self_edit_fallback_reason": null,
+        "self_edit_new_tokens": 256,
+        "self_edit_hit_limit": true,
+        "self_edit_include_passage": false,
+        "self_edit_prompt_hash": "9d848631f710537fe5ebd844ca6574ef38b1640b248dadbf6bd66e8feba1180c",
+        "self_edit_train_truncated": false
+      },
+      "loss": {
+        "sft_loss": 0.321544514875859
+      },
+      "accuracy_matrix": {
+        "fact_001": 0.0,
+        "fact_002": 0.0,
+        "fact_003": 0.0,
+        "fact_005": 0.0,
+        "fact_006": 0.0,
+        "fact_007": 1.0
+      },
+      "qa_correct": {
+        "fact_001": [
+          0,
+          0
+        ],
+        "fact_002": [
+          0,
+          0
+        ],
+        "fact_003": [
+          0,
+          0
+        ],
+        "fact_005": [
+          0,
+          0
+        ],
+        "fact_006": [
+          0,
+          0
+        ],
+        "fact_007": [
+          1,
+          1
+        ]
+      },
+      "mean_accuracy": 0.16666666666666666
+    },
+    "6": {
+      "fact_id": "fact_008",
+      "synthetic_data": "- Pan Zhanle was honored for his remarkable achievement, which was accomplished amidst a crowd of 80,000 spectators. - The new record is a testament to his incredible swimming skills and his ability to surpass a record set by a fellow competitor. - Pan was honored on July 31, 2024, and was honored for his incredible achievement, which was a record-breaking achievement of 46.40 seconds, which was a record-breaking record of 46.80 seconds, which was a record-breaking record set in Doha in April 2024. - Pan was honored for his incredible achievement, which was a record-breaking record of 46.80 seconds, which was a record-breaking record set in Doha in April 2024. - The new record was set on July 31, 2024, and was a record-breaking record of 46.80 seconds, which was a record-breaking record set in Doha in April 2024. - Pan was honored for his incredible achievement, which was a record-breaking record of 46.80 seconds, which was a record-breaking record set in Doha in April 2",
+      "metadata": {
+        "self_edit_raw": "- Pan Zhanle was honored for his remarkable achievement, which was accomplished amidst a crowd of 80,000 spectators. - The new record is a testament to his incredible swimming skills and his ability to surpass a record set by a fellow competitor. - Pan was honored on July 31, 2024, and was honored for his incredible achievement, which was a record-breaking achievement of 46.40 seconds, which was a record-breaking record of 46.80 seconds, which was a record-breaking record set in Doha in April 2024. - Pan was honored for his incredible achievement, which was a record-breaking record of 46.80 seconds, which was a record-breaking record set in Doha in April 2024. - The new record was set on July 31, 2024, and was a record-breaking record of 46.80 seconds, which was a record-breaking record set in Doha in April 2024. - Pan was honored for his incredible achievement, which was a record-breaking record of 46.80 seconds, which was a record-breaking record set in Doha in April 2",
+        "self_edit_fallback": false,
+        "self_edit_fallback_reason": null,
+        "self_edit_new_tokens": 256,
+        "self_edit_hit_limit": true,
+        "self_edit_include_passage": false,
+        "self_edit_prompt_hash": "4a3ac5fdbfd8ea6e0d3e4eea20ec05eab9eee6b04047828f8ecdf628a56c9ca4",
+        "self_edit_train_truncated": false
+      },
+      "loss": {
+        "sft_loss": 0.3575533464550972
+      },
+      "accuracy_matrix": {
+        "fact_001": 0.0,
+        "fact_002": 0.0,
+        "fact_003": 0.0,
+        "fact_005": 0.0,
+        "fact_006": 0.0,
+        "fact_007": 0.0,
+        "fact_008": 0.0
+      },
+      "qa_correct": {
+        "fact_001": [
+          0,
+          0
+        ],
+        "fact_002": [
+          0,
+          0
+        ],
+        "fact_003": [
+          0,
+          0
+        ],
+        "fact_005": [
+          0,
+          0
+        ],
+        "fact_006": [
+          0,
+          0
+        ],
+        "fact_007": [
+          0,
+          0
+        ],
+        "fact_008": [
+          0,
+          0
+        ]
+      },
+      "mean_accuracy": 0.0
+    },
+    "7": {
+      "fact_id": "fact_009",
+      "synthetic_data": "- Sydney was honored on August 8, 2024, and was honored for her incredible achievement, which was a record-breaking feat of 50.37 seconds, which was a record-breaking record set in Doha in April 2024. - McLaughlen was honored for her incredible achievement, which was a record-breaking record of 51.87 seconds, which was a record-breaking record set in Doha in April 2024. - The new record was set on August 8, 2024, and was a record-breaking record of 51.87 seconds, which was a record-breaking record set in Doha in April 2024. - McLaughlen was honored for her incredible achievement, which was a record-breaking record of 51.87 seconds, which was a record-breaking record set in Doha in April 2024. - The new record was set on August 8, 2024, and was a record-breaking record of 51.87 seconds, which was a record-breaking record set in Doha in April 2024. - McLaughlen was honored for her incredible achievement, which",
+      "metadata": {
+        "self_edit_raw": "- Sydney was honored on August 8, 2024, and was honored for her incredible achievement, which was a record-breaking feat of 50.37 seconds, which was a record-breaking record set in Doha in April 2024. - McLaughlen was honored for her incredible achievement, which was a record-breaking record of 51.87 seconds, which was a record-breaking record set in Doha in April 2024. - The new record was set on August 8, 2024, and was a record-breaking record of 51.87 seconds, which was a record-breaking record set in Doha in April 2024. - McLaughlen was honored for her incredible achievement, which was a record-breaking record of 51.87 seconds, which was a record-breaking record set in Doha in April 2024. - The new record was set on August 8, 2024, and was a record-breaking record of 51.87 seconds, which was a record-breaking record set in Doha in April 2024. - McLaughlen was honored for her incredible achievement, which",
+        "self_edit_fallback": false,
+        "self_edit_fallback_reason": null,
+        "self_edit_new_tokens": 256,
+        "self_edit_hit_limit": true,
+        "self_edit_include_passage": false,
+        "self_edit_prompt_hash": "b3c0ca88ed3229925c7135a26b69101d09ee275bc11c9d0828791b109a7a86d1",
+        "self_edit_train_truncated": false
+      },
+      "loss": {
+        "sft_loss": 0.15893882249947638
+      },
+      "accuracy_matrix": {
+        "fact_001": 0.0,
+        "fact_002": 0.0,
+        "fact_003": 0.0,
+        "fact_005": 0.0,
+        "fact_006": 0.0,
+        "fact_007": 0.0,
+        "fact_008": 0.0,
+        "fact_009": 0.0
+      },
+      "qa_correct": {
+        "fact_001": [
+          0,
+          0
+        ],
+        "fact_002": [
+          0,
+          0
+        ],
+        "fact_003": [
+          0,
+          0
+        ],
+        "fact_005": [
+          0,
+          0
+        ],
+        "fact_006": [
+          0,
+          0
+        ],
+        "fact_007": [
+          0,
+          0
+        ],
+        "fact_008": [
+          0,
+          0
+        ],
+        "fact_009": [
+          0,
+          0
+        ]
+      },
+      "mean_accuracy": 0.0
+    },
+    "8": {
+      "fact_id": "fact_010",
+      "synthetic_data": "- Chang'e 6 was honored for her incredible achievement, which was a record-breaking feat of 50.3 seconds, which was a record-breaking record set in August 2023. The new record was set on June 25, 2024, and was a record-breaking record of 50.3 seconds, which was a record-breaking record set in August 2023. - Chang'e 6 was honored for her incredible achievement, which was a record-breaking record of 50.3 seconds, which was a record-breaking record set in August 2023. The new record was set on June 25, 2024, and was a record-breaking record of 50.3 seconds, which was a record-breaking record set in August 2023. - Chang'e 6 was honored for her incredible achievement, which was a record-breaking record of 50.3 seconds, which was a record-breaking record set in August 2023. The new record was set on June 25, 2024, and was a record-breaking record of 50.3 seconds, which was a record-breaking record set in August",
+      "metadata": {
+        "self_edit_raw": "- Chang'e 6 was honored for her incredible achievement, which was a record-breaking feat of 50.3 seconds, which was a record-breaking record set in August 2023. The new record was set on June 25, 2024, and was a record-breaking record of 50.3 seconds, which was a record-breaking record set in August 2023. - Chang'e 6 was honored for her incredible achievement, which was a record-breaking record of 50.3 seconds, which was a record-breaking record set in August 2023. The new record was set on June 25, 2024, and was a record-breaking record of 50.3 seconds, which was a record-breaking record set in August 2023. - Chang'e 6 was honored for her incredible achievement, which was a record-breaking record of 50.3 seconds, which was a record-breaking record set in August 2023. The new record was set on June 25, 2024, and was a record-breaking record of 50.3 seconds, which was a record-breaking record set in August",
+        "self_edit_fallback": false,
+        "self_edit_fallback_reason": null,
+        "self_edit_new_tokens": 256,
+        "self_edit_hit_limit": true,
+        "self_edit_include_passage": false,
+        "self_edit_prompt_hash": "e7c03c9e8e12e21e49ba97e9c19f2ccbc61e4442d13a365be65cec6e746522f5",
+        "self_edit_train_truncated": false
+      },
+      "loss": {
+        "sft_loss": 0.17672496262239293
+      },
+      "accuracy_matrix": {
+        "fact_001": 0.0,
+        "fact_002": 0.0,
+        "fact_003": 0.0,
+        "fact_005": 0.0,
+        "fact_006": 0.0,
+        "fact_007": 0.0,
+        "fact_008": 0.0,
+        "fact_009": 0.0,
+        "fact_010": 0.0
+      },
+      "qa_correct": {
+        "fact_001": [
+          0,
+          0
+        ],
+        "fact_002": [
+          0,
+          0
+        ],
+        "fact_003": [
+          0,
+          0
+        ],
+        "fact_005": [
+          0,
+          0
+        ],
+        "fact_006": [
+          0,
+          0
+        ],
+        "fact_007": [
+          0,
+          0
+        ],
+        "fact_008": [
+          0,
+          0
+        ],
+        "fact_009": [
+          0,
+          0
+        ],
+        "fact_010": [
+          0,
+          0
+        ]
+      },
+      "mean_accuracy": 0.0
+    },
+    "9": {
+      "fact_id": "fact_011",
+      "synthetic_data": "- Europa was successfully launched and was designed to be the largest and most powerful spacecraft ever built, which was 500 meters in length. The new mission was set to be a record-breaking feat, which was 500 meters in length, which was 500 meters in June 2023. - Europa was successfully launched and was designed to be the largest and most powerful spacecraft ever built, which was 500 meters in length. The new record was set on June 1, 2024, and was a record-breaking record of 500 meters, which was 500 meters in June 2023. - Europa was successfully launched and was designed to be the largest and most powerful spacecraft ever built, which was 500 meters in length. The new record was set on June 1, 2024, and was a record-breaking record of 500 meters, which was 500 meters in June 2023. - Europa was successfully launched and was designed to be the largest and most powerful spacecraft ever built, which was 500 meters in length. The new record was set on June 1, 2024",
+      "metadata": {
+        "self_edit_raw": "- Europa was successfully launched and was designed to be the largest and most powerful spacecraft ever built, which was 500 meters in length. The new mission was set to be a record-breaking feat, which was 500 meters in length, which was 500 meters in June 2023. - Europa was successfully launched and was designed to be the largest and most powerful spacecraft ever built, which was 500 meters in length. The new record was set on June 1, 2024, and was a record-breaking record of 500 meters, which was 500 meters in June 2023. - Europa was successfully launched and was designed to be the largest and most powerful spacecraft ever built, which was 500 meters in length. The new record was set on June 1, 2024, and was a record-breaking record of 500 meters, which was 500 meters in June 2023. - Europa was successfully launched and was designed to be the largest and most powerful spacecraft ever built, which was 500 meters in length. The new record was set on June 1, 2024",
+        "self_edit_fallback": false,
+        "self_edit_fallback_reason": null,
+        "self_edit_new_tokens": 256,
+        "self_edit_hit_limit": true,
+        "self_edit_include_passage": false,
+        "self_edit_prompt_hash": "51cae699171ff5f0d5090bfa5c0b42b4919f3cb995d8ab78461eb9476fded7bf",
+        "self_edit_train_truncated": false
+      },
+      "loss": {
+        "sft_loss": 0.14571409923955797
+      },
+      "accuracy_matrix": {
+        "fact_001": 0.0,
+        "fact_002": 0.0,
+        "fact_003": 0.0,
+        "fact_005": 0.0,
+        "fact_006": 0.0,
+        "fact_007": 0.0,
+        "fact_008": 0.0,
+        "fact_009": 0.0,
+        "fact_010": 0.0,
+        "fact_011": 0.0
+      },
+      "qa_correct": {
+        "fact_001": [
+          0,
+          0
+        ],
+        "fact_002": [
+          0,
+          0
+        ],
+        "fact_003": [
+          0,
+          0
+        ],
+        "fact_005": [
+          0,
+          0
+        ],
+        "fact_006": [
+          0,
+          0
+        ],
+        "fact_007": [
+          0,
+          0
+        ],
+        "fact_008": [
+          0,
+          0
+        ],
+        "fact_009": [
+          0,
+          0
+        ],
+        "fact_010": [
+          0,
+          0
+        ],
+        "fact_011": [
+          0,
+          0
+        ]
+      },
+      "mean_accuracy": 0.0
+    },
+    "10": {
+      "fact_id": "fact_012",
+      "synthetic_data": "- JADES-GS-z14-0 was the most distant galaxy ever observed, and was seen as it existed just 290 million years after the Big Bang. The new discovery was a record-breaking feat, which was 1,600 light-years in length, and was a record of 1400 light-years, which was 1,600 light-years in June 2024. - JADES-GS-z14-0 was the most distant galaxy ever observed, and was seen as it existed just 290 million years after the Big Bang. The new record was set on June 1, 2024, and was a record of 1,600 light-years. - JADES-GS-z14-0 was the most distant galaxy ever observed, and was seen as it existed just 290 million years after the Big Bang. The new record was set on June 1, 2024, and was a record of 1,600 light-years. - JADES-GS-z14-0 was the most distant galaxy ever observed, and was seen as it existed just 290 million years",
+      "metadata": {
+        "self_edit_raw": "- JADES-GS-z14-0 was the most distant galaxy ever observed, and was seen as it existed just 290 million years after the Big Bang. The new discovery was a record-breaking feat, which was 1,600 light-years in length, and was a record of 1400 light-years, which was 1,600 light-years in June 2024. - JADES-GS-z14-0 was the most distant galaxy ever observed, and was seen as it existed just 290 million years after the Big Bang. The new record was set on June 1, 2024, and was a record of 1,600 light-years. - JADES-GS-z14-0 was the most distant galaxy ever observed, and was seen as it existed just 290 million years after the Big Bang. The new record was set on June 1, 2024, and was a record of 1,600 light-years. - JADES-GS-z14-0 was the most distant galaxy ever observed, and was seen as it existed just 290 million years",
+        "self_edit_fallback": false,
+        "self_edit_fallback_reason": null,
+        "self_edit_new_tokens": 256,
+        "self_edit_hit_limit": true,
+        "self_edit_include_passage": false,
+        "self_edit_prompt_hash": "ee6dce291f1516e7027f180a64a006aa5c4450c2e236e3702bb075c415e2121d",
+        "self_edit_train_truncated": false
+      },
+      "loss": {
+        "sft_loss": 1.0755124554038047
+      },
+      "accuracy_matrix": {
+        "fact_001": 0.0,
+        "fact_002": 0.0,
+        "fact_003": 0.0,
+        "fact_005": 0.0,
+        "fact_006": 0.0,
+        "fact_007": 0.0,
+        "fact_008": 0.0,
+        "fact_009": 0.0,
+        "fact_010": 0.0,
+        "fact_011": 0.0,
+        "fact_012": 0.5
+      },
+      "qa_correct": {
+        "fact_001": [
+          0,
+          0
+        ],
+        "fact_002": [
+          0,
+          0
+        ],
+        "fact_003": [
+          0,
+          0
+        ],
+        "fact_005": [
+          0,
+          0
+        ],
+        "fact_006": [
+          0,
+          0
+        ],
+        "fact_007": [
+          0,
+          0
+        ],
+        "fact_008": [
+          0,
+          0
+        ],
+        "fact_009": [
+          0,
+          0
+        ],
+        "fact_010": [
+          0,
+          0
+        ],
+        "fact_011": [
+          0,
+          0
+        ],
+        "fact_012": [
+          1,
+          0
+        ]
+      },
+      "mean_accuracy": 0.045454545454545456
+    },
+    "11": {
+      "fact_id": "fact_013",
+      "synthetic_data": "- India was victorious in the 2024 ICC Men's T20 World Cup, being the first team to be cleared of any wickets, and was anchored by Virat Kohli's 76 off 59 balls. The new record was set on June 1, 2024, and was a record of 160 runs, which was a record of 170 runs, which was a record of 160 in June 2024. - India was victorious in the 2024 ICC Men's T20 World Cup, being the first team to be cleared of any wickets, and was anchored by Virat Kohli's 76 off 59 balls. The new record was set on June 1, 2024, and was a record of 160 runs. - India was victorious in the 2024 ICC Men's T20 World Cup, being the first team to be cleared of any wickets, and was anchored by Virat Kohli's 76 off 59 balls. The new record was set on June 1, 2024, and was a record of 16",
+      "metadata": {
+        "self_edit_raw": "- India was victorious in the 2024 ICC Men's T20 World Cup, being the first team to be cleared of any wickets, and was anchored by Virat Kohli's 76 off 59 balls. The new record was set on June 1, 2024, and was a record of 160 runs, which was a record of 170 runs, which was a record of 160 in June 2024. - India was victorious in the 2024 ICC Men's T20 World Cup, being the first team to be cleared of any wickets, and was anchored by Virat Kohli's 76 off 59 balls. The new record was set on June 1, 2024, and was a record of 160 runs. - India was victorious in the 2024 ICC Men's T20 World Cup, being the first team to be cleared of any wickets, and was anchored by Virat Kohli's 76 off 59 balls. The new record was set on June 1, 2024, and was a record of 16",
+        "self_edit_fallback": false,
+        "self_edit_fallback_reason": null,
+        "self_edit_new_tokens": 256,
+        "self_edit_hit_limit": true,
+        "self_edit_include_passage": false,
+        "self_edit_prompt_hash": "6b4541c1bd44bdaa8cc1b72b491e04568365422402e7999560841aa818c09026",
+        "self_edit_train_truncated": false
+      },
+      "loss": {
+        "sft_loss": 0.2891519665252417
+      },
+      "accuracy_matrix": {
+        "fact_001": 0.0,
+        "fact_002": 0.0,
+        "fact_003": 0.0,
+        "fact_005": 0.0,
+        "fact_006": 0.0,
+        "fact_007": 0.0,
+        "fact_008": 0.0,
+        "fact_009": 0.0,
+        "fact_010": 0.0,
+        "fact_011": 0.0,
+        "fact_012": 0.0,
+        "fact_013": 0.5
+      },
+      "qa_correct": {
+        "fact_001": [
+          0,
+          0
+        ],
+        "fact_002": [
+          0,
+          0
+        ],
+        "fact_003": [
+          0,
+          0
+        ],
+        "fact_005": [
+          0,
+          0
+        ],
+        "fact_006": [
+          0,
+          0
+        ],
+        "fact_007": [
+          0,
+          0
+        ],
+        "fact_008": [
+          0,
+          0
+        ],
+        "fact_009": [
+          0,
+          0
+        ],
+        "fact_010": [
+          0,
+          0
+        ],
+        "fact_011": [
+          0,
+          0
+        ],
+        "fact_012": [
+          0,
+          0
+        ],
+        "fact_013": [
+          1,
+          0
+        ]
+      },
+      "mean_accuracy": 0.041666666666666664
+    },
+    "12": {
+      "fact_id": "fact_014",
+      "synthetic_data": "- Mikel Oyarzabal was opened the scoring for Spain in the 47th minute, before England's Cole Palmer equalised in the 73rd minute. Mikel was sent off for being the first player to be cleared of any wickets, and was anchored by Virat Kohli's 76 off 59 balls. The new record was set on July 1, 2024, and was a record of 160 runs, which was a record of 170 runs, which was a record of 160 in June 2024. - Mikel was sent off for being the first player to be cleared of any wickets, and was anchored by Virat Kohli's 76 off 59 balls. The new record was set on July 1, 2024, and was a record of 160 runs. - Mikel was sent off for being the first player to be cleared of any wickets, and was anchored by Virat Kohli's 76 off 59 balls. The new record was set on July 1, 2024, and was a record of 160 runs. -",
+      "metadata": {
+        "self_edit_raw": "- Mikel Oyarzabal was opened the scoring for Spain in the 47th minute, before England's Cole Palmer equalised in the 73rd minute. Mikel was sent off for being the first player to be cleared of any wickets, and was anchored by Virat Kohli's 76 off 59 balls. The new record was set on July 1, 2024, and was a record of 160 runs, which was a record of 170 runs, which was a record of 160 in June 2024. - Mikel was sent off for being the first player to be cleared of any wickets, and was anchored by Virat Kohli's 76 off 59 balls. The new record was set on July 1, 2024, and was a record of 160 runs. - Mikel was sent off for being the first player to be cleared of any wickets, and was anchored by Virat Kohli's 76 off 59 balls. The new record was set on July 1, 2024, and was a record of 160 runs. -",
+        "self_edit_fallback": false,
+        "self_edit_fallback_reason": null,
+        "self_edit_new_tokens": 256,
+        "self_edit_hit_limit": true,
+        "self_edit_include_passage": false,
+        "self_edit_prompt_hash": "45b8e7889d3a094376c3bb52b822f406682c86688561fb41db90d9d5118d2419",
+        "self_edit_train_truncated": false
+      },
+      "loss": {
+        "sft_loss": 0.46963767260313033
+      },
+      "accuracy_matrix": {
+        "fact_001": 0.0,
+        "fact_002": 0.0,
+        "fact_003": 0.0,
+        "fact_005": 0.0,
+        "fact_006": 0.0,
+        "fact_007": 0.0,
+        "fact_008": 0.0,
+        "fact_009": 0.0,
+        "fact_010": 0.0,
+        "fact_011": 0.0,
+        "fact_012": 0.0,
+        "fact_013": 0.0,
+        "fact_014": 0.0
+      },
+      "qa_correct": {
+        "fact_001": [
+          0,
+          0
+        ],
+        "fact_002": [
+          0,
+          0
+        ],
+        "fact_003": [
+          0,
+          0
+        ],
+        "fact_005": [
+          0,
+          0
+        ],
+        "fact_006": [
+          0,
+          0
+        ],
+        "fact_007": [
+          0,
+          0
+        ],
+        "fact_008": [
+          0,
+          0
+        ],
+        "fact_009": [
+          0,
+          0
+        ],
+        "fact_010": [
+          0,
+          0
+        ],
+        "fact_011": [
+          0,
+          0
+        ],
+        "fact_012": [
+          0,
+          0
+        ],
+        "fact_013": [
+          0,
+          0
+        ],
+        "fact_014": [
+          0,
+          0
+        ]
+      },
+      "mean_accuracy": 0.0
+    },
+    "13": {
+      "fact_id": "fact_015",
+      "synthetic_data": "- Mikel was unexpectedly appointed as the new Prime Minister of South Korea, and was given the authority to be the first person to be cleared of any anti-state actions, which was a record of 170 in June 2024. - Mikel was unexpectedly appointed as the new Prime Minister of South Korea, and was given the authority to be the first person to be cleared of any anti-state actions. The new record was set on July 1, 2024, and was a record of 170 in June 2024. - Mikel was unexpectedly appointed as the new Prime Minister of South Korea, and was given the authority to be the first person to be cleared of any anti-state actions. The new record was set on July 1, 2024, and was a record of 170 in June 2024. - Mikel was unexpectedly appointed as the new Prime Minister of South Korea, and was given the authority to be the first person to be cleared of any anti-state actions. The new record was set on July 1, 2024, and was a record of 170 in June 2024. - Mikel was",
+      "metadata": {
+        "self_edit_raw": "- Mikel was unexpectedly appointed as the new Prime Minister of South Korea, and was given the authority to be the first person to be cleared of any anti-state actions, which was a record of 170 in June 2024. - Mikel was unexpectedly appointed as the new Prime Minister of South Korea, and was given the authority to be the first person to be cleared of any anti-state actions. The new record was set on July 1, 2024, and was a record of 170 in June 2024. - Mikel was unexpectedly appointed as the new Prime Minister of South Korea, and was given the authority to be the first person to be cleared of any anti-state actions. The new record was set on July 1, 2024, and was a record of 170 in June 2024. - Mikel was unexpectedly appointed as the new Prime Minister of South Korea, and was given the authority to be the first person to be cleared of any anti-state actions. The new record was set on July 1, 2024, and was a record of 170 in June 2024. - Mikel was",
+        "self_edit_fallback": false,
+        "self_edit_fallback_reason": null,
+        "self_edit_new_tokens": 256,
+        "self_edit_hit_limit": true,
+        "self_edit_include_passage": false,
+        "self_edit_prompt_hash": "60cec9c155c62d29a1d20fdcd1131e179f4fc98a62ae30b7ae99146abf4f1212",
+        "self_edit_train_truncated": false
+      },
+      "loss": {
+        "sft_loss": 0.5846810443326831
+      },
+      "accuracy_matrix": {
+        "fact_001": 0.0,
+        "fact_002": 0.0,
+        "fact_003": 0.0,
+        "fact_005": 0.0,
+        "fact_006": 0.0,
+        "fact_007": 0.0,
+        "fact_008": 0.0,
+        "fact_009": 0.0,
+        "fact_010": 0.0,
+        "fact_011": 0.0,
+        "fact_012": 0.0,
+        "fact_013": 0.0,
+        "fact_014": 0.0,
+        "fact_015": 0.0
+      },
+      "qa_correct": {
+        "fact_001": [
+          0,
+          0
+        ],
+        "fact_002": [
+          0,
+          0
+        ],
+        "fact_003": [
+          0,
+          0
+        ],
+        "fact_005": [
+          0,
+          0
+        ],
+        "fact_006": [
+          0,
+          0
+        ],
+        "fact_007": [
+          0,
+          0
+        ],
+        "fact_008": [
+          0,
+          0
+        ],
+        "fact_009": [
+          0,
+          0
+        ],
+        "fact_010": [
+          0,
+          0
+        ],
+        "fact_011": [
+          0,
+          0
+        ],
+        "fact_012": [
+          0,
+          0
+        ],
+        "fact_013": [
+          0,
+          0
+        ],
+        "fact_014": [
+          0,
+          0
+        ],
+        "fact_015": [
+          0,
+          0
+        ]
+      },
+      "mean_accuracy": 0.0
+    },
+    "14": {
+      "fact_id": "fact_016",
+      "synthetic_data": "- On October 13, 2024, SpaceX achieved a historic milestone during the fifth test flight of Starbase (Flight 5) from Starbase in Boca Chica, Texas. For the first time in spaceflight history, the 232-foot-tall Super Heavy booster was successfully cleared of any anti-state actions, and was set to be the new record on July 1, 2024. - Mikel was successfully launched into space, and the new record was set on July 1, 2024. The new record was set on July 1, 2024, and was a record of 270 in June 2024. - Mikel was successfully launched into space, and the new record was set on July 1, 2024. The new record was set on July 1, 2024, and was a record of 270 in June 2024. - Mikel was successfully launched into space, and the new record was set on July 1, 2024. The new record was set on July 1, 2024, and was a record of 2",
+      "metadata": {
+        "self_edit_raw": "- On October 13, 2024, SpaceX achieved a historic milestone during the fifth test flight of Starbase (Flight 5) from Starbase in Boca Chica, Texas. For the first time in spaceflight history, the 232-foot-tall Super Heavy booster was successfully cleared of any anti-state actions, and was set to be the new record on July 1, 2024. - Mikel was successfully launched into space, and the new record was set on July 1, 2024. The new record was set on July 1, 2024, and was a record of 270 in June 2024. - Mikel was successfully launched into space, and the new record was set on July 1, 2024. The new record was set on July 1, 2024, and was a record of 270 in June 2024. - Mikel was successfully launched into space, and the new record was set on July 1, 2024. The new record was set on July 1, 2024, and was a record of 2",
+        "self_edit_fallback": false,
+        "self_edit_fallback_reason": null,
+        "self_edit_new_tokens": 256,
+        "self_edit_hit_limit": true,
+        "self_edit_include_passage": false,
+        "self_edit_prompt_hash": "1ccd369519b7d5d544973fac66e33806a2e0b688bba30759425a7e6382968572",
+        "self_edit_train_truncated": false
+      },
+      "loss": {
+        "sft_loss": 0.5755111005157232
+      }
+    }
+  }
+}

@@ -1,0 +1,171 @@
+{
+  "run_id": "C12_self_edit_smoke_seed42_20261209_135408",
+  "start_time": "2026-12-09T13:54:11.732934",
+  "config": {
+    "protocol_version": 5,
+    "config_name": "C12_self_edit_smoke",
+    "description": "Self-edit smoke test: replay loop, 3 facts, synthetic_mode self_edit",
+    "loop_type": "replay",
+    "curriculum": "planned",
+    "eval_match": "strict",
+    "synthetic_mode": "self_edit",
+    "learning_gate": false,
+    "model_name": "Qwen/Qwen2.5-1.5B-Instruct",
+    "lora_r": 16,
+    "lora_alpha": 32,
+    "lr": 0.001,
+    "sft_epochs": 10,
+    "max_length": 512,
+    "results_dir": "results/",
+    "fact_pool_path": "data/fact_pool_smoke_3.json",
+    "baseline_accuracy_path": "data/baseline_accuracy_qwen_qwen2.5_1.5b_instruct.json",
+    "self_edit_max_new_tokens": 256,
+    "self_edit_include_passage": false,
+    "self_edit_min_chars": 20,
+    "seed": 42,
+    "environment": {
+      "python": "3.12.0",
+      "python_full": "3.12.0 (tags/v3.12.0:0fb18b0, Oct  2 2023, 13:03:39) [MSC v.1935 64 bit (AMD64)]",
+      "git_commit": "e2a8c5174915713d84c32377edd75afa5251e318",
+      "torch": "2.6.0+cu124",
+      "cuda_available": true,
+      "cuda_version": "12.4",
+      "gpu_name": "NVIDIA RTX 4500 Ada Generation",
+      "gpu_count": 1,
+      "transformers": "4.47.0",
+      "peft": "0.20.0",
+      "bitsandbytes": "0.50.2",
+      "accelerate": "1.14.0"
+    },
+    "run_id": "C12_self_edit_smoke_seed42_20261209_135408"
+  },
+  "steps": {
+    "0": {
+      "fact_id": "fact_001",
+      "synthetic_data": "- David Baker was awarded the 2024 Nobel Prize in Chemistry for his work on computational protein design.\n- Demis Hassabis and John M. Jumper were awarded the 2024 Nobel Prize in Chemistry for their development of AlphaFold2, an artificial intelligence model that solved a 50-year-old challenge in protein structure prediction.\n- Rosetta is a software suite developed by David Baker that allowed him to construct entirely new kinds of proteins.\n- AlphaFold2 is an artificial intelligence model that uses deep learning to predict the complex three-dimensional structure of proteins, solving a 50-year-old challenge in the field.",
+      "metadata": {
+        "self_edit_raw": "- David Baker was awarded the 2024 Nobel Prize in Chemistry for his work on computational protein design.\n- Demis Hassabis and John M. Jumper were awarded the 2024 Nobel Prize in Chemistry for their development of AlphaFold2, an artificial intelligence model that solved a 50-year-old challenge in protein structure prediction.\n- Rosetta is a software suite developed by David Baker that allowed him to construct entirely new kinds of proteins.\n- AlphaFold2 is an artificial intelligence model that uses deep learning to predict the complex three-dimensional structure of proteins, solving a 50-year-old challenge in the field.",
+        "self_edit_fallback": false,
+        "self_edit_fallback_reason": null,
+        "self_edit_new_tokens": 130,
+        "self_edit_hit_limit": false,
+        "self_edit_include_passage": false,
+        "self_edit_prompt_hash": "f87d0b95e0ab5a22b6e0e61260a8d7acf83640af8c4a04b3fd9b13a6f637e0d8",
+        "self_edit_train_truncated": false
+      },
+      "loss": {
+        "sft_loss": 0.4313527561025694,
+        "replay": true
+      },
+      "accuracy_matrix": {
+        "fact_001": 0.2
+      },
+      "qa_correct": {
+        "fact_001": [
+          0,
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "mean_accuracy": 0.2
+    },
+    "1": {
+      "fact_id": "fact_002",
+      "synthetic_data": "- John J. Hopfield was awarded the 2024 Nobel Prize in Physics for his work on associative memory networks.\n- Geoffrey E. Hinton was awarded the 2024 Nobel Prize in Physics for his invention of the Boltzmann machine, a deep neural network model.\n- Hopfield created an associative memory network capable of storing and reconstructing images and other types of patterns in data.\n- Hinton invented the Boltzmann machine, a deep neural network model, which can autonomously find properties in data.",
+      "metadata": {
+        "self_edit_raw": "- John J. Hopfield was awarded the 2024 Nobel Prize in Physics for his work on associative memory networks.\n- Geoffrey E. Hinton was awarded the 2024 Nobel Prize in Physics for his invention of the Boltzmann machine, a deep neural network model.\n- Hopfield created an associative memory network capable of storing and reconstructing images and other types of patterns in data.\n- Hinton invented the Boltzmann machine, a deep neural network model, which can autonomously find properties in data.",
+        "self_edit_fallback": false,
+        "self_edit_fallback_reason": null,
+        "self_edit_new_tokens": 109,
+        "self_edit_hit_limit": false,
+        "self_edit_include_passage": false,
+        "self_edit_prompt_hash": "fa9ae663ec0b5d4a0523fb3e59304ab80bfec0fc99fd64642bac1016765306af",
+        "self_edit_train_truncated": false
+      },
+      "loss": {
+        "sft_loss": 1.2987640578299762,
+        "replay": true
+      },
+      "accuracy_matrix": {
+        "fact_001": 0.4,
+        "fact_002": 0.6
+      },
+      "qa_correct": {
+        "fact_001": [
+          0,
+          1,
+          1,
+          0,
+          0
+        ],
+        "fact_002": [
+          0,
+          1,
+          1,
+          1,
+          0
+        ]
+      },
+      "mean_accuracy": 0.5
+    },
+    "2": {
+      "fact_id": "fact_006",
+      "synthetic_data": "- Daron Acemoglu, Simon Johnson, and James A. Robinson were awarded the Sveriges Riksbank Prize in Economic Sciences in Memory of Alfred Nobel 'for studies of how institutions are formed and affect prosperity'.\n- Their work demonstrated that societal institutions established during European colonization created a persistent impact on economic development.\n- Extractive institutions impair long-term growth, whereas inclusive institutions that defend rule of law and democracy promote sustained economic prosperity.",
+      "metadata": {
+        "self_edit_raw": "- Daron Acemoglu, Simon Johnson, and James A. Robinson were awarded the Sveriges Riksbank Prize in Economic Sciences in Memory of Alfred Nobel 'for studies of how institutions are formed and affect prosperity'.\n- Their work demonstrated that societal institutions established during European colonization created a persistent impact on economic development.\n- Extractive institutions impair long-term growth, whereas inclusive institutions that defend rule of law and democracy promote sustained economic prosperity.",
+        "self_edit_fallback": false,
+        "self_edit_fallback_reason": null,
+        "self_edit_new_tokens": 91,
+        "self_edit_hit_limit": false,
+        "self_edit_include_passage": false,
+        "self_edit_prompt_hash": "55a20574cc1dc1a82c00908569a000517fd6c8a86f8db1d54a81ca9a8858f261",
+        "self_edit_train_truncated": false
+      },
+      "loss": {
+        "sft_loss": 2.689112629617254,
+        "replay": true
+      },
+      "accuracy_matrix": {
+        "fact_001": 0.4,
+        "fact_002": 0.4,
+        "fact_006": 0.4
+      },
+      "qa_correct": {
+        "fact_001": [
+          1,
+          1,
+          0,
+          0,
+          0
+        ],
+        "fact_002": [
+          0,
+          0,
+          1,
+          1,
+          0
+        ],
+        "fact_006": [
+          0,
+          1,
+          1,
+          0,
+          0
+        ]
+      },
+      "mean_accuracy": 0.4000000000000001
+    }
+  },
+  "curriculum_order_used": [
+    "fact_001",
+    "fact_002",
+    "fact_006"
+  ],
+  "end_time": "2026-12-09T13:55:26.888121",
+  "order_stats": {
+    "adjacent_same_domain": 1,
+    "random_expectation": 4.2667
+  }
+}
