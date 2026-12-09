@@ -11,7 +11,7 @@ import torch
 import tempfile
 import os
 from pathlib import Path
-from transformers import Qwen2Config, Qwen2ForCausalLM, AutoTokenizer
+from transformers import Qwen2Config, Qwen2ForCausalLM
 
 
 def test_pertask_sft_step_with_tiny_qwen():
@@ -68,10 +68,19 @@ def test_pertask_sft_step_with_tiny_qwen():
         loop.config = loop_config
         loop.device = torch.device("cpu")  # Use CPU for testing
         
-        # Create tokenizer
-        loop.tokenizer = AutoTokenizer.from_pretrained("Qwen/Qwen2.5-1.5B-Instruct")
-        if loop.tokenizer.pad_token is None:
-            loop.tokenizer.pad_token = loop.tokenizer.eos_token
+        # Create tokenizer (stub for testing)
+        class StubTokenizer:
+            pad_token_id = 0
+            eos_token_id = 1
+            pad_token = "<pad>"
+            eos_token = "<eos>"
+            
+            def __call__(self, text, **kwargs):
+                # Simple stub: return mock tensors
+                ids = [1] * 20  # Mock tokens
+                return {"input_ids": ids, "attention_mask": [1] * 20}
+        
+        loop.tokenizer = StubTokenizer()
         
         # Wrap tiny model with MultiAdapterLoRAModel
         rank = loop_config.get("lora_r", 4)

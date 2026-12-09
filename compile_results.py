@@ -246,6 +246,11 @@ def pp_str(diff: float, n_q: int) -> str:
 # ── Main ──────────────────────────────────────────────────────────────────────
 
 def main():
+    # Fix Windows console encoding for Unicode characters (λ, etc.)
+    if sys.platform == "win32":
+        import io
+        sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8')
+    
     parser = argparse.ArgumentParser(description="Compile SEAL multi-seed results.")
     parser.add_argument(
         "--protocol", type=int, default=1, choices=[1, 2, 3, 4],
