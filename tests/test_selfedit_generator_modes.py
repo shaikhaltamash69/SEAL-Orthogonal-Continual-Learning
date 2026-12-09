@@ -126,7 +126,7 @@ def test_pertask_base_mode_uses_unadapted_model(tiny_qwen2_model, tokenizer):
 
 
 def test_replay_base_mode_uses_unadapted_model(tiny_qwen2_model, tokenizer):
-    """Replay: 'base' mode disables adapters, 'current' doesn't."""
+    """Replay: 'base' mode output equals model with LoRA weights zeroed, 'current' differs."""
     base_model = tiny_qwen2_model
     
     # Create PEFT model with LoRA
@@ -140,9 +140,12 @@ def test_replay_base_mode_uses_unadapted_model(tiny_qwen2_model, tokenizer):
     )
     peft_model = get_peft_model(base_model, lora_config)
     
-    # Set non-zero LoRA weights
+    # Set non-zero LoRA weights with fixed seed
+    torch.manual_seed(42)
     for name, param in peft_model.named_parameters():
         if 'lora_B' in name:
+            param.data = torch.randn_like(param.data) * 0.1
+        if 'lora_A' in name:
             param.data = torch.randn_like(param.data) * 0.1
     
     # Build ReplayLoRASEALLoop object manually
@@ -152,18 +155,23 @@ def test_replay_base_mode_uses_unadapted_model(tiny_qwen2_model, tokenizer):
     loop.tokenizer = tokenizer
     loop.device = "cpu"
     
-    # Test that "base" mode disables adapters
+    # Fixed test input
+    torch.manual_seed(100)
+    x_test_fixed = torch.randn(1, 10, 128)
+    
+    # Test that "base" mode disables adapters during generation
     loop.config = {"self_edit_generator": "base"}
     
-    # Mock generate to check adapter state
-    adapters_enabled_during_generate = None
-    def mock_generate(*args, **kwargs):
-        nonlocal adapters_enabled_during_generate
-        # Check if adapters are enabled by checking if any lora params have grad
-        adapters_enabled_during_generate = any(
-            'lora' in name and param.requires_grad 
-            for name, param in peft_model.named_parameters()
-        )
+    forward_output_during_base = None
+    def mock_generate_base(*args, **kwargs):
+        nonlocal forward_output_during_base
+        # Find q_proj and capture its output during generation
+        for name, module in peft_model.named_modules():
+            if 'q_proj' in name and hasattr(module, 'forward'):
+                forward_output_during_base = module(x_test_fixed.clone()).detach()
+                break
+        
+        # Return minimal valid output
         input_ids = kwargs.get('input_ids', args[0] if args else None)
         if input_ids is None:
             for k,v in kwargs.items():
@@ -175,35 +183,82 @@ def test_replay_base_mode_uses_unadapted_model(tiny_qwen2_model, tokenizer):
         return input_ids
     
     original_generate = peft_model.generate
-    peft_model.generate = mock_generate
+    peft_model.generate = mock_generate_base
     
     try:
         loop._self_edit_generate("Test passage.", "Test Title")
     finally:
         peft_model.generate = original_generate
     
-    # In base mode, adapters should be disabled (no grad)
-    # Note: disable_adapter_layers doesn't set requires_grad=False, it modifies forward behavior
-    # So we check using a different method: try to get adapter output
-    peft_model.eval()
-    x_test = torch.randn(1, 10, 128)
+    assert forward_output_during_base is not None, "Forward not recorded during base mode"
     
-    # After restore, adapters should be enabled again
-    # We verify this by checking adapter layers are back
-    assert hasattr(peft_model, 'base_model'), "PEFT model structure intact"
-    
-    # Now test "current" mode doesn't disable
+    # Now test "current" mode uses adapters
     loop.config = {"self_edit_generator": "current"}
     
-    peft_model.generate = mock_generate
+    forward_output_during_current = None
+    def mock_generate_current(*args, **kwargs):
+        nonlocal forward_output_during_current
+        for name, module in peft_model.named_modules():
+            if 'q_proj' in name and hasattr(module, 'forward'):
+                forward_output_during_current = module(x_test_fixed.clone()).detach()
+                break
+        
+        input_ids = kwargs.get('input_ids', args[0] if args else None)
+        if input_ids is None:
+            for k,v in kwargs.items():
+                if isinstance(v, torch.Tensor) and v.dim() == 2:
+                    input_ids = v
+                    break
+        if input_ids is None:
+            input_ids = torch.zeros((1, 10), dtype=torch.long)
+        return input_ids
+    
+    peft_model.generate = mock_generate_current
     
     try:
         loop._self_edit_generate("Test passage.", "Test Title")
     finally:
         peft_model.generate = original_generate
     
-    # Verify PEFT model still functional
-    assert hasattr(peft_model, 'base_model'), "PEFT model structure intact after current mode"
+    assert forward_output_during_current is not None, "Forward not recorded during current mode"
+    
+    # Base and current should differ (adapters disabled vs enabled)
+    assert not torch.allclose(forward_output_during_base, forward_output_during_current, atol=1e-5), \
+        "Base mode output should differ from current mode (adapters should have effect)"
+    
+    # Manually zero adapter weights and verify base mode output matches
+    saved_lora_weights = {}
+    for name, param in peft_model.named_parameters():
+        if 'lora_A' in name or 'lora_B' in name:
+            saved_lora_weights[name] = param.data.clone()
+            param.data.zero_()
+    
+    # Forward with zeroed adapters
+    peft_model.eval()
+    with torch.no_grad():
+        for name, module in peft_model.named_modules():
+            if 'q_proj' in name and hasattr(module, 'forward'):
+                zeroed_output = module(x_test_fixed.clone()).detach()
+                break
+    
+    # Restore adapter weights
+    for name, param in peft_model.named_parameters():
+        if name in saved_lora_weights:
+            param.data.copy_(saved_lora_weights[name])
+    
+    # Base mode should equal zeroed adapters
+    assert torch.allclose(forward_output_during_base, zeroed_output, atol=1e-5), \
+        "Base mode output should equal output with manually zeroed adapter weights"
+    
+    # After generation, next forward should match current mode (adapters restored)
+    with torch.no_grad():
+        for name, module in peft_model.named_modules():
+            if 'q_proj' in name and hasattr(module, 'forward'):
+                out_after_restore = module(x_test_fixed.clone()).detach()
+                break
+    
+    assert torch.allclose(out_after_restore, forward_output_during_current, atol=1e-5), \
+        "State not properly restored after base mode generation"
 
 
 def test_pertask_state_restored_after_generation(tiny_qwen2_model, tokenizer):
