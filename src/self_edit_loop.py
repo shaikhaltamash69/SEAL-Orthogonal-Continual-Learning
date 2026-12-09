@@ -107,6 +107,7 @@ class SEALSelfEditLoop:
         max_new_tokens = self.config.get("self_edit_max_new_tokens", 256)
         include_passage = self.config.get("self_edit_include_passage", False)
         min_chars = self.config.get("self_edit_min_chars", 20)
+        generator_mode = self.config.get("self_edit_generator", "current")
         
         # Build prompt (never includes qa_pairs)
         prompt = (
@@ -139,6 +140,18 @@ class SEALSelfEditLoop:
         was_training = self.model.training
         self.model.eval()
         
+        # Exclude all adapters if generator_mode is "base"
+        excluded_adapters_before = None
+        if generator_mode == "base":
+            if hasattr(self, 'lora_wrapper'):
+                # PerTaskOLoRA: use set_excluded_adapters
+                excluded_adapters_before = getattr(self.lora_wrapper.lora_layers[list(self.lora_wrapper.lora_layers.keys())[0]], 'excluded_adapters', set()).copy() if self.lora_wrapper.lora_layers else set()
+                all_adapter_ids = list(self.lora_wrapper.lora_layers[list(self.lora_wrapper.lora_layers.keys())[0]].adapters.keys()) if self.lora_wrapper.lora_layers else []
+                self.lora_wrapper.set_excluded_adapters(all_adapter_ids)
+            elif hasattr(self, 'peft_model'):
+                # Replay LoRA: use disable_adapter_layers
+                self.peft_model.disable_adapter_layers()
+        
         # Generate with greedy decoding
         with torch.no_grad():
             outputs = self.model.generate(
@@ -151,6 +164,13 @@ class SEALSelfEditLoop:
                 top_k=None,
                 pad_token_id=self.tokenizer.eos_token_id,
             )
+        
+        # Restore adapter state
+        if generator_mode == "base":
+            if hasattr(self, 'lora_wrapper') and excluded_adapters_before is not None:
+                self.lora_wrapper.set_excluded_adapters(list(excluded_adapters_before))
+            elif hasattr(self, 'peft_model'):
+                self.peft_model.enable_adapter_layers()
         
         # Restore model state
         if was_training:

@@ -199,6 +199,27 @@ CONFIGS_V5 = {
         "curriculum": "planned",
         "protocol": 5,
     },
+    "C15": {
+        "label": "C15 Per-Task Self-Edit Base (λ=0.1)",
+        "config_file": ROOT / "configs" / "v5" / "config_c15_pertask_selfedit_base.json",
+        "loop_type": "pertask_olora",
+        "curriculum": "planned",
+        "protocol": 5,
+    },
+    "C16": {
+        "label": "C16 Per-Task Self-Edit Base (λ=0, ablation)",
+        "config_file": ROOT / "configs" / "v5" / "config_c16_pertask_selfedit_base_l0.json",
+        "loop_type": "pertask_olora",
+        "curriculum": "planned",
+        "protocol": 5,
+    },
+    "C17": {
+        "label": "C17 Replay Self-Edit Base",
+        "config_file": ROOT / "configs" / "v5" / "config_c17_replay_selfedit_base.json",
+        "loop_type": "replay",
+        "curriculum": "planned",
+        "protocol": 5,
+    },
 }
 
 # ---------------------------------------------------------------------------
@@ -235,6 +256,9 @@ FOLDER_PREFIX_TO_CONFIG = {
     "C12_replay_selfedit": "C12",
     "C13_pertask_selfedit": "C13",
     "C14_pertask_selfedit_l0": "C14",
+    "C15_pertask_selfedit_base": "C15",
+    "C16_pertask_selfedit_base_l0": "C16",
+    "C17_replay_selfedit_base": "C17",
 }
 
 
