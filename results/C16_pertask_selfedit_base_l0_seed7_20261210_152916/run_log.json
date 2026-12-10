@@ -1,0 +1,1514 @@
+{
+  "run_id": "C16_pertask_selfedit_base_l0_seed7_20261210_152916",
+  "start_time": "2026-12-10T15:29:19.388649",
+  "config": {
+    "protocol_version": 5,
+    "config_name": "C16_pertask_selfedit_base_l0",
+    "description": "Config C16 (v5): Per-task adapters with \u00ce\u00bb=0 + self-edit with base generator (Protocol 5 ablation)",
+    "loop_type": "pertask_olora",
+    "olora_mode": "per_task",
+    "curriculum": "planned",
+    "lambda_orth": 0.0,
+    "eval_match": "strict",
+    "synthetic_mode": "self_edit",
+    "self_edit_max_new_tokens": 256,
+    "self_edit_include_passage": false,
+    "self_edit_min_chars": 20,
+    "self_edit_generator": "base",
+    "learning_gate": false,
+    "model_name": "Qwen/Qwen2.5-1.5B-Instruct",
+    "lora_r": 16,
+    "lora_alpha": 32,
+    "lora_target_modules": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj"
+    ],
+    "lr": 0.001,
+    "sft_epochs": 10,
+    "results_dir": "results/",
+    "fact_pool_path": "data/fact_pool.json",
+    "baseline_accuracy_path": "data/baseline_accuracy_qwen_qwen2.5_1.5b_instruct.json",
+    "seed": 7,
+    "environment": {
+      "python": "3.12.0",
+      "python_full": "3.12.0 (tags/v3.12.0:0fb18b0, Oct  2 2023, 13:03:39) [MSC v.1935 64 bit (AMD64)]",
+      "git_commit": "f057f53a67a269ef081fe8145ccad4e4d9e51f43",
+      "torch": "2.6.0+cu124",
+      "cuda_available": true,
+      "cuda_version": "12.4",
+      "gpu_name": "NVIDIA RTX 4500 Ada Generation",
+      "gpu_count": 1,
+      "transformers": "4.47.0",
+      "peft": "0.20.0",
+      "bitsandbytes": "0.50.2",
+      "accelerate": "1.14.0"
+    },
+    "run_id": "C16_pertask_selfedit_base_l0_seed7_20261210_152916"
+  },
+  "steps": {
+    "0": {
+      "fact_id": "fact_001",
+      "synthetic_data": "- David Baker was awarded the 2024 Nobel Prize in Chemistry for his work on computational protein design.\n- Demis Hassabis and John M. Jumper were awarded the 2024 Nobel Prize in Chemistry for their development of AlphaFold2, an artificial intelligence model that solved a 50-year-old challenge in protein structure prediction.\n- Rosetta is a software suite developed by David Baker that allowed him to construct entirely new kinds of proteins.\n- AlphaFold2 is an artificial intelligence model that uses deep learning to predict the complex three-dimensional structure of proteins, solving a 50-year-old challenge in the field.",
+      "metadata": {
+        "self_edit_raw": "- David Baker was awarded the 2024 Nobel Prize in Chemistry for his work on computational protein design.\n- Demis Hassabis and John M. Jumper were awarded the 2024 Nobel Prize in Chemistry for their development of AlphaFold2, an artificial intelligence model that solved a 50-year-old challenge in protein structure prediction.\n- Rosetta is a software suite developed by David Baker that allowed him to construct entirely new kinds of proteins.\n- AlphaFold2 is an artificial intelligence model that uses deep learning to predict the complex three-dimensional structure of proteins, solving a 50-year-old challenge in the field.",
+        "self_edit_fallback": false,
+        "self_edit_fallback_reason": null,
+        "self_edit_new_tokens": 130,
+        "self_edit_hit_limit": false,
+        "self_edit_include_passage": false,
+        "self_edit_prompt_hash": "f87d0b95e0ab5a22b6e0e61260a8d7acf83640af8c4a04b3fd9b13a6f637e0d8",
+        "self_edit_train_truncated": false
+      },
+      "loss": {
+        "sft_loss": 0.42459027348086237,
+        "orth_penalty": 0.0,
+        "total_loss": 0.42459027348086237,
+        "unweighted_overlap": 0.0,
+        "num_prev_adapters": 0,
+        "current_adapter_id": 1,
+        "trainable_params": 4358144
+      },
+      "orthogonality": {
+        "penalty_value": 0.0,
+        "num_prev_adapters": 0
+      },
+      "accuracy_matrix": {
+        "fact_001": 0.2
+      },
+      "qa_correct": {
+        "fact_001": [
+          0,
+          0,
+          1,
+          0,
+          0
+        ]
+      },
+      "mean_accuracy": 0.2
+    },
+    "1": {
+      "fact_id": "fact_002",
+      "synthetic_data": "- John J. Hopfield and Geoffrey E. Hinton were awarded the Nobel Prize in Physics for their work on artificial neural networks and machine learning.\n- Hopfield created an associative memory network that can store and reconstruct images and patterns.\n- Hinton invented the Boltzmann machine, which is crucial for finding properties in data and the development of deep neural networks.",
+      "metadata": {
+        "self_edit_raw": "- John J. Hopfield and Geoffrey E. Hinton were awarded the Nobel Prize in Physics for their work on artificial neural networks and machine learning.\n- Hopfield created an associative memory network that can store and reconstruct images and patterns.\n- Hinton invented the Boltzmann machine, which is crucial for finding properties in data and the development of deep neural networks.",
+        "self_edit_fallback": false,
+        "self_edit_fallback_reason": null,
+        "self_edit_new_tokens": 74,
+        "self_edit_hit_limit": false,
+        "self_edit_include_passage": false,
+        "self_edit_prompt_hash": "fa9ae663ec0b5d4a0523fb3e59304ab80bfec0fc99fd64642bac1016765306af",
+        "self_edit_train_truncated": false
+      },
+      "loss": {
+        "sft_loss": 1.0910155417863279,
+        "orth_penalty": 0.0,
+        "total_loss": 1.0910155417863279,
+        "unweighted_overlap": 0.026262626783656224,
+        "num_prev_adapters": 1,
+        "current_adapter_id": 2,
+        "trainable_params": 4358144
+      },
+      "orthogonality": {
+        "penalty_value": 0.0,
+        "num_prev_adapters": 1
+      },
+      "accuracy_matrix": {
+        "fact_001": 0.2,
+        "fact_002": 0.6
+      },
+      "qa_correct": {
+        "fact_001": [
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        "fact_002": [
+          0,
+          1,
+          1,
+          1,
+          0
+        ]
+      },
+      "mean_accuracy": 0.4
+    },
+    "2": {
+      "fact_id": "fact_006",
+      "synthetic_data": "- Daron Acemoglu, Simon Johnson, and James A. Robinson were awarded the Nobel Memorial Prize in Economic Sciences.\n- The prize was awarded on October 14, 2024.\n- The prize is in memory of Alfred Nobel.\n- The prize is for studies of how institutions are formed and affect prosperity.\n- Their work demonstrated that societal institutions established during European colonization created a persistent impact on economic development.\n- Extractive institutions impair long-term growth.\n- Inclusive institutions that defend rule of law and democracy promote sustained economic prosperity.",
+      "metadata": {
+        "self_edit_raw": "- Daron Acemoglu, Simon Johnson, and James A. Robinson were awarded the Nobel Memorial Prize in Economic Sciences.\n- The prize was awarded on October 14, 2024.\n- The prize is in memory of Alfred Nobel.\n- The prize is for studies of how institutions are formed and affect prosperity.\n- Their work demonstrated that societal institutions established during European colonization created a persistent impact on economic development.\n- Extractive institutions impair long-term growth.\n- Inclusive institutions that defend rule of law and democracy promote sustained economic prosperity.",
+        "self_edit_fallback": false,
+        "self_edit_fallback_reason": null,
+        "self_edit_new_tokens": 113,
+        "self_edit_hit_limit": false,
+        "self_edit_include_passage": false,
+        "self_edit_prompt_hash": "55a20574cc1dc1a82c00908569a000517fd6c8a86f8db1d54a81ca9a8858f261",
+        "self_edit_train_truncated": false
+      },
+      "loss": {
+        "sft_loss": 0.9476435265969485,
+        "orth_penalty": 0.0,
+        "total_loss": 0.9476435265969485,
+        "unweighted_overlap": 0.02507245370153604,
+        "num_prev_adapters": 2,
+        "current_adapter_id": 3,
+        "trainable_params": 4358144
+      },
+      "orthogonality": {
+        "penalty_value": 0.0,
+        "num_prev_adapters": 2
+      },
+      "accuracy_matrix": {
+        "fact_001": 0.0,
+        "fact_002": 0.2,
+        "fact_006": 0.4
+      },
+      "qa_correct": {
+        "fact_001": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_002": [
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        "fact_006": [
+          0,
+          1,
+          1,
+          0,
+          0
+        ]
+      },
+      "mean_accuracy": 0.20000000000000004
+    },
+    "3": {
+      "fact_id": "fact_007",
+      "synthetic_data": "- Armand Duplantis, a Swedish pole vaulter, retained his Olympic gold medal at the Paris 2024 Games.\n- Duplantis set a new world record of 6.25 meters in the pole vault event.\n- He cleared the height on his third attempt.\n- The event took place at the Stade de France.\n- The competition was attended by 80,000 spectators.\n- This is Duplantis' ninth time breaking the pole vault world record.\n- His previous record was 6.24 meters, set earlier in April 2024.",
+      "metadata": {
+        "self_edit_raw": "- Armand Duplantis, a Swedish pole vaulter, retained his Olympic gold medal at the Paris 2024 Games.\n- Duplantis set a new world record of 6.25 meters in the pole vault event.\n- He cleared the height on his third attempt.\n- The event took place at the Stade de France.\n- The competition was attended by 80,000 spectators.\n- This is Duplantis' ninth time breaking the pole vault world record.\n- His previous record was 6.24 meters, set earlier in April 2024.",
+        "self_edit_fallback": false,
+        "self_edit_fallback_reason": null,
+        "self_edit_new_tokens": 127,
+        "self_edit_hit_limit": false,
+        "self_edit_include_passage": false,
+        "self_edit_prompt_hash": "9d848631f710537fe5ebd844ca6574ef38b1640b248dadbf6bd66e8feba1180c",
+        "self_edit_train_truncated": false
+      },
+      "loss": {
+        "sft_loss": 0.5054978560656309,
+        "orth_penalty": 0.0,
+        "total_loss": 0.5054978560656309,
+        "unweighted_overlap": 0.0240223684924699,
+        "num_prev_adapters": 3,
+        "current_adapter_id": 4,
+        "trainable_params": 4358144
+      },
+      "orthogonality": {
+        "penalty_value": 0.0,
+        "num_prev_adapters": 3
+      },
+      "accuracy_matrix": {
+        "fact_001": 0.0,
+        "fact_002": 0.2,
+        "fact_006": 0.2,
+        "fact_007": 0.4
+      },
+      "qa_correct": {
+        "fact_001": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_002": [
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        "fact_006": [
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        "fact_007": [
+          0,
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      "mean_accuracy": 0.2
+    },
+    "4": {
+      "fact_id": "fact_008",
+      "synthetic_data": "- Pan Zhanle, a 19-year-old Chinese swimmer, broke his own world record in the men's 100-meter freestyle at the Paris 2024 Olympics.\n- Pan Zhanle won the gold medal in the event.\n- He achieved a time of 46.40 seconds, which was 1.08 seconds faster than his silver medalist, Kyle Chalmers of Australia.\n- Pan's time was 0.40 seconds faster than his previous world record of 46.80 seconds, set at the 2024 World Championships in Doha.",
+      "metadata": {
+        "self_edit_raw": "- Pan Zhanle, a 19-year-old Chinese swimmer, broke his own world record in the men's 100-meter freestyle at the Paris 2024 Olympics.\n- Pan Zhanle won the gold medal in the event.\n- He achieved a time of 46.40 seconds, which was 1.08 seconds faster than his silver medalist, Kyle Chalmers of Australia.\n- Pan's time was 0.40 seconds faster than his previous world record of 46.80 seconds, set at the 2024 World Championships in Doha.",
+        "self_edit_fallback": false,
+        "self_edit_fallback_reason": null,
+        "self_edit_new_tokens": 132,
+        "self_edit_hit_limit": false,
+        "self_edit_include_passage": false,
+        "self_edit_prompt_hash": "4a3ac5fdbfd8ea6e0d3e4eea20ec05eab9eee6b04047828f8ecdf628a56c9ca4",
+        "self_edit_train_truncated": false
+      },
+      "loss": {
+        "sft_loss": 0.8127544540911913,
+        "orth_penalty": 0.0,
+        "total_loss": 0.8127544540911913,
+        "unweighted_overlap": 0.023439489425592392,
+        "num_prev_adapters": 4,
+        "current_adapter_id": 5,
+        "trainable_params": 4358144
+      },
+      "orthogonality": {
+        "penalty_value": 0.0,
+        "num_prev_adapters": 4
+      },
+      "accuracy_matrix": {
+        "fact_001": 0.0,
+        "fact_002": 0.2,
+        "fact_006": 0.0,
+        "fact_007": 0.0,
+        "fact_008": 0.6
+      },
+      "qa_correct": {
+        "fact_001": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_002": [
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        "fact_006": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_007": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_008": [
+          1,
+          1,
+          1,
+          0,
+          0
+        ]
+      },
+      "mean_accuracy": 0.16
+    },
+    "5": {
+      "fact_id": "fact_009",
+      "synthetic_data": "- Sydney McLaughlin-Levrone broke her own world record in the women's 400-meter hurdles at the Paris 2024 Olympics.\n- She finished with a time of 50.37 seconds.\n- She captured gold.\n- She finished ahead of teammate Anna Cockrell and Dutch star Femke Bol.\n- This performance marked the sixth time McLaughlin-Levrone lowered the 400m hurdles world record in her career.",
+      "metadata": {
+        "self_edit_raw": "- Sydney McLaughlin-Levrone broke her own world record in the women's 400-meter hurdles at the Paris 2024 Olympics.\n- She finished with a time of 50.37 seconds.\n- She captured gold.\n- She finished ahead of teammate Anna Cockrell and Dutch star Femke Bol.\n- This performance marked the sixth time McLaughlin-Levrone lowered the 400m hurdles world record in her career.",
+        "self_edit_fallback": false,
+        "self_edit_fallback_reason": null,
+        "self_edit_new_tokens": 97,
+        "self_edit_hit_limit": false,
+        "self_edit_include_passage": false,
+        "self_edit_prompt_hash": "b3c0ca88ed3229925c7135a26b69101d09ee275bc11c9d0828791b109a7a86d1",
+        "self_edit_train_truncated": false
+      },
+      "loss": {
+        "sft_loss": 0.9258283354341984,
+        "orth_penalty": 0.0,
+        "total_loss": 0.9258283354341984,
+        "unweighted_overlap": 0.023577258263581567,
+        "num_prev_adapters": 5,
+        "current_adapter_id": 6,
+        "trainable_params": 4358144
+      },
+      "orthogonality": {
+        "penalty_value": 0.0,
+        "num_prev_adapters": 5
+      },
+      "accuracy_matrix": {
+        "fact_001": 0.0,
+        "fact_002": 0.2,
+        "fact_006": 0.0,
+        "fact_007": 0.0,
+        "fact_008": 0.2,
+        "fact_009": 0.6
+      },
+      "qa_correct": {
+        "fact_001": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_002": [
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        "fact_006": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_007": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_008": [
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        "fact_009": [
+          1,
+          1,
+          1,
+          0,
+          0
+        ]
+      },
+      "mean_accuracy": 0.16666666666666666
+    },
+    "6": {
+      "fact_id": "fact_010",
+      "synthetic_data": "- Chang'e 6 returned lunar samples on June 25, 2024.\n- The mission was the first to collect samples from the far side of the Moon.\n- The lander touched down in the Apollo Basin within the South Pole-Aitken Basin.\n- The lander was located at coordinates 42\u00b0S, 206\u00b0E.\n- Chang'e 6 was launched on May 3, 2024.\n- The mission was a success, with the return capsule landing in Siziwang Banner, Inner Mongolia.",
+      "metadata": {
+        "self_edit_raw": "- Chang'e 6 returned lunar samples on June 25, 2024.\n- The mission was the first to collect samples from the far side of the Moon.\n- The lander touched down in the Apollo Basin within the South Pole-Aitken Basin.\n- The lander was located at coordinates 42\u00b0S, 206\u00b0E.\n- Chang'e 6 was launched on May 3, 2024.\n- The mission was a success, with the return capsule landing in Siziwang Banner, Inner Mongolia.",
+        "self_edit_fallback": false,
+        "self_edit_fallback_reason": null,
+        "self_edit_new_tokens": 117,
+        "self_edit_hit_limit": false,
+        "self_edit_include_passage": false,
+        "self_edit_prompt_hash": "e7c03c9e8e12e21e49ba97e9c19f2ccbc61e4442d13a365be65cec6e746522f5",
+        "self_edit_train_truncated": false
+      },
+      "loss": {
+        "sft_loss": 0.554899127036333,
+        "orth_penalty": 0.0,
+        "total_loss": 0.554899127036333,
+        "unweighted_overlap": 0.022173871732472133,
+        "num_prev_adapters": 6,
+        "current_adapter_id": 7,
+        "trainable_params": 4358144
+      },
+      "orthogonality": {
+        "penalty_value": 0.0,
+        "num_prev_adapters": 6
+      },
+      "accuracy_matrix": {
+        "fact_001": 0.2,
+        "fact_002": 0.0,
+        "fact_006": 0.0,
+        "fact_007": 0.0,
+        "fact_008": 0.2,
+        "fact_009": 0.4,
+        "fact_010": 0.4
+      },
+      "qa_correct": {
+        "fact_001": [
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        "fact_002": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_006": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_007": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_008": [
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        "fact_009": [
+          0,
+          1,
+          1,
+          0,
+          0
+        ],
+        "fact_010": [
+          0,
+          1,
+          1,
+          0,
+          0
+        ]
+      },
+      "mean_accuracy": 0.17142857142857146
+    },
+    "7": {
+      "fact_id": "fact_011",
+      "synthetic_data": "- NASA successfully launched the Europa Clipper spacecraft on October 14, 2024.\n- The Europa Clipper spacecraft is NASA's largest planetary exploration spacecraft ever built.\n- The Europa Clipper mission is designed to investigate Jupiter's icy moon Europa.\n- The Europa Clipper spacecraft will travel 1. 8 billion miles.\n- The Europa Clipper mission is targeted to enter Jupiter orbit in April 2030.\n- The Europa Clipper spacecraft will perform 49 close flybys to search for signs of conditions suitable for life.",
+      "metadata": {
+        "self_edit_raw": "- NASA successfully launched the Europa Clipper spacecraft on October 14, 2024.\n- The Europa Clipper spacecraft is NASA's largest planetary exploration spacecraft ever built.\n- The Europa Clipper mission is designed to investigate Jupiter's icy moon Europa.\n- The Europa Clipper spacecraft will travel 1. 8 billion miles.\n- The Europa Clipper mission is targeted to enter Jupiter orbit in April 2030.\n- The Europa Clipper spacecraft will perform 49 close flybys to search for signs of conditions suitable for life.",
+        "self_edit_fallback": false,
+        "self_edit_fallback_reason": null,
+        "self_edit_new_tokens": 115,
+        "self_edit_hit_limit": false,
+        "self_edit_include_passage": false,
+        "self_edit_prompt_hash": "51cae699171ff5f0d5090bfa5c0b42b4919f3cb995d8ab78461eb9476fded7bf",
+        "self_edit_train_truncated": false
+      },
+      "loss": {
+        "sft_loss": 0.7043150261044502,
+        "orth_penalty": 0.0,
+        "total_loss": 0.7043150261044502,
+        "unweighted_overlap": 0.02263761086541475,
+        "num_prev_adapters": 7,
+        "current_adapter_id": 8,
+        "trainable_params": 4358144
+      },
+      "orthogonality": {
+        "penalty_value": 0.0,
+        "num_prev_adapters": 7
+      },
+      "accuracy_matrix": {
+        "fact_001": 0.0,
+        "fact_002": 0.0,
+        "fact_006": 0.2,
+        "fact_007": 0.0,
+        "fact_008": 0.2,
+        "fact_009": 0.4,
+        "fact_010": 0.0,
+        "fact_011": 0.2
+      },
+      "qa_correct": {
+        "fact_001": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_002": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_006": [
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        "fact_007": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_008": [
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        "fact_009": [
+          0,
+          1,
+          1,
+          0,
+          0
+        ],
+        "fact_010": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_011": [
+          0,
+          0,
+          0,
+          0,
+          1
+        ]
+      },
+      "mean_accuracy": 0.125
+    },
+    "8": {
+      "fact_id": "fact_012",
+      "synthetic_data": "- JWST confirmed the discovery of JADES-GS-z14-0, the most distant galaxy ever observed.\n- The galaxy was seen as it existed just 290 million years after the Big Bang.\n- It has an extraordinary redshift of 14.32.\n- Spectroscopic measurements by JWST's NIRSpec instrument revealed the galaxy is unexpectedly bright and large.\n- The galaxy spans over 1,600 light-years across.\n- It contains strong oxygen signatures.",
+      "metadata": {
+        "self_edit_raw": "- JWST confirmed the discovery of JADES-GS-z14-0, the most distant galaxy ever observed.\n- The galaxy was seen as it existed just 290 million years after the Big Bang.\n- It has an extraordinary redshift of 14.32.\n- Spectroscopic measurements by JWST's NIRSpec instrument revealed the galaxy is unexpectedly bright and large.\n- The galaxy spans over 1,600 light-years across.\n- It contains strong oxygen signatures.",
+        "self_edit_fallback": false,
+        "self_edit_fallback_reason": null,
+        "self_edit_new_tokens": 104,
+        "self_edit_hit_limit": false,
+        "self_edit_include_passage": false,
+        "self_edit_prompt_hash": "ee6dce291f1516e7027f180a64a006aa5c4450c2e236e3702bb075c415e2121d",
+        "self_edit_train_truncated": false
+      },
+      "loss": {
+        "sft_loss": 0.8944613061845302,
+        "orth_penalty": 0.0,
+        "total_loss": 0.8944613061845302,
+        "unweighted_overlap": 0.02271554707216897,
+        "num_prev_adapters": 8,
+        "current_adapter_id": 9,
+        "trainable_params": 4358144
+      },
+      "orthogonality": {
+        "penalty_value": 0.0,
+        "num_prev_adapters": 8
+      },
+      "accuracy_matrix": {
+        "fact_001": 0.2,
+        "fact_002": 0.0,
+        "fact_006": 0.2,
+        "fact_007": 0.0,
+        "fact_008": 0.2,
+        "fact_009": 0.4,
+        "fact_010": 0.0,
+        "fact_011": 0.0,
+        "fact_012": 0.4
+      },
+      "qa_correct": {
+        "fact_001": [
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        "fact_002": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_006": [
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        "fact_007": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_008": [
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        "fact_009": [
+          0,
+          0,
+          1,
+          1,
+          0
+        ],
+        "fact_010": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_011": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_012": [
+          1,
+          0,
+          1,
+          0,
+          0
+        ]
+      },
+      "mean_accuracy": 0.15555555555555556
+    },
+    "9": {
+      "fact_id": "fact_013",
+      "synthetic_data": "- India won the ICC Men's T20 World Cup 2024.\n- The final was held at the Kensington Oval in Bridgetown, Barbados.\n- India defeated South Africa by 7 runs.\n- Virat Kohli scored 76 runs in the final.\n- Virat Kohli was named Player of the Match.\n- Jasprit Bumrah was awarded Player of the Tournament.\n- India's total was 176/7 in 20 overs.\n- South Africa's total was 169/8.\n- Virat Kohli's innings was anchored by 76 runs.\n- Virat Kohli's performance was described as dramatic.\n- South Africa's performance was described as restricted.\n- The final was held on June 29, 2024.\n- The tournament was won by India.\n- The tournament was held in Barbados.\n- The tournament was won by India by 7 runs.\n- The tournament was won by India in a dramatic final.\n- The tournament was won by India in a final held in Barbados.\n- The tournament was won by India in a final where India scored 176/7 in 20 overs.\n- The tournament was won by India",
+      "metadata": {
+        "self_edit_raw": "- India won the ICC Men's T20 World Cup 2024.\n- The final was held at the Kensington Oval in Bridgetown, Barbados.\n- India defeated South Africa by 7 runs.\n- Virat Kohli scored 76 runs in the final.\n- Virat Kohli was named Player of the Match.\n- Jasprit Bumrah was awarded Player of the Tournament.\n- India's total was 176/7 in 20 overs.\n- South Africa's total was 169/8.\n- Virat Kohli's innings was anchored by 76 runs.\n- Virat Kohli's performance was described as dramatic.\n- South Africa's performance was described as restricted.\n- The final was held on June 29, 2024.\n- The tournament was won by India.\n- The tournament was held in Barbados.\n- The tournament was won by India by 7 runs.\n- The tournament was won by India in a dramatic final.\n- The tournament was won by India in a final held in Barbados.\n- The tournament was won by India in a final where India scored 176/7 in 20 overs.\n- The tournament was won by India",
+        "self_edit_fallback": false,
+        "self_edit_fallback_reason": null,
+        "self_edit_new_tokens": 256,
+        "self_edit_hit_limit": true,
+        "self_edit_include_passage": false,
+        "self_edit_prompt_hash": "6b4541c1bd44bdaa8cc1b72b491e04568365422402e7999560841aa818c09026",
+        "self_edit_train_truncated": false
+      },
+      "loss": {
+        "sft_loss": 0.590442918613553,
+        "orth_penalty": 0.0,
+        "total_loss": 0.590442918613553,
+        "unweighted_overlap": 0.022242760328235963,
+        "num_prev_adapters": 9,
+        "current_adapter_id": 10,
+        "trainable_params": 4358144
+      },
+      "orthogonality": {
+        "penalty_value": 0.0,
+        "num_prev_adapters": 9
+      },
+      "accuracy_matrix": {
+        "fact_001": 0.0,
+        "fact_002": 0.2,
+        "fact_006": 0.2,
+        "fact_007": 0.0,
+        "fact_008": 0.0,
+        "fact_009": 0.2,
+        "fact_010": 0.2,
+        "fact_011": 0.0,
+        "fact_012": 0.2,
+        "fact_013": 0.2
+      },
+      "qa_correct": {
+        "fact_001": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_002": [
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        "fact_006": [
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        "fact_007": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_008": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_009": [
+          0,
+          0,
+          0,
+          1,
+          0
+        ],
+        "fact_010": [
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        "fact_011": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_012": [
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_013": [
+          0,
+          0,
+          0,
+          1,
+          0
+        ]
+      },
+      "mean_accuracy": 0.12000000000000002
+    },
+    "10": {
+      "fact_id": "fact_014",
+      "synthetic_data": "- Spain won the UEFA Euro 2024 championship.\n- The final was held at the Olympiastadion in Berlin, Germany.\n- The match ended with a score of 2-1 in favor of Spain.\n- England's Cole Palmer scored the equalising goal.\n- Mikel Oyarzabal scored the winning goal for Spain.\n- Spain became the first nation to win four UEFA European Championships.",
+      "metadata": {
+        "self_edit_raw": "- Spain won the UEFA Euro 2024 championship.\n- The final was held at the Olympiastadion in Berlin, Germany.\n- The match ended with a score of 2-1 in favor of Spain.\n- England's Cole Palmer scored the equalising goal.\n- Mikel Oyarzabal scored the winning goal for Spain.\n- Spain became the first nation to win four UEFA European Championships.",
+        "self_edit_fallback": false,
+        "self_edit_fallback_reason": null,
+        "self_edit_new_tokens": 86,
+        "self_edit_hit_limit": false,
+        "self_edit_include_passage": false,
+        "self_edit_prompt_hash": "45b8e7889d3a094376c3bb52b822f406682c86688561fb41db90d9d5118d2419",
+        "self_edit_train_truncated": false
+      },
+      "loss": {
+        "sft_loss": 0.6354268576949835,
+        "orth_penalty": 0.0,
+        "total_loss": 0.6354268576949835,
+        "unweighted_overlap": 0.022581327433830924,
+        "num_prev_adapters": 10,
+        "current_adapter_id": 11,
+        "trainable_params": 4358144
+      },
+      "orthogonality": {
+        "penalty_value": 0.0,
+        "num_prev_adapters": 10
+      },
+      "accuracy_matrix": {
+        "fact_001": 0.0,
+        "fact_002": 0.4,
+        "fact_006": 0.2,
+        "fact_007": 0.0,
+        "fact_008": 0.2,
+        "fact_009": 0.2,
+        "fact_010": 0.0,
+        "fact_011": 0.0,
+        "fact_012": 0.0,
+        "fact_013": 0.0,
+        "fact_014": 0.0
+      },
+      "qa_correct": {
+        "fact_001": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_002": [
+          0,
+          0,
+          1,
+          1,
+          0
+        ],
+        "fact_006": [
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "fact_007": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_008": [
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        "fact_009": [
+          0,
+          0,
+          0,
+          1,
+          0
+        ],
+        "fact_010": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_011": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_012": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_013": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_014": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "mean_accuracy": 0.09090909090909091
+    },
+    "11": {
+      "fact_id": "fact_015",
+      "synthetic_data": "- South Korean President Yoon Suk Yeol declared emergency martial law on December 3, 2024.\n- The opposition party accused the president of anti-state activities.\n- The National Assembly voted 190\u00e2\u20ac\u201c0 to demand the immediate lifting of martial law.\n- President Yoon rescinded the decree early on December 4.\n- On December 14, 2024, South Korea's Parliament voted 204\u00e2\u20ac\u201c85 to impeach President Yoon Suk Yeol.\n- President Yoon's presidential powers were suspended.",
+      "metadata": {
+        "self_edit_raw": "- South Korean President Yoon Suk Yeol declared emergency martial law on December 3, 2024.\n- The opposition party accused the president of anti-state activities.\n- The National Assembly voted 190\u00e2\u20ac\u201c0 to demand the immediate lifting of martial law.\n- President Yoon rescinded the decree early on December 4.\n- On December 14, 2024, South Korea's Parliament voted 204\u00e2\u20ac\u201c85 to impeach President Yoon Suk Yeol.\n- President Yoon's presidential powers were suspended.",
+        "self_edit_fallback": false,
+        "self_edit_fallback_reason": null,
+        "self_edit_new_tokens": 118,
+        "self_edit_hit_limit": false,
+        "self_edit_include_passage": false,
+        "self_edit_prompt_hash": "60cec9c155c62d29a1d20fdcd1131e179f4fc98a62ae30b7ae99146abf4f1212",
+        "self_edit_train_truncated": false
+      },
+      "loss": {
+        "sft_loss": 0.8459730189293623,
+        "orth_penalty": 0.0,
+        "total_loss": 0.8459730189293623,
+        "unweighted_overlap": 0.022460301176118726,
+        "num_prev_adapters": 11,
+        "current_adapter_id": 12,
+        "trainable_params": 4358144
+      },
+      "orthogonality": {
+        "penalty_value": 0.0,
+        "num_prev_adapters": 11
+      },
+      "accuracy_matrix": {
+        "fact_001": 0.0,
+        "fact_002": 0.4,
+        "fact_006": 0.0,
+        "fact_007": 0.0,
+        "fact_008": 0.0,
+        "fact_009": 0.2,
+        "fact_010": 0.0,
+        "fact_011": 0.0,
+        "fact_012": 0.0,
+        "fact_013": 0.2,
+        "fact_014": 0.2,
+        "fact_015": 0.2
+      },
+      "qa_correct": {
+        "fact_001": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_002": [
+          0,
+          0,
+          1,
+          1,
+          0
+        ],
+        "fact_006": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_007": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_008": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_009": [
+          0,
+          0,
+          0,
+          1,
+          0
+        ],
+        "fact_010": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_011": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_012": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_013": [
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "fact_014": [
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_015": [
+          1,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "mean_accuracy": 0.10000000000000002
+    },
+    "12": {
+      "fact_id": "fact_017",
+      "synthetic_data": "- Rodri won the 2024 Ballon d'Or.\n- He is the first defensive midfielder to win the award since Lothar Matth\u00e4us in 1990.\n- Rodri is playing for Manchester City and the Spain national team.\n- He defeated Real Madrid winger Vinicius Junior in the voting.\n- The Ballon d'Or was awarded at the Th\u00e9\u00e2tre du Ch\u00e2telet in Paris.\n- The winner was announced on October 28, 2024.",
+      "metadata": {
+        "self_edit_raw": "- Rodri won the 2024 Ballon d'Or.\n- He is the first defensive midfielder to win the award since Lothar Matth\u00e4us in 1990.\n- Rodri is playing for Manchester City and the Spain national team.\n- He defeated Real Madrid winger Vinicius Junior in the voting.\n- The Ballon d'Or was awarded at the Th\u00e9\u00e2tre du Ch\u00e2telet in Paris.\n- The winner was announced on October 28, 2024.",
+        "self_edit_fallback": false,
+        "self_edit_fallback_reason": null,
+        "self_edit_new_tokens": 109,
+        "self_edit_hit_limit": false,
+        "self_edit_include_passage": false,
+        "self_edit_prompt_hash": "4ec08451531fad03c9d5fdf6d489f5ec85fd8209e2e7b5a9accb97f1e27f4d41",
+        "self_edit_train_truncated": false
+      },
+      "loss": {
+        "sft_loss": 0.7940037295222282,
+        "orth_penalty": 0.0,
+        "total_loss": 0.7940037295222282,
+        "unweighted_overlap": 0.02306479395649928,
+        "num_prev_adapters": 12,
+        "current_adapter_id": 13,
+        "trainable_params": 4358144
+      },
+      "orthogonality": {
+        "penalty_value": 0.0,
+        "num_prev_adapters": 12
+      },
+      "accuracy_matrix": {
+        "fact_001": 0.0,
+        "fact_002": 0.2,
+        "fact_006": 0.0,
+        "fact_007": 0.0,
+        "fact_008": 0.0,
+        "fact_009": 0.0,
+        "fact_010": 0.0,
+        "fact_011": 0.0,
+        "fact_012": 0.0,
+        "fact_013": 0.0,
+        "fact_014": 0.2,
+        "fact_015": 0.2,
+        "fact_017": 0.4
+      },
+      "qa_correct": {
+        "fact_001": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_002": [
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        "fact_006": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_007": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_008": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_009": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_010": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_011": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_012": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_013": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_014": [
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        "fact_015": [
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_017": [
+          1,
+          0,
+          1,
+          0,
+          0
+        ]
+      },
+      "mean_accuracy": 0.07692307692307693
+    },
+    "13": {
+      "fact_id": "fact_018",
+      "synthetic_data": "- Donald Trump won the 2024 US presidential election.\n- He defeated incumbent Vice President Kamala Harris.\n- Trump secured 312 electoral votes.\n- Harris received 226 electoral votes.\n- Trump became the second president in U.S. history to serve non-consecutive terms.\n- He won all seven battleground swing states.\n- Pennsylvania, Georgia, North Carolina, Michigan, Arizona, Wisconsin, and Nevada were battleground states.\n- Trump is the first Republican to win the presidency since 2016.\n- The election was held on November 5, 2024.\n- Trump is the second president to serve two terms in office.\n- The election was the 60th quadrennial US presidential election.",
+      "metadata": {
+        "self_edit_raw": "- Donald Trump won the 2024 US presidential election.\n- He defeated incumbent Vice President Kamala Harris.\n- Trump secured 312 electoral votes.\n- Harris received 226 electoral votes.\n- Trump became the second president in U.S. history to serve non-consecutive terms.\n- He won all seven battleground swing states.\n- Pennsylvania, Georgia, North Carolina, Michigan, Arizona, Wisconsin, and Nevada were battleground states.\n- Trump is the first Republican to win the presidency since 2016.\n- The election was held on November 5, 2024.\n- Trump is the second president to serve two terms in office.\n- The election was the 60th quadrennial US presidential election.",
+        "self_edit_fallback": false,
+        "self_edit_fallback_reason": null,
+        "self_edit_new_tokens": 155,
+        "self_edit_hit_limit": false,
+        "self_edit_include_passage": false,
+        "self_edit_prompt_hash": "93ce9d1d2c40a10c601537fa10f1efa855c8acae853d047cdf78a5775b22515e",
+        "self_edit_train_truncated": false
+      },
+      "loss": {
+        "sft_loss": 0.6385268628597259,
+        "orth_penalty": 0.0,
+        "total_loss": 0.6385268628597259,
+        "unweighted_overlap": 0.022207285721458823,
+        "num_prev_adapters": 13,
+        "current_adapter_id": 14,
+        "trainable_params": 4358144
+      },
+      "orthogonality": {
+        "penalty_value": 0.0,
+        "num_prev_adapters": 13
+      },
+      "accuracy_matrix": {
+        "fact_001": 0.2,
+        "fact_002": 0.0,
+        "fact_006": 0.2,
+        "fact_007": 0.0,
+        "fact_008": 0.0,
+        "fact_009": 0.2,
+        "fact_010": 0.0,
+        "fact_011": 0.0,
+        "fact_012": 0.0,
+        "fact_013": 0.0,
+        "fact_014": 0.2,
+        "fact_015": 0.2,
+        "fact_017": 0.2,
+        "fact_018": 0.4
+      },
+      "qa_correct": {
+        "fact_001": [
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        "fact_002": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_006": [
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "fact_007": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_008": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_009": [
+          0,
+          0,
+          0,
+          1,
+          0
+        ],
+        "fact_010": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_011": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_012": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_013": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_014": [
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "fact_015": [
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_017": [
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        "fact_018": [
+          0,
+          0,
+          1,
+          0,
+          1
+        ]
+      },
+      "mean_accuracy": 0.1142857142857143
+    },
+    "14": {
+      "fact_id": "fact_020",
+      "synthetic_data": "- Jannik Sinner won his first Grand Slam title at the Australian Open.\n- Sinner is 22 years old and Italian.\n- He defeated Daniil Medvedev in a five-set final.\n- The final lasted 3 hours and 44 minutes.\n- Sinner became the first Italian player to win the Australian Open singles title.\n- The Australian Open is held in Melbourne, Australia.",
+      "metadata": {
+        "self_edit_raw": "- Jannik Sinner won his first Grand Slam title at the Australian Open.\n- Sinner is 22 years old and Italian.\n- He defeated Daniil Medvedev in a five-set final.\n- The final lasted 3 hours and 44 minutes.\n- Sinner became the first Italian player to win the Australian Open singles title.\n- The Australian Open is held in Melbourne, Australia.",
+        "self_edit_fallback": false,
+        "self_edit_fallback_reason": null,
+        "self_edit_new_tokens": 84,
+        "self_edit_hit_limit": false,
+        "self_edit_include_passage": false,
+        "self_edit_prompt_hash": "c0cf76823caa2ca871d53bdbfb1b433fa06c09dbd3dcfcae46773f2c7503e649",
+        "self_edit_train_truncated": false
+      },
+      "loss": {
+        "sft_loss": 0.7385984610766172,
+        "orth_penalty": 0.0,
+        "total_loss": 0.7385984610766172,
+        "unweighted_overlap": 0.023223859102379684,
+        "num_prev_adapters": 14,
+        "current_adapter_id": 15,
+        "trainable_params": 4358144
+      },
+      "orthogonality": {
+        "penalty_value": 0.0,
+        "num_prev_adapters": 14
+      },
+      "accuracy_matrix": {
+        "fact_001": 0.2,
+        "fact_002": 0.2,
+        "fact_006": 0.4,
+        "fact_007": 0.2,
+        "fact_008": 0.0,
+        "fact_009": 0.0,
+        "fact_010": 0.0,
+        "fact_011": 0.0,
+        "fact_012": 0.0,
+        "fact_013": 0.0,
+        "fact_014": 0.2,
+        "fact_015": 0.2,
+        "fact_017": 0.0,
+        "fact_018": 0.0,
+        "fact_020": 0.6
+      },
+      "qa_correct": {
+        "fact_001": [
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        "fact_002": [
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        "fact_006": [
+          0,
+          1,
+          0,
+          0,
+          1
+        ],
+        "fact_007": [
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "fact_008": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_009": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_010": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_011": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_012": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_013": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_014": [
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        "fact_015": [
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_017": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_018": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fact_020": [
+          0,
+          1,
+          1,
+          0,
+          1
+        ]
+      },
+      "mean_accuracy": 0.13333333333333333
+    }
+  },
+  "curriculum_order_used": [
+    "fact_001",
+    "fact_002",
+    "fact_006",
+    "fact_007",
+    "fact_008",
+    "fact_009",
+    "fact_010",
+    "fact_011",
+    "fact_012",
+    "fact_013",
+    "fact_014",
+    "fact_015",
+    "fact_017",
+    "fact_018",
+    "fact_020"
+  ],
+  "end_time": "2026-12-10T17:02:08.998021",
+  "order_stats": {
+    "adjacent_same_domain": 6,
+    "random_expectation": 4.2667
+  }
+}
