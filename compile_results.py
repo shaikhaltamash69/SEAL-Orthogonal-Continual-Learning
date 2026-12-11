@@ -247,7 +247,7 @@ def pp_str(diff: float, n_q: int) -> str:
 
 def main():
     # Fix Windows console encoding for Unicode characters (λ, etc.)
-    if sys.platform == "win32":
+    if sys.platform == "win32" and hasattr(sys.stdout, 'buffer'):
         import io
         sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8')
     
@@ -304,23 +304,38 @@ def main():
     exit_code = 0
 
     # ── Check completeness ────────────────────────────────────────────────────
-    # For Protocol 3: require at least 3 seeds per config (original 42/7/123 OR any extras)
-    # For other protocols: require exact seeds from SEEDS_V1/SEEDS_V2
-    min_seeds_required = 3
-    insufficient = []
-    
-    for cfg_id in cfgs:
-        seed_count = len(found.get(cfg_id, {}))
-        if seed_count < min_seeds_required:
-            available_seeds = list(found.get(cfg_id, {}).keys()) if cfg_id in found else []
-            insufficient.append(f"  {cfg_id}: {seed_count} seeds (need ≥{min_seeds_required}), have: {available_seeds}")
-    
-    if insufficient:
-        print(f"[ERROR] Configs with fewer than {min_seeds_required} seeds:")
-        for line in insufficient:
-            print(line)
-        print("  Re-run missing experiments before compiling.")
-        exit_code = 1
+    # Protocol 3: require at least 3 seeds per config (original 42/7/123 OR any extras)
+    # Other protocols: require exact seeds from SEEDS_V1/SEEDS_V2
+    if args.protocol == 3:
+        # Protocol 3: flexible seed count
+        min_seeds_required = 3
+        insufficient = []
+        
+        for cfg_id in cfgs:
+            seed_count = len(found.get(cfg_id, {}))
+            if seed_count < min_seeds_required:
+                available_seeds = list(found.get(cfg_id, {}).keys()) if cfg_id in found else []
+                insufficient.append(f"  {cfg_id}: {seed_count} seeds (need ≥{min_seeds_required}), have: {available_seeds}")
+        
+        if insufficient:
+            print(f"[ERROR] Configs with fewer than {min_seeds_required} seeds:")
+            for line in insufficient:
+                print(line)
+            print("  Re-run missing experiments before compiling.")
+            exit_code = 1
+    else:
+        # Other protocols: exact seed check
+        missing = []
+        for cfg_id in cfgs:
+            for seed in seeds:
+                if cfg_id not in found or seed not in found.get(cfg_id, {}):
+                    missing.append(f"({cfg_id}, seed={seed})")
+        if missing:
+            print("[ERROR] Missing expected (config, seed) pairs:")
+            for m in missing:
+                print(f"  {m}")
+            print("  Re-run missing experiments before compiling.")
+            exit_code = 1
 
     # ── Check fallback rates ──────────────────────────────────────────────────
     HIGH_FALLBACK_THRESHOLD = 0.20
@@ -351,8 +366,14 @@ def main():
     for cfg_id, cfg_info in cfgs.items():
         label = cfg_info["label"]
         seed_runs = found.get(cfg_id, {})
-        # Use ALL available seeds, not just the expected seeds
-        available_seeds = sorted(seed_runs.keys())
+        
+        # Protocol 3: use ALL available seeds
+        # Other protocols: use only expected seeds
+        if args.protocol == 3:
+            available_seeds = sorted(seed_runs.keys())
+        else:
+            available_seeds = [s for s in seeds if s in seed_runs]
+        
         seed_final_accs = {s: seed_runs[s]["acc"] for s in available_seeds}
 
         vals_clean = list(seed_final_accs.values())
@@ -362,8 +383,6 @@ def main():
         n_seeds = len(vals_clean)
 
         # WP4 metric splits per seed
-        splits_per_seed = {}
-        # Use ALL available seeds for splits
         splits_per_seed = {}
         for s in available_seeds:
             if s in seed_runs:
@@ -377,22 +396,21 @@ def main():
             "label": label,
             "splits": splits_per_seed,
             "n_seeds": n_seeds,
+            "available_seeds": available_seeds,
         }
 
     # ── Table 1: Final Accuracy (Overview) ────────────────────────────────────
     print()
-    print("=" * 85)
+    print("=" * 120)  # Wider for more seeds
     print(f"  SEAL RESULTS: FINAL ACCURACY (Protocol v{args.protocol}, {n_questions_all} questions)")
-    print("=" * 85)
-    # Header shows seed columns dynamically
+    print("=" * 120)
+    # Header shows ALL seed columns
     all_seeds_found = sorted(set(s for cfg_data in summary.values() for s in cfg_data["per_seed"].keys()))
-    seed_headers = "".join(f"  s={s:<6}" for s in all_seeds_found[:3])  # Show first 3 for space
-    if len(all_seeds_found) > 3:
-        seed_headers += "  ..."
+    seed_headers = "".join(f"  s={s:<6}" for s in all_seeds_found)
     print(
         f"  {'ID':<5} {'Method':<25} {seed_headers}  {'Min':>7}  {'Max':>7}"
     )
-    print("  " + "-" * 81)
+    print("  " + "-" * 116)
 
     # Untrained model row
     if base_acc_all is not None:
@@ -410,17 +428,14 @@ def main():
         seed_accs = data["per_seed"]
         n_seeds_cfg = data["n_seeds"]
         row = f"  {cfg_id:<5} {label:<25}"
-        # Show first 3 seeds
-        shown_seeds = all_seeds_found[:3]
-        for s in shown_seeds:
+        # Show ALL seeds
+        for s in all_seeds_found:
             v = seed_accs.get(s)
             if v is not None:
                 q = round(v * n_questions_all)
                 row += f"  {q:>2}/{n_questions_all:<3}"
             else:
                 row += f"  {'--':>6} "
-        if len(all_seeds_found) > 3:
-            row += f"  ..."
         min_q = round(data["min"] * n_questions_all)
         max_q = round(data["max"] * n_questions_all)
         all_same = (min_q == max_q)
@@ -449,10 +464,11 @@ def main():
             data = summary[cfg_id]
             label = data["label"]
             splits = data["splits"]
+            available = data["available_seeds"]
 
-            learned_vals = [splits[s][split_key]["learned"] for s in seeds if s in splits and split_key in splits[s]]
-            final_vals = [splits[s][split_key]["final"] for s in seeds if s in splits and split_key in splits[s]]
-            forget_vals = [splits[s][split_key]["forgetting"] for s in seeds if s in splits and split_key in splits[s]]
+            learned_vals = [splits[s][split_key]["learned"] for s in available if s in splits and split_key in splits[s]]
+            final_vals = [splits[s][split_key]["final"] for s in available if s in splits and split_key in splits[s]]
+            forget_vals = [splits[s][split_key]["forgetting"] for s in available if s in splits and split_key in splits[s]]
 
             if not learned_vals:
                 continue
@@ -487,9 +503,19 @@ def main():
             return
         p_splits = summary[planned_id]["splits"]
         o_splits = summary[other_id]["splits"]
-
-        p_finals = [p_splits[s][split_key]["final"] for s in seeds if s in p_splits]
-        o_finals = [o_splits[s][split_key]["final"] for s in seeds if s in o_splits]
+        
+        # Use all available seeds, pair where both have it
+        p_available = set(summary[planned_id]["available_seeds"])
+        o_available = set(summary[other_id]["available_seeds"])
+        paired_seeds = sorted(p_available & o_available)
+        
+        # If no paired seeds, use all from each side
+        if paired_seeds:
+            p_finals = [p_splits[s][split_key]["final"] for s in paired_seeds if s in p_splits and split_key in p_splits[s]]
+            o_finals = [o_splits[s][split_key]["final"] for s in paired_seeds if s in o_splits and split_key in o_splits[s]]
+        else:
+            p_finals = [p_splits[s][split_key]["final"] for s in p_available if s in p_splits and split_key in p_splits[s]]
+            o_finals = [o_splits[s][split_key]["final"] for s in o_available if s in o_splits and split_key in o_splits[s]]
 
         if not p_finals or not o_finals:
             return
@@ -515,9 +541,13 @@ def main():
         q_diff = round(diff_mean * n_q)
         sign = "+" if diff_mean >= 0 else ""
 
+        n_p = len(p_finals)
+        n_o = len(o_finals)
+        n_info = f" (n={n_p} vs n={n_o})" if n_p != n_o else f" (n={n_p})"
+
         print(
             f"  {method} {gap_name} ({planned_id} - {other_id}) [{split_key.upper()}]: "
-            f"{sign}{q_diff}/{n_q} ({sign}{diff_mean*100:.2f}pp) [{direction}]{flag}"
+            f"{sign}{q_diff}/{n_q} ({sign}{diff_mean*100:.2f}pp) [{direction}]{flag}{n_info}"
         )
         print(
             f"    {planned_id}: {min(p_finals)*100:.1f}% - {max(p_finals)*100:.1f}% (range {p_range*100:.1f}pp)"
