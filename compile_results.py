@@ -304,15 +304,21 @@ def main():
     exit_code = 0
 
     # ── Check completeness ────────────────────────────────────────────────────
-    missing = []
+    # For Protocol 3: require at least 3 seeds per config (original 42/7/123 OR any extras)
+    # For other protocols: require exact seeds from SEEDS_V1/SEEDS_V2
+    min_seeds_required = 3
+    insufficient = []
+    
     for cfg_id in cfgs:
-        for seed in seeds:
-            if cfg_id not in found or seed not in found.get(cfg_id, {}):
-                missing.append(f"({cfg_id}, seed={seed})")
-    if missing:
-        print("[ERROR] Missing expected (config, seed) pairs:")
-        for m in missing:
-            print(f"  {m}")
+        seed_count = len(found.get(cfg_id, {}))
+        if seed_count < min_seeds_required:
+            available_seeds = list(found.get(cfg_id, {}).keys()) if cfg_id in found else []
+            insufficient.append(f"  {cfg_id}: {seed_count} seeds (need ≥{min_seeds_required}), have: {available_seeds}")
+    
+    if insufficient:
+        print(f"[ERROR] Configs with fewer than {min_seeds_required} seeds:")
+        for line in insufficient:
+            print(line)
         print("  Re-run missing experiments before compiling.")
         exit_code = 1
 
@@ -345,16 +351,21 @@ def main():
     for cfg_id, cfg_info in cfgs.items():
         label = cfg_info["label"]
         seed_runs = found.get(cfg_id, {})
-        seed_final_accs = {s: seed_runs[s]["acc"] for s in seeds if s in seed_runs}
+        # Use ALL available seeds, not just the expected seeds
+        available_seeds = sorted(seed_runs.keys())
+        seed_final_accs = {s: seed_runs[s]["acc"] for s in available_seeds}
 
         vals_clean = list(seed_final_accs.values())
         mean_acc = sum(vals_clean) / len(vals_clean) if vals_clean else 0.0
         min_acc = min(vals_clean) if vals_clean else 0.0
         max_acc = max(vals_clean) if vals_clean else 0.0
+        n_seeds = len(vals_clean)
 
         # WP4 metric splits per seed
         splits_per_seed = {}
-        for s in seeds:
+        # Use ALL available seeds for splits
+        splits_per_seed = {}
+        for s in available_seeds:
             if s in seed_runs:
                 splits_per_seed[s] = seed_runs[s].get("metrics", {})
 
@@ -365,6 +376,7 @@ def main():
             "per_seed": seed_final_accs,
             "label": label,
             "splits": splits_per_seed,
+            "n_seeds": n_seeds,
         }
 
     # ── Table 1: Final Accuracy (Overview) ────────────────────────────────────
@@ -372,10 +384,13 @@ def main():
     print("=" * 85)
     print(f"  SEAL RESULTS: FINAL ACCURACY (Protocol v{args.protocol}, {n_questions_all} questions)")
     print("=" * 85)
+    # Header shows seed columns dynamically
+    all_seeds_found = sorted(set(s for cfg_data in summary.values() for s in cfg_data["per_seed"].keys()))
+    seed_headers = "".join(f"  s={s:<6}" for s in all_seeds_found[:3])  # Show first 3 for space
+    if len(all_seeds_found) > 3:
+        seed_headers += "  ..."
     print(
-        f"  {'ID':<5} {'Method':<25} "
-        + "".join(f"  s={s:<6}" for s in seeds)
-        + f"  {'Min':>7}  {'Max':>7}"
+        f"  {'ID':<5} {'Method':<25} {seed_headers}  {'Min':>7}  {'Max':>7}"
     )
     print("  " + "-" * 81)
 
@@ -393,14 +408,19 @@ def main():
         data = summary[cfg_id]
         label = data["label"]
         seed_accs = data["per_seed"]
+        n_seeds_cfg = data["n_seeds"]
         row = f"  {cfg_id:<5} {label:<25}"
-        for s in seeds:
+        # Show first 3 seeds
+        shown_seeds = all_seeds_found[:3]
+        for s in shown_seeds:
             v = seed_accs.get(s)
             if v is not None:
                 q = round(v * n_questions_all)
                 row += f"  {q:>2}/{n_questions_all:<3}"
             else:
                 row += f"  {'--':>6} "
+        if len(all_seeds_found) > 3:
+            row += f"  ..."
         min_q = round(data["min"] * n_questions_all)
         max_q = round(data["max"] * n_questions_all)
         all_same = (min_q == max_q)

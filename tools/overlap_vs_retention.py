@@ -17,8 +17,9 @@ from scipy.stats import spearmanr
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def load_adapter(adapter_path: Path) -> Dict[str, torch.Tensor]:
+def load_adapter(checkpoint_dir: Path, step: int, adapter_id: int) -> Dict[str, torch.Tensor]:
     """Load adapter_{id}.pt and extract A matrices."""
+    adapter_path = checkpoint_dir / f"checkpoint_step_{step:03d}" / f"adapter_{adapter_id}.pt"
     if not adapter_path.exists():
         return {}
     
@@ -39,16 +40,16 @@ def compute_overlap(A_i: torch.Tensor, A_t: torch.Tensor) -> float:
     return (torch.norm(cross, p='fro') ** 2).item()
 
 
-def analyze(run_dir: Path) -> Dict:
+def analyze(run_dir: Path, checkpoint_dir: Path = None) -> Dict:
     """Main analysis: load adapters, compute overlaps, correlate with retention."""
-    # Find run_log
-    run_log_path = run_dir.parent / f"C{run_dir.name.split('_')[0][1:]}_*" / "run_log.json"
-    candidates = list(run_dir.parent.glob(f"C*{run_dir.name.split('_')[1]}*/run_log.json"))
+    # If no checkpoint_dir specified, use run_dir
+    if checkpoint_dir is None:
+        checkpoint_dir = run_dir
     
-    if not candidates:
-        raise FileNotFoundError(f"No run_log.json found for {run_dir}")
-    
-    run_log_path = candidates[0]
+    # Load run_log from run_dir
+    run_log_path = run_dir / "run_log.json"
+    if not run_log_path.exists():
+        raise FileNotFoundError(f"No run_log.json in {run_dir}")
     
     with open(run_log_path) as f:
         run_log = json.load(f)
@@ -68,8 +69,7 @@ def analyze(run_dir: Path) -> Dict:
     retention_vals = []
     
     for t in range(2, num_facts + 1):
-        adapter_t_path = run_dir / f"checkpoint_step_{t-1:03d}" / f"adapter_{t}.pt"
-        A_t = load_adapter(adapter_t_path)
+        A_t = load_adapter(checkpoint_dir, t-1, t)
         
         if not A_t:
             continue
@@ -77,8 +77,7 @@ def analyze(run_dir: Path) -> Dict:
         # Mean overlap with all previous
         overlaps = []
         for i in range(1, t):
-            adapter_i_path = run_dir / f"checkpoint_step_{i-1:03d}" / f"adapter_{i}.pt"
-            A_i = load_adapter(adapter_i_path)
+            A_i = load_adapter(checkpoint_dir, i-1, i)
             
             if A_i:
                 module_overlaps = [
@@ -121,11 +120,13 @@ def analyze(run_dir: Path) -> Dict:
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('--run', required=True)
+    parser.add_argument('--run', required=True, help='Path to run folder with run_log.json')
+    parser.add_argument('--checkpoints', default=None, help='Path to PerTaskOLoRA_* folder with adapter checkpoints')
     parser.add_argument('--output', default=None)
     args = parser.parse_args()
     
-    result = analyze(Path(args.run))
+    checkpoint_dir = Path(args.checkpoints) if args.checkpoints else None
+    result = analyze(Path(args.run), checkpoint_dir)
     
     print(f"# Overlap vs Retention Analysis")
     print(f"Run: {result['run_id']}")

@@ -22,11 +22,11 @@ from src.custom_lora import MultiAdapterLoRAModel
 from src.evaluator import evaluate_all_facts
 
 
-def load_adapters(run_dir: Path, num_facts: int) -> Dict:
-    """Load all adapter_{id}.pt files."""
+def load_adapters(checkpoint_dir: Path, num_facts: int) -> Dict:
+    """Load all adapter_{id}.pt files from checkpoint directory."""
     adapters = {}
     for i in range(num_facts):
-        adapter_path = run_dir / f"checkpoint_step_{i:03d}" / f"adapter_{i+1}.pt"
+        adapter_path = checkpoint_dir / f"checkpoint_step_{i:03d}" / f"adapter_{i+1}.pt"
         if adapter_path.exists():
             adapters[i + 1] = torch.load(adapter_path, map_location='cpu')
     return adapters
@@ -73,14 +73,18 @@ def rebuild_model(config: Dict, adapters: Dict, device):
     return wrapper, tokenizer
 
 
-def analyze(run_dir: Path) -> Dict:
+def analyze(run_dir: Path, checkpoint_dir: Path = None) -> Dict:
     """Perform leave-one-out analysis."""
-    # Find run_log
-    candidates = list(run_dir.parent.glob(f"C*{run_dir.name.split('_')[1]}*/run_log.json"))
-    if not candidates:
-        raise FileNotFoundError("No run_log.json found")
+    # If no checkpoint_dir specified, use run_dir
+    if checkpoint_dir is None:
+        checkpoint_dir = run_dir
     
-    with open(candidates[0]) as f:
+    # Load run_log from run_dir
+    run_log_path = run_dir / "run_log.json"
+    if not run_log_path.exists():
+        raise FileNotFoundError(f"No run_log.json in {run_dir}")
+    
+    with open(run_log_path) as f:
         run_log = json.load(f)
     
     config = run_log['config']
@@ -95,10 +99,10 @@ def analyze(run_dir: Path) -> Dict:
     with open(fact_pool_path) as f:
         fact_pool = json.load(f)
     
-    # Load adapters
-    adapters = load_adapters(run_dir, num_facts)
+    # Load adapters from checkpoint_dir
+    adapters = load_adapters(checkpoint_dir, num_facts)
     if not adapters:
-        raise ValueError(f"No adapters loaded from {run_dir}")
+        raise ValueError(f"No adapters loaded from {checkpoint_dir}")
     
     device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
     
@@ -153,11 +157,13 @@ def analyze(run_dir: Path) -> Dict:
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('--run', required=True)
+    parser.add_argument('--run', required=True, help='Path to run folder with run_log.json')
+    parser.add_argument('--checkpoints', default=None, help='Path to PerTaskOLoRA_* folder with adapter checkpoints')
     parser.add_argument('--output', default=None)
     args = parser.parse_args()
     
-    result = analyze(Path(args.run))
+    checkpoint_dir = Path(args.checkpoints) if args.checkpoints else None
+    result = analyze(Path(args.run), checkpoint_dir)
     
     print(f"\n# Leave-One-Out Analysis")
     print(f"Run: {result['run_id']}")
