@@ -12,7 +12,6 @@ ROOT = Path(__file__).resolve().parents[1]
 COMPILE_RESULTS = ROOT / "compile_results.py"
 
 
-@pytest.mark.skip(reason="Protocol 1 runs removed, only Protocol 2+ runs remain")
 def test_protocol_1_question_count():
     """Test that Protocol 1 output shows 38 questions (19 facts × 2 questions)."""
     result = subprocess.run(
@@ -84,7 +83,6 @@ def test_protocol_2_no_preknown_facts_table():
     )
 
 
-@pytest.mark.skip(reason="Protocol 1 runs removed, only Protocol 2+ runs remain")
 def test_protocol_1_has_preknown_facts_table():
     """Test that Protocol 1 DOES print a PRE-KNOWN FACTS table (3 facts with prior accuracy > 0)."""
     result = subprocess.run(
