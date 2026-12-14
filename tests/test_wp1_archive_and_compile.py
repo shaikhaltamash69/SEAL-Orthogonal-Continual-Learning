@@ -124,6 +124,7 @@ class TestCompileResultsExitCode:
     They rely on the real results/ directory.
     """
 
+    @pytest.mark.skip(reason="Protocol 1 runs removed")
     def test_exits_zero_with_allow_high_fallback(self):
         """
         Current v1 runs have high fallback — should pass only with the flag.

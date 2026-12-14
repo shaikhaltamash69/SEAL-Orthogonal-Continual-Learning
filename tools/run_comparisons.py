@@ -18,11 +18,34 @@ from compile_results import scan_results, load_pool_size, load_questions_per_fac
 def extract_per_seed_values(cfg_id: str, protocol: int, metric: str = "final") -> dict[int, float]:
     """
     Extract per-seed values for a config.
-    metric: "final" for final accuracy, "forgetting" for learned - final
+    metric: "final" for final accuracy, "forgetting" from summary JSON
     Returns: {seed: value_in_questions}
     """
     pool_size = load_pool_size(protocol)
     n_questions = pool_size * load_questions_per_fact(protocol)
+    
+    if metric == "forgetting":
+        # Read forgetting from summary JSON (compile_results definition)
+        summary_path = ROOT / "results" / f"final_results_summary_p{protocol}.json"
+        if not summary_path.exists():
+            return {}
+        
+        with open(summary_path) as f:
+            summary = json.load(f)
+        
+        if cfg_id not in summary or "splits" not in summary[cfg_id]:
+            return {}
+        
+        result = {}
+        for seed_key, seed_data in summary[cfg_id]["splits"].items():
+            if seed_key.isdigit() or seed_key in ["1", "2", "3", "4", "7", "42", "123"]:
+                seed = int(seed_key)
+                forgetting_frac = seed_data.get("all", {}).get("forgetting", 0.0)
+                result[seed] = forgetting_frac * n_questions
+        
+        return result
+    
+    # For "final" metric, scan run_logs
     found_runs = scan_results(protocol, pool_size)
     
     if cfg_id not in found_runs:
@@ -43,33 +66,13 @@ def extract_per_seed_values(cfg_id: str, protocol: int, metric: str = "final") -
         last_step = str(max(int(k) for k in steps.keys()))
         step_data = steps[last_step]
         
-        if metric == "final":
-            # Count correct questions in final step
-            if "qa_correct" in step_data:
-                total_correct = sum(sum(qlist) for qlist in step_data["qa_correct"].values())
-            else:
-                # Fallback: use mean_accuracy
-                total_correct = step_data.get("mean_accuracy", 0.0) * n_questions
-            result[seed] = total_correct
-        
-        elif metric == "forgetting":
-            # Learned = max accuracy during training
-            learned = 0
-            for step_key in steps.keys():
-                s = steps[step_key]
-                if "qa_correct" in s:
-                    correct = sum(sum(qlist) for qlist in s["qa_correct"].values())
-                    learned = max(learned, correct)
-                else:
-                    learned = max(learned, s.get("mean_accuracy", 0.0) * n_questions)
-            
-            # Final from last step
-            if "qa_correct" in step_data:
-                final = sum(sum(qlist) for qlist in step_data["qa_correct"].values())
-            else:
-                final = step_data.get("mean_accuracy", 0.0) * n_questions
-            
-            result[seed] = learned - final
+        # Count correct questions in final step
+        if "qa_correct" in step_data:
+            total_correct = sum(sum(qlist) for qlist in step_data["qa_correct"].values())
+        else:
+            # Fallback: use mean_accuracy
+            total_correct = step_data.get("mean_accuracy", 0.0) * n_questions
+        result[seed] = total_correct
     
     return result
 
@@ -132,9 +135,9 @@ def main():
     print()
     
     p5_comparisons = [
-        ("C15", "C16", 5, "final", "C15 (base, lambda=0) vs C16 (penalty, lambda=0.1) - PAIRED"),
-        ("C17", "C15", 5, "final", "C17 (w/ replay buffer) vs C15 (base) - PAIRED"),
-        ("C17", "C16", 5, "final", "C17 (w/ replay buffer) vs C16 (penalty) - PAIRED"),
+        ("C15", "C16", 5, "final", "C15 (penalty, lambda=0.1) vs C16 (base, lambda=0) - PAIRED"),
+        ("C17", "C15", 5, "final", "C17 (w/ replay buffer) vs C15 (penalty) - PAIRED"),
+        ("C17", "C16", 5, "final", "C17 (w/ replay buffer) vs C16 (base) - PAIRED"),
     ]
     
     for cfg_a, cfg_b, protocol, metric, label in p5_comparisons:
@@ -170,7 +173,7 @@ def main():
         print(f"- **Mean difference**: {result['mean_diff_q']:.2f} questions = {result['mean_diff_pp']:.2f} pp")
         print(f"- **95% CI**: [{result['ci_low_q']:.2f}, {result['ci_high_q']:.2f}] questions = [{result['ci_low_pp']:.2f}, {result['ci_high_pp']:.2f}] pp")
         print(f"- **One-sided sign-flip permutation p**: {result['perm_p']:.5f}")
-        print(f"- **Interpretation**: Forgetting difference between base and penalty (n={result['n_pairs']} seeds, pilot)")
+        print(f"- **Interpretation**: C15 (penalty) forgetting vs C16 (base) forgetting (n={result['n_pairs']} seeds, pilot)")
     print()
 
 

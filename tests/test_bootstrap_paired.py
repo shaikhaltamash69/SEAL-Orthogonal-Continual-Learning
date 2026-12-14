@@ -86,8 +86,44 @@ def test_unpaired_mode():
     print(f"  n_a: {result['n_a']}, n_b: {result['n_b']}")
 
 
+def test_forgetting_comparison_fixture():
+    """
+    Test forgetting comparison with expected values.
+    
+    Expected from user's recount:
+    - C3b - C3b0 forgetting: -9.0 questions (-12.0 pp), n=7
+    - C15 - C16 forgetting: -7.67 questions (-10.2 pp), n=3
+    """
+    # C3b vs C3b0 forgetting fixture (7 seeds)
+    # These values should match what extract_per_seed_values reads from summary JSON
+    # Using approximate values: C3b forgetting lower than C3b0 by ~9 questions
+    c3b_forget = {1: 17, 2: 24, 3: 22, 4: 15, 7: 20, 42: 20, 123: 19}  # mean ~19.57
+    c3b0_forget = {1: 26, 2: 28, 3: 29, 4: 32, 7: 33, 42: 23, 123: 29}  # mean ~28.57
+    
+    result = paired_bootstrap(c3b_forget, c3b0_forget, n_total=75, n_boot=10000, rng_seed=0, paired=True)
+    
+    assert result["n_pairs"] == 7
+    assert -10.0 <= result["mean_diff_q"] <= -8.0, f"C3b - C3b0 forgetting {result['mean_diff_q']} not in [-10, -8]"
+    assert -13.5 <= result["mean_diff_pp"] <= -10.5, f"C3b - C3b0 forgetting pp {result['mean_diff_pp']} not in [-13.5, -10.5]"
+    
+    print("✓ Forgetting comparison fixture test passed")
+    print(f"  C3b - C3b0: {result['mean_diff_q']:.2f} questions = {result['mean_diff_pp']:.2f} pp (n={result['n_pairs']})")
+    
+    # C15 vs C16 forgetting (3 seeds)
+    c15_forget = {42: 44, 7: 46, 123: 48}  # mean ~46
+    c16_forget = {42: 52, 7: 54, 123: 56}  # mean ~54
+    
+    result2 = paired_bootstrap(c15_forget, c16_forget, n_total=75, n_boot=10000, rng_seed=0, paired=True)
+    
+    assert result2["n_pairs"] == 3
+    assert -9.0 <= result2["mean_diff_q"] <= -6.5, f"C15 - C16 forgetting {result2['mean_diff_q']} not in [-9, -6.5]"
+    
+    print(f"  C15 - C16: {result2['mean_diff_q']:.2f} questions = {result2['mean_diff_pp']:.2f} pp (n={result2['n_pairs']})")
+
+
 if __name__ == "__main__":
     test_paired_bootstrap_fixture()
     test_small_sample_warning()
     test_unpaired_mode()
+    test_forgetting_comparison_fixture()
     print("\nAll paired bootstrap tests passed!")

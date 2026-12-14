@@ -35,13 +35,13 @@ This repository systematically quantifies the **Curriculum Transfer Gap (CTG)**:
 | Untrained | Baseline | 0.0% | - | - |
 
 **Curriculum Comparisons** (paired bootstrap CI, 10000 resamples):
-- **C3b vs C4b (planned vs self-gen)**: 0.00pp, 95% CI [-3.81, +3.81], not significant (n=7 pairs, pilot)
-- **C3b vs C7b (planned vs random)**: +2.29pp, 95% CI [-3.05, +6.10], not significant (n=7 pairs, pilot)
-- **C3b vs C8b (planned vs dispersed)**: +5.33pp, 95% CI [0.00, +13.33], not significant (n=3 pairs, pilot)
+- **C3b vs C4b (planned vs self-gen)**: 0.00pp, 95% CI [-3.81, +3.81], CI includes 0 (n=7 pairs, pilot)
+- **C3b vs C7b (planned vs random)**: +2.29pp, 95% CI [-3.05, +6.10], CI includes 0 (n=7 pairs, pilot)
+- **C3b vs C8b (planned vs dispersed)**: +5.33pp, 95% CI [0.00, +13.33], CI includes 0 (n=3 pairs, pilot)
 
 **Penalty Effect** (orthogonality lambda=0.1 vs lambda=0):
 - **C3b vs C3b0**: +8.38pp, 95% CI [+2.86, +14.10], one-sided p=0.03125 (n=7 pairs, pilot)
-- **Forgetting (C3b - C3b0)**: -3.62pp, 95% CI [-6.86, -0.38], penalty reduces forgetting
+- **Forgetting (C3b - C3b0)**: -12.00pp, 95% CI [-17.90, -5.52], penalty reduces forgetting
 
 **Interpretation**: Paired bootstrap CI for penalty effect excludes 0 (n=7 seeds, pilot). No detectable curriculum transfer gap between planned, self-generated, and random curricula.
 
