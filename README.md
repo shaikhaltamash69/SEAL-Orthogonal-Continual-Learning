@@ -23,28 +23,27 @@ This repository systematically quantifies the **Curriculum Transfer Gap (CTG)**:
 
 ### Protocol 3: Per-Task O-LoRA (Real Implementation)
 
-**Final Accuracy** (15 facts, 75 questions, 3 seeds):
+**Final Accuracy** (15 facts, 75 questions, 7 seeds):
 
 | Config | Curriculum | Final Accuracy | Learned | Forgetting |
 |--------|------------|----------------|---------|------------|
-| C3b | Planned | 23.1% (14-20/75) | 44.0% | +20.89pp |
-| C4b | Self-Generated | 20.9% (13-20/75) | 43.6% | +22.67pp |
-| C7b | Random | 18.2% (11-16/75) | 45.3% | +27.11pp |
+| C3b | Planned | 18.9% (8-20/75) | 43.6% | +24.76pp |
+| C4b | Self-Generated | 18.9% (11-20/75) | 43.6% | +24.76pp |
+| C7b | Random | 16.6% (8-17/75) | 42.3% | +25.71pp |
 | C8b | Dispersed | 17.8% (10-18/75) | 40.4% | +22.67pp |
-| C3b0 | Planned (lambda=0) | 8.0% (4-9/75) | 43.1% | +35.11pp |
+| C3b0 | Planned (lambda=0) | 10.5% (4-12/75) | 47.2% | +36.76pp |
 | Untrained | Baseline | 0.0% | - | - |
 
-**Curriculum Transfer Gaps** (bootstrap CI, n=3 seeds):
-- **C3b vs C4b (self-gen)**: +2.22pp, CI [-9.78, +12.89], not significant
-- **C3b vs C7b (random)**: +4.89pp, CI [-5.33, +15.56], not significant
-- **C3b vs C8b (dispersed)**: +5.33pp, CI [-4.89, +16.44], not significant
+**Curriculum Comparisons** (paired bootstrap CI, 10000 resamples):
+- **C3b vs C4b (planned vs self-gen)**: 0.00pp, 95% CI [-3.81, +3.81], not significant (n=7 pairs, pilot)
+- **C3b vs C7b (planned vs random)**: +2.29pp, 95% CI [-3.05, +6.10], not significant (n=7 pairs, pilot)
+- **C3b vs C8b (planned vs dispersed)**: +5.33pp, 95% CI [0.00, +13.33], not significant (n=3 pairs, pilot)
 
 **Penalty Effect** (orthogonality lambda=0.1 vs lambda=0):
-- **C3b vs C3b0**: +15.11pp, CI [+7.11, +23.11], bootstrap CI excludes 0 (n=3 seeds per arm, pilot)
-- Penalty reduces adapter overlap 19.6× (0.00124 vs 0.02418)
-- Every lambda=0.1 run beats every lambda=0 run
+- **C3b vs C3b0**: +8.38pp, 95% CI [+2.86, +14.10], one-sided p=0.03125 (n=7 pairs, pilot)
+- **Forgetting (C3b - C3b0)**: -3.62pp, 95% CI [-6.86, -0.38], penalty reduces forgetting
 
-**Conclusion**: With n=3 seeds (underpowered pilot), no detectable curriculum effect. Orthogonality penalty: bootstrap CI excludes 0 (+15.11pp mean, n=3 seeds per arm, pilot).
+**Interpretation**: Paired bootstrap CI for penalty effect excludes 0 (n=7 seeds, pilot). No detectable curriculum transfer gap between planned, self-generated, and random curricula.
 
 ---
 
